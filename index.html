@@ -671,7 +671,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-11-30 22:47";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-11-30 23:24";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{}};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -1054,7 +1054,7 @@ function drFeed(k){const D=st.dragon; if(!D||!D.hatched)return; k=Math.min(k,drF
   render(); window.scrollTo(0,y); const el=$("#drPic"); drPlay("eat"); if(el)el.insertAdjacentHTML("beforeend",`<span class="pop">+${k}</span>`); sfx("go");
   if(after>before){sfx("win"); sheet(`<div class="big">ドラゴンが そだった!</div><div class="drpic" style="margin:10px auto" aria-hidden="true">${drArt(after)}</div><p><b>${DR_NAME[after]}</b>に なったよ!<br>${after===4?"ずっと つづけて きた から だね!":"きみが いろんな ことを やって みせて くれた から だよ。"}</p><button class="primary" type="button" data-close="">やったー!</button>`);}}
 // Breathing with the dragon (2026-11-30): a slow pace to follow, in through the nose while counting 3, out "like a dragon" while counting 4, three times (about 20 seconds).
-// Slow breathing helped children relax most at the moments they felt most worried (a micro-randomized trial with 9-13 year olds, 2022), and the Kindness Curriculum,
+// Slow breathing helped children relax most at the moments they felt most worried (a micro-randomized trial with 171 children aged 9-13, PubMed 35704507), and the Kindness Curriculum,
 // which practises calm breathing with preschoolers, raised their social skills (Flook et al. 2015). Nothing is earned: it is only for the child.
 // With "reduce motion" the circle and the dragon stay still and only the words and the counting change.
 const BR_IN=3, BR_OUT=4, BR_N=3;
