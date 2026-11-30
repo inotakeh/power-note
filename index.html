@@ -143,6 +143,21 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .zukan button.got{cursor:pointer}.zukan .sel{outline:3px solid var(--accent)}
 .zukan.boss>*{flex-direction:column;gap:3px}
 .zukan.boss small{font-family:var(--body-font);font-size:.7rem;font-weight:800;line-height:1;color:var(--muted)}
+.drstage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0 8px}
+.drpic{width:176px;height:176px;border:0;padding:0;border-radius:28px;background:var(--soft);display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+.drpic svg{width:150px;height:150px;display:block;pointer-events:none}.drpic .px{height:136px}
+.drpic .pop{color:var(--good)}
+.drsay{position:relative;background:var(--paper);border:2px solid var(--rule);border-radius:16px;padding:6px 14px;font-weight:800;max-width:100%}
+.drsay::after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;background:var(--paper);border-right:2px solid var(--rule);border-bottom:2px solid var(--rule);transform:translateX(-50%) rotate(45deg)}
+.drglad{color:var(--good);font-weight:800;margin:.6em 0 0}
+.munch{animation:munch .45s}@keyframes munch{30%{transform:scale(1.1,.9)}60%{transform:scale(.96,1.05)}}
+.wobble{animation:wobble .5s}@keyframes wobble{20%{transform:rotate(-8deg)}50%{transform:rotate(7deg)}80%{transform:rotate(-4deg)}}
+.drpath{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.drpath>div{border-radius:12px;background:var(--chip);padding:6px 2px;font-size:.72rem;font-weight:800;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px}
+.drpath svg{width:42px;height:42px;display:block}.drpath .px{height:38px}.drpath b{font-family:var(--display);font-size:1.5rem}.drpath span{white-space:nowrap;font-size:.66rem;letter-spacing:-.02em}
+.drpath .now{outline:3px solid var(--good);background:var(--soft);color:var(--good)}
+.drpath .shade svg,.drpath .shade .px{filter:brightness(0) opacity(.3)}
+@media (prefers-reduced-motion:reduce){.munch,.wobble{animation:none}}
 .pickg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:52vh;overflow:auto;padding:3px}
 .pickg button{border:0;border-radius:14px;background:var(--soft);padding:6px 2px;font-size:1.7rem;display:flex;flex-direction:column;align-items:center;gap:2px}.pickg small{font-size:.68rem;color:var(--muted)}.pickg .nx{background:var(--accent);}.pickg .nx small{color:var(--accent-ink)}
 .px0{image-rendering:pixelated;object-fit:contain}
@@ -274,6 +289,8 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .tabrow{display:flex;justify-content:center}
 .tabrow button{flex:1;max-width:150px;border:0;background:transparent;padding:10px 0 12px;font-weight:800;font-size:.78rem;white-space:nowrap;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
 .tabrow button svg{width:26px;height:26px}
+@media (max-width:400px){.tabrow button{font-size:.72rem;letter-spacing:-.02em}}
+@media (max-width:365px){.tabrow button{font-size:.66rem}}
 .tabrow button[aria-current="page"]{color:var(--good)}
 .tabrow .dot{position:absolute;top:6px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:var(--kick);color:var(--on);font-size:.7rem;line-height:18px;padding:0 4px}
 .pad{display:flex;align-items:center;justify-content:center}
@@ -310,6 +327,7 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
   <button type="button" data-tab="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>きろく</button>
   <button type="button" data-tab="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M12 8v8M9 11h6"/></svg>そうび</button>
   <button type="button" data-tab="battle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l10 10M4 4v4M4 4h4M20 4L10 14M20 4v4M20 4h-4M6 16l2 2M5 20l3-3M18 16l-2 2M19 20l-3-3"/></svg>バトル<span class="dot" id="tkdot" hidden></span></button>
+  <button type="button" data-tab="dragon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3.9 0-7 6.2-7 10.5a7 7 0 0 0 14 0C19 9.2 15.9 3 12 3z"/><path d="M7.6 12.6l2.4 2 2-2 2 2 2.4-2"/></svg>ドラゴン<span class="dot" id="drdot" hidden></span></button>
   <button type="button" data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>カレンダー</button>
 </div></nav>
 <div id="savewarn" role="alert" hidden><b>きろくを ほぞん できて いません</b>おうちの ひとに みせてね。<small>端末の空き容量が足りないか、ブラウザーの設定で保存が止められています。</small></div>
@@ -483,6 +501,34 @@ const bossIdx=m=>{const wk=Math.floor((m||monday()).getTime()/6048e5); return ((
 // Weekend bosses beaten, oldest first: [week key, boss number, day it was beaten (null when not known)].
 function bossLog(){if(!Array.isArray(st.bossLog))st.bossLog=[]; return st.bossLog;}
 const bossWins=()=>Math.max(+st.bossN||0,bossLog().length), mdOf=k=>{const a=String(k).split("-"); return (+a[1])+"/"+(+a[2]);};
+// The pet dragon (2026-11-30, the child's own wish). Each record from the day the egg was found gives one food; kind things and loved things give none,
+// like coins, but make the dragon glad. Food makes it grow: egg (tap it to hatch once something is recorded) → baby → child → adult → legend.
+// It never gets weak, sick or leaves, whatever happens; after a gap of days it only says it missed you.
+const DR_AT=[0,0,40,150,400], DR_NAME=["ドラゴンの たまご","あかちゃん ドラゴン","こども ドラゴン","おとな ドラゴン","でんせつの ドラゴン"], DR_SHORT=["たまご","あかちゃん","こども","おとな","でんせつ"], DR_TAPS=3;
+const DRAGON_ART=[]; // pictures for each stage (base64) go here; until then the drawn ones below stand in
+function drFoodEarned(){const D=st.dragon; if(!D)return 0; let n=0; for(const k in st.days)if(k>=D.from)(st.days[k]||[]).forEach(id=>{const a=ACT[id]; if(a&&!a.kind&&!a.love)n++;}); return n;}
+const drFood=()=>st.dragon&&st.dragon.hatched?Math.max(0,drFoodEarned()-st.dragon.fed):0;
+const drStage=()=>{const D=st.dragon; if(!D||!D.hatched)return 0; let n=1; for(let i=2;i<DR_AT.length;i++)if(D.fed>=DR_AT[i])n=i; return n;};
+function drArt(n,crack){
+  if(DRAGON_ART[n])return PX(DRAGON_ART[n]);
+  const O='stroke="#2b2540" stroke-width="2" stroke-linejoin="round"';
+  if(!n)return `<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="36" rx="19" ry="23" fill="#f5f0dc" ${O}/><circle cx="24" cy="29" r="4" fill="#7ccf7c"/><circle cx="39" cy="21" r="3" fill="#7ccf7c"/><circle cx="41" cy="42" r="5" fill="#7ccf7c"/><circle cx="26" cy="47" r="3" fill="#7ccf7c"/>${crack>0?`<path d="M15 35l5 3 4-4 5 4 4-3" fill="none" ${O}/>`:""}${crack>1?`<path d="M33 36l4 3 4-4 4 3 4-3" fill="none" ${O}/>`:""}</svg>`;
+  const k=[0,.7,.84,.96,1][n], G=n===4, horn=G?"#ffd34f":"#f6e7a1", wing=G?"#ffcf3a":"#3f9c58";
+  const W=n>=3?`<path d="M20 40C8 34 3 21 7 13c3 7 9 11 15 15z" fill="${wing}" ${O}/><path d="M44 40c12-6 17-19 13-27-3 7-9 11-15 15z" fill="${wing}" ${O}/>`
+    :`<path d="M21 41c-6-1-9-6-7-10 3 2 6 4 9 5z" fill="${wing}" ${O}/><path d="M43 41c6-1 9-6 7-10-3 2-6 4-9 5z" fill="${wing}" ${O}/>`;
+  const H=n>=2?`<path d="M23 15l-3-9 7 5z" fill="${horn}" ${O}/><path d="M41 15l3-9-7 5z" fill="${horn}" ${O}/>`:"";
+  const SP=G?`<path d="M9 44l1.6 3.4 3.4 1.6-3.4 1.6L9 54l-1.6-3.4L4 49l3.4-1.6z" fill="#ffcf3a"/><path d="M55 50l1.3 2.7 2.7 1.3-2.7 1.3L55 58l-1.3-2.7-2.7-1.3 2.7-1.3z" fill="#ffcf3a"/><path d="M52 6l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#ffcf3a"/>`:"";
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">${SP}<g transform="translate(32 62) scale(${k}) translate(-32 -62)">
+    <path d="M42 55C52 57 58 52 60 43c-3 5-9 7-17 6z" fill="#5cc46b" ${O}/>${W}
+    <ellipse cx="32" cy="46" rx="14" ry="13" fill="#5cc46b" ${O}/><ellipse cx="32" cy="49" rx="8" ry="8" fill="#f6e7a1"/>
+    <ellipse cx="25" cy="58" rx="5" ry="3.5" fill="#5cc46b" ${O}/><ellipse cx="39" cy="58" rx="5" ry="3.5" fill="#5cc46b" ${O}/>${H}
+    <circle cx="32" cy="25" r="14" fill="#5cc46b" ${O}/><ellipse cx="32" cy="31.5" rx="7" ry="4.5" fill="#8fdb8f"/>
+    <circle cx="29.5" cy="30" r="1" fill="#2b2540"/><circle cx="34.5" cy="30" r="1" fill="#2b2540"/>
+    <ellipse cx="25.5" cy="22" rx="3" ry="3.6" fill="#1d1b2f"/><circle cx="26.6" cy="20.7" r="1.1" fill="#fff"/>
+    <ellipse cx="38.5" cy="22" rx="3" ry="3.6" fill="#1d1b2f"/><circle cx="39.6" cy="20.7" r="1.1" fill="#fff"/>
+    <path d="M29 34q3 2.6 6 0" fill="none" stroke="#2b2540" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="20.5" cy="28" rx="2.4" ry="1.5" fill="#ffb08a" opacity=".85"/><ellipse cx="43.5" cy="28" rx="2.4" ry="1.5" fill="#ffb08a" opacity=".85"/></g></svg>`;
+}
 // Gear is bought with coins (earned by records and battles), in any order. けん adds こうげき力, たて adds しゅび力, よろい adds しゅび力 and すばやさ.
 const GEAR=[
   {k:"sword",n:"きの けん",atk:4,c:"#b07a3e",c2:"#7d5226"},{k:"shield",n:"きの たて",def:4,c:"#b07a3e",c2:"#7d5226"},{k:"armor",n:"ぬのの ふく",def:3,spd:3,c:"#d9c59a",c2:"#a8925f"},
@@ -662,6 +708,8 @@ function renderCard(g){
   const nx=UNLOCKS.find(u=>u[0]>g.lv);
   $("#xptext").innerHTML=`つぎの レベルまで あと ${g.need-g.left}`+(nx?`<br>Lv.${nx[0]} で <b>${nx[1]}</b>`:"");
   const dot=$("#tkdot"); dot.hidden=!g.tickets; dot.textContent=g.tickets;
+  // the dragon tab: "!" for an egg to find or to hatch, otherwise the food waiting
+  {const dd=$("#drdot"), D=st.dragon, f=drFood(), egg=!D||(!D.hatched&&drFoodEarned()>0); dd.hidden=!egg&&!f; dd.textContent=egg?"!":f>99?"99+":f;}
 }
 const ticketBox=(g,btn)=>`<div class="ticket"><div><span class="label">${TICKET} バトルチケット</span><b>× ${g.tickets}</b></div>${btn}</div>`;
 const ups=a=>Object.keys(a.s).map(k=>`${SNAME[k]} +${a.s[k]}`).join(" ");
@@ -833,6 +881,40 @@ function bossZukan(){const L=bossLog(), n=bossWins(), kinds=new Set(L.map(x=>x[1
     <div class="zukan boss">${BOSSES.map((B,i)=>{const w=L.filter(x=>x[1]===i), d=w.length?w[w.length-1][2]:null;
       return w.length?`<div class="got" role="img" aria-label="ボス ${B[1]}、${d?mdOf(d)+"に ":""}たおした">${PX(B[0])}<small>${d?mdOf(d):"たおした"}${w.length>1?" ×"+w.length:""}</small></div>`:`<div title="?">?</div>`;}).join("")}</div>
     <p class="muted" style="margin:.8em 0 0">${n?`しゅうまつボスに ${n}かい かったよ! たおした ボスは ここに のこるよ。`:"しゅうまつボスを たおすと ここに のこるよ。"}</p>`;}
+let drTap=0, drSay="", drGreet=false;
+function viewDragon(g){
+  const D=st.dragon;
+  if(!D)return `<section class="panel" style="text-align:center"><div class="drstage"><div class="drpic" aria-hidden="true">${drArt(0)}</div><div class="big">ドラゴンの たまごを<br>みつけた!</div>
+    <p class="muted" style="margin:0">きろく すると エサが もらえるよ。エサを あげると ドラゴンが そだつよ。</p><button class="primary" type="button" id="drStart">たまごを そだてる!</button></div></section>`;
+  const n=drStage(), food=drFood(), earned=drFoodEarned(), nx=n>=1&&n<4?DR_AT[n+1]:0, ids=doneToday();
+  const say=drSay||(drGreet?"まってたよ! また あえて うれしい!":!n?(earned?"たまごが うごいてる! おして みよう!":"きろく すると たまごが うごくよ"):food?"エサ ちょうだい!":"きょうも いっしょに がんばろう!");
+  const glad=ids.some(id=>ACT[id].kind)?"やさしい ことを したね! ドラゴンも うれしそう!":ids.some(id=>ACT[id].love)?"すきな ことを たのしんだね! ドラゴンも うれしそう!":"";
+  return `<section class="panel" style="text-align:center"><div class="row2"><h2>${D.name?esc(D.name):"ドラゴン"}</h2><span class="muted">${DR_NAME[n]}</span></div>
+    <div class="drstage"><div class="drsay" id="drSay" aria-live="polite">${say}</div><button type="button" class="drpic" id="drPic" aria-label="${DR_NAME[n]}${n?"を なでる":"を おす"}">${drArt(n,drTap)}</button></div>
+    ${n?`<div class="row2"><span>エサ</span><b class="total">${food}<small style="font-size:.9rem"> こ</small></b></div>
+      ${nx?`<div class="hp" style="margin:.4em 0"><i style="width:${Math.round((D.fed-DR_AT[n])/(nx-DR_AT[n])*100)}%;background:var(--good)"></i></div><p class="muted" style="margin:0 0 .8em">つぎの すがた (${DR_SHORT[n+1]}) まで エサ あと ${nx-D.fed}こ</p>`:`<p style="margin:.4em 0 .8em"><b>でんせつの ドラゴンに なった! すごい!</b></p>`}
+      ${food?`<button class="primary" type="button" id="drFeed">エサを あげる</button>`:`<button class="primary" type="button" data-go="rec">きろくして エサを もらう</button>`}
+      ${food>=5?`<button class="ghost" type="button" id="drFeedAll" style="margin-top:8px">ぜんぶ あげる (${food}こ)</button>`:""}`
+    :`<p class="muted" style="margin:0">${earned?`たまごを ${DR_TAPS}かい おすと うまれるよ!`:"なにか 1つ きろく すると、たまごが うごきだすよ。"}</p>`}
+    ${glad?`<p class="drglad">♥ ${glad}</p>`:""}</section>
+  ${D.hatched?`<section class="panel"><h2>なまえ</h2><div class="row"><input id="drName" maxlength="10" value="${esc(D.name)}" placeholder="なまえを つけてね" style="flex:1;min-width:0;border:2px solid var(--rule);background:var(--chip);border-radius:12px;padding:8px 10px"><button class="ghost" type="button" id="drNameOk" style="width:auto">きめる</button></div></section>`:""}
+  <section class="panel"><h2>そだちかた</h2><div class="drpath">${DR_SHORT.map((x,i)=>`<div class="${i===n?"now":i===n+1?"shade":""}">${i>n+1?"<b>?</b>":drArt(i)}<span>${x}</span></div>`).join("")}</div>
+    <p class="muted" style="margin:.8em 0 0">エサを ${DR_AT[2]}こ たべると こども、${DR_AT[3]}こで おとな、${DR_AT[4]}こで でんせつの ドラゴンに なるよ。</p></section>
+  <section class="panel"><h2>ドラゴンの そだてかた</h2><ul class="unl"><li><span>きろく 1こで エサ 1こ</span></li><li><span>やさしい ことと すきな ことは エサは ないけど、ドラゴンが よろこぶよ</span></li><li><span>エサを あげない ひが あっても、ドラゴンは げんきで まってるよ</span></li></ul></section>`;
+}
+const drIn=()=>{const b=$("#drPic"); return b&&b.firstElementChild;};
+function drPoke(){const D=st.dragon; if(!D)return; const y=window.scrollY;
+  if(!D.hatched){
+    if(!drFoodEarned()){drSay="まだ ねてるみたい。きろく しよう!"; render(); window.scrollTo(0,y); return again(drIn(),"wobble");}
+    drTap++; sfx("hit");
+    if(drTap<DR_TAPS){drSay=["ピキッ!","パキパキッ!"][drTap-1]||"パキッ!"; render(); window.scrollTo(0,y); return again(drIn(),"wobble");}
+    drTap=0; D.hatched=today(); save(); drSay="はじめまして!"; render(); window.scrollTo(0,y); sfx("win");
+    return sheet(`<div class="big">うまれた!</div><div class="drpic" style="margin:10px auto" aria-hidden="true">${drArt(1)}</div><p>あかちゃん ドラゴンが うまれたよ! なまえを つけて あげてね。</p><button class="primary" type="button" data-close="">やったー!</button>`);}
+  drSay=pick(["くすぐったい!","えへへ","だいすき!","あそぼう!"]); render(); window.scrollTo(0,y); again(drIn(),"munch");}
+function drFeed(k){const D=st.dragon; if(!D||!D.hatched)return; k=Math.min(k,drFood()); if(k<1)return; const y=window.scrollY, before=drStage();
+  D.fed+=k; save(); const after=drStage(); drSay=k>1?"おなか いっぱい! ありがとう!":pick(["おいしい!","もぐもぐ","パクッ!","ありがとう!"]);
+  render(); window.scrollTo(0,y); const el=$("#drPic"); again(drIn(),"munch"); if(el)el.insertAdjacentHTML("beforeend",`<span class="pop">+${k}</span>`); sfx("go");
+  if(after>before){sfx("win"); sheet(`<div class="big">ドラゴンが そだった!</div><div class="drpic" style="margin:10px auto" aria-hidden="true">${drArt(after)}</div><p><b>${DR_NAME[after]}</b>に なったよ!${after===4?" すごい!":""}</p><button class="primary" type="button" data-close="">やったー!</button>`);}}
 // The calendar can go back to the month of the first record (calOff = months back from this month).
 let calOff=0;
 function calMax(){const ks=Object.keys(st.days).filter(k=>(st.days[k]||[]).some(id=>ACT[id])).sort(); if(!ks.length)return 0;
@@ -852,10 +934,12 @@ function viewCal(g){
 }
 function render(){
   const g=calc(); renderCard(g);
-  $("#view").innerHTML=({home:viewHome,rec:viewRec,gear:viewGear,battle:viewBattle,cal:viewCal})[tab](g);
+  $("#view").innerHTML=({home:viewHome,rec:viewRec,gear:viewGear,battle:viewBattle,dragon:viewDragon,cal:viewCal})[tab](g);
   document.querySelectorAll(".tabrow button").forEach(b=>{if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
 }
-function go(t){if(t==="rec"&&tab!=="rec"){recSlot=null;recMore=false;} if(t==="cal"&&tab!=="cal")calOff=0; tab=t;render();window.scrollTo(0,0);}
+function go(t){if(t==="rec"&&tab!=="rec"){recSlot=null;recMore=false;} if(t==="cal"&&tab!=="cal")calOff=0;
+  if(t==="dragon"&&tab!=="dragon"){drSay=""; drTap=0; drGreet=false; const D=st.dragon; if(D){const y=new Date(); y.setDate(y.getDate()-1); drGreet=!!(D.seen&&D.seen<dkey(y)); if(D.seen!==today()){D.seen=today(); save();}}}
+  tab=t;render();window.scrollTo(0,0);}
 
 /* ---------- overlays ---------- */
 const ov=$("#ov");
@@ -1169,6 +1253,11 @@ document.addEventListener("click",e=>{
   if(t.dataset.cal){calOff=Math.max(0,Math.min(calMax(),calOff+(+t.dataset.cal||0))); render(); return;}
   if(t.dataset.tab)return go(t.dataset.tab);
   if(t.dataset.go)return go(t.dataset.go);
+  if(t.id==="drStart"){st.dragon={from:today(),fed:0,name:"",hatched:null,seen:today()}; save(); drSay="よろしくね!"; render(); return;}
+  if(t.id==="drPic")return drPoke();
+  if(t.id==="drFeed")return drFeed(1);
+  if(t.id==="drFeedAll")return drFeed(drFood());
+  if(t.id==="drNameOk"){const v=($("#drName").value||"").trim().slice(0,10); if(st.dragon){st.dragon.name=v; save(); drSay=v?`${v}って よんでね!`:""; const y=window.scrollY; render(); window.scrollTo(0,y);} return;}
   if(t.dataset.act){const id=t.dataset.act; if(picked.has(id))picked.delete(id);else picked.add(id); const y=window.scrollY; render(); window.scrollTo(0,y); return;}
   if(t.dataset.equip){const i=+t.dataset.equip, x=GEAR[i]; if(!x||!owned(i))return; st.equip=Object.assign({},st.equip,{[x.k]:(st.equip||{})[x.k]===i?null:i}); save(); const y=window.scrollY; render(); window.scrollTo(0,y); return;}
   if(t.dataset.buy){const i=+t.dataset.buy, x=GEAR[i], g=calc(); if(!x||owned(i)||g.coins<priceOf(i))return; st.bought.push(i); st.equip=Object.assign({},st.equip,{[x.k]:i}); save(); render();
@@ -1260,6 +1349,10 @@ if(st.fight&&typeof st.fight==="object"){if(st.fight.t)st.used=Math.max(0,(st.us
   let add=false; if(okK(st.bossWon)&&!L.some(x=>x[0]===st.bossWon)){const sun=wkDate(st.bossWon); sun.setDate(sun.getDate()+6);
     L.push([st.bossWon,bossIdx(wkDate(st.bossWon)),okK(st.bossTry)&&st.bossTry>=st.bossWon&&st.bossTry<=dkey(sun)?st.bossTry:null]); L.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0); add=true;}
   st.bossLog=L; if(add)save();}
+// The pet dragon: drop a broken entry (the egg is then found again) and keep its numbers sane.
+if(st.dragon!==undefined){const D=st.dragon, okK=k=>typeof k==="string"&&/^\d{4}-\d\d-\d\d$/.test(k);
+  if(!D||typeof D!=="object"||Array.isArray(D)||!okK(D.from))delete st.dragon;
+  else{D.fed=Math.max(0,Math.floor(+D.fed||0)); D.name=typeof D.name==="string"?D.name.slice(0,10):""; if(!okK(D.hatched))D.hatched=null; if(!okK(D.seen))D.seen=null;}}
 // Ask the browser to keep this app's data (WebKit grants it by itself, mainly to Home Screen apps, with no prompt). Only asked when opened as an installed app,
 // so no browser shows a prompt. The answer shows in the grown-up menu; the JSON file stays the main safety net.
 let keepOK=null;
