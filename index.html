@@ -157,6 +157,22 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .drpath .px{display:block;vertical-align:0}.drpath b{font-family:var(--display);font-size:1.5rem}.drpath span{white-space:nowrap;font-size:.66rem;letter-spacing:-.02em}
 .drpath .now{outline:3px solid var(--good);background:var(--soft);color:var(--good)}
 .drpath .shade .px{filter:brightness(0) opacity(.3)}
+.drlearn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.drlearn>div{border-radius:14px;background:var(--soft);padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.drlearn .ie{width:34px;height:34px}.drlearn small{font-size:.7rem;font-weight:800;color:var(--muted);line-height:1}
+.drstar{white-space:nowrap;line-height:1;flex:none}.drstar .ej{width:14px;height:14px;vertical-align:0}.drstar .off{opacity:.25;filter:grayscale(1)}
+.drh{margin:.3em 0 0;font-size:1rem}.drnew{text-align:left;align-items:center}
+.drsay,.drglad,.drnew>span:first-child,.drh+.unl li>span:first-child{word-break:keep-all;overflow-wrap:anywhere}
+.drbr{margin-top:8px}.drbr.on{border-color:var(--good);color:var(--good)}
+/* breathing with the dragon: in for 3 s, out for 4 s (BR_IN, BR_OUT) */
+.brbox{position:relative;width:200px;height:200px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.brc{position:absolute;inset:22px;border-radius:50%;background:var(--soft);border:3px solid var(--good);transform:scale(.8);transition:transform 1s ease-in-out}
+.brbox.in .brc{transform:scale(1.18);transition-duration:3s}.brbox.out .brc{transform:scale(.8);transition-duration:4s}
+.brpic{position:relative;transition:transform 1s ease-in-out}.brpic .px{max-height:110px;width:auto;display:block}
+.brbox.in .brpic{transform:scale(1.08);transition-duration:3s}.brbox.out .brpic{transform:none;transition-duration:4s}
+.brn{font-family:var(--display);font-size:1.6rem;letter-spacing:.2em;color:var(--muted);min-height:1.4em;line-height:1.4}
+.brdots{display:flex;justify-content:center;gap:8px}.brdots i{width:12px;height:12px;border-radius:50%;background:var(--chip);border:2px solid var(--rule)}.brdots i.on{background:var(--good);border-color:var(--good)}
+@media (prefers-reduced-motion:reduce){.brc,.brpic{transition:none!important;transform:none!important}}
 @media (prefers-reduced-motion:reduce){.munch,.wobble{animation:none}}
 .pickg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:52vh;overflow:auto;padding:3px}
 .pickg button{border:0;border-radius:14px;background:var(--soft);padding:6px 2px;font-size:1.7rem;display:flex;flex-direction:column;align-items:center;gap:2px}.pickg small{font-size:.68rem;color:var(--muted)}.pickg .nx{background:var(--accent);}.pickg .nx small{color:var(--accent-ink)}
@@ -574,6 +590,32 @@ const DR_ANI=[null,
 function drFoodEarned(){const D=st.dragon; if(!D)return 0; let n=0; for(const k in st.days)if(k>=D.from)(st.days[k]||[]).forEach(id=>{const a=ACT[id]; if(a&&!a.kind&&!a.love)n++;}); return n;}
 const drFood=()=>st.dragon&&st.dragon.hatched?Math.max(0,drFoodEarned()-st.dragon.fed):0;
 const drStage=()=>{const D=st.dragon; if(!D||!D.hatched)return 0; let n=1; for(let i=2;i<DR_AT.length;i++)if(D.fed>=DR_AT[i])n=i; return n;};
+// The dragon learns what the child shows it (2026-11-30). A record item done on 3, 10 and 30 days since the egg was found becomes something the dragon knows (stars 1-3).
+// Children put more effort into learning for a character they teach than for themselves, and take the learning as their own (the protégé effect: Chase et al. 2009).
+// The stars count only the child's own days (no one else to compare with) and pay nothing, so kind and loved things count too.
+// The words say what the child did ("…したね", "やって みせて くれた から"), never what the child is: labels like "a good drawer" or "be a helper" made
+// 4-5 year olds give up more after a mistake (Cimpian et al. 2007; Foster-Hanson et al. 2020), and praise for the doing went with taking on challenges later (Gunderson et al. 2013).
+const DR_LV=[3,10,30], DR_LVW=["","おぼえた!","じょうずに なった!","ひとりで できるように なった!"];
+// what the dragon learns to do, said the way the dragon says it (an item not listed uses its record name)
+const DR_DO={asa:"あさごはんを たべる",hiru:"ひるごはんを たべる",yoru:"よるごはんを たべる",okawari:"ごはんを おかわりする",protein:"たんぱくしつを たべる",yasai:"やさいを たべる",
+  hira:"ひらがなの べんきょうを する",kata:"カタカナの べんきょうを する",hon:"えほんを よむ",soto:"そとで はしる",soccer:"サッカーを する",taisou:"たいそうを する",pool:"プールで およぐ",
+  tetsudai:"おてつだいを する",okita:"じぶんで おきる",fuku:"じぶんで ふくを きる",aisatsu:"あいさつを する",arigato:"「ありがとう」を いう",katazuke:"かたづけを する",
+  gaman:"がまん する",kirikae:"ないても じぶんで おちつく",chosen:"むずかしい ことに ちょうせんする",hamigaki:"はみがきを じぶんで する",youi:"ようちえんの よういを じぶんで する",
+  nimotsu:"ようちえんの にもつを かたづける",junbi:"あしたの じゅんびを する",namae:"じぶんの なまえを かく",tokei:"とけいを よむ"};
+const DR_NOASK=["gaman","kirikae"]; // these come from hard moments, so the dragon never asks to see them again
+const drDo=id=>DR_DO[id]||ACT[id].t, drLv=n=>DR_LV.filter(x=>n>=x).length;
+const drSaw=id=>{const t=ACT[id].t; return /[ただ]$/.test(t)?t:t+"を した";};
+const drStars=lv=>DR_LV.map((_,i)=>`<span${i<lv?"":` class="off"`}>⭐</span>`).join("");
+// {id:{n: days it was done, last: the latest of them}} for every record item in use, since the egg was found
+function drCounts(){const D=st.dragon, c={}; if(!D)return c;
+  Object.keys(st.days).filter(k=>k>=D.from).sort().forEach(k=>new Set(st.days[k]||[]).forEach(id=>{if(!LIVE.includes(id))return; const x=c[id]||(c[id]={n:0,last:k}); x.n++; x.last=k;}));
+  return c;}
+// what the dragon knows, most stars first: [{id,lv,n}]
+const drLearned=c=>{c=c||drCounts(); return Object.keys(c).map(id=>({id,lv:drLv(c[id].n),n:c[id].n})).filter(x=>x.lv).sort((a,b)=>b.lv-a.lv||b.n-a.n);};
+// what is closest to its next star, among things done in the last two weeks: [{id,lv,n,left}]
+function drSoon(c,max){c=c||drCounts(); const d=new Date(); d.setDate(d.getDate()-13); const lim=dkey(d);
+  return Object.keys(c).filter(id=>c[id].last>=lim&&drLv(c[id].n)<DR_LV.length).map(id=>{const n=c[id].n, lv=drLv(n); return {id,lv,n,left:DR_LV[lv]-n,last:c[id].last};})
+    .sort((a,b)=>a.left-b.left||(a.last<b.last?1:a.last>b.last?-1:0)).slice(0,max||3);}
 const drURL=(n,i)=>"data:image/png;base64,"+DR_ANI[n].f[i];
 // a still picture: the egg (cracked once tapped) or the stage's standing pose; size "path" is the small one in そだちかた
 function drArt(n,crack,size){const sm=size==="path";
@@ -957,22 +999,47 @@ function viewDragon(g){
   const D=st.dragon;
   if(!D)return `<section class="panel" style="text-align:center"><div class="drstage"><div class="drpic" aria-hidden="true">${drArt(0)}</div><div class="big">ドラゴンの たまごを<br>みつけた!</div>
     <p class="muted" style="margin:0">きろく すると エサが もらえるよ。エサを あげると ドラゴンが そだつよ。</p><button class="primary" type="button" id="drStart">たまごを そだてる!</button></div></section>`;
-  const n=drStage(), food=drFood(), earned=drFoodEarned(), nx=n>=1&&n<4?DR_AT[n+1]:0, ids=doneToday();
-  const say=drSay||(drGreet?"まってたよ! また あえて うれしい!":!n?(earned?"たまごが うごいてる! おして みよう!":"きろく すると たまごが うごくよ"):food?"エサ ちょうだい!":"きょうも いっしょに がんばろう!");
+  const n=drStage(), food=drFood(), earned=drFoodEarned(), nx=n>=1&&n<4?DR_AT[n+1]:0, ids=doneToday(), mm=MOOD[st.moods[today()]], hard=!!mm&&HARD.includes(mm[0])&&brDay!==today();
+  const say=drSay||(drGreet?"まってたよ! また あえて うれしい!":!n?(earned?"たまごが うごいてる! おして みよう!":"きろく すると たまごが うごくよ"):drIdle(food,ids));
   const glad=ids.some(id=>ACT[id].kind)?"やさしい ことを したね! ドラゴンも うれしそう!":ids.some(id=>ACT[id].love)?"すきな ことを たのしんだね! ドラゴンも うれしそう!":"";
   return `<section class="panel" style="text-align:center"><div class="row2"><h2>${D.name?esc(D.name):"ドラゴン"}</h2><span class="muted">${DR_NAME[n]}</span></div>
     <div class="drstage"><div class="drsay" id="drSay" aria-live="polite">${say}</div><button type="button" class="drpic" id="drPic" aria-label="${DR_NAME[n]}${n?"を なでる":"を おす"}">${drPicArt(n,drTap)}</button></div>
     ${n?`<div class="row2"><span>エサ</span><b class="total">${food}<small style="font-size:.9rem"> こ</small></b></div>
-      ${nx?`<div class="hp" style="margin:.4em 0"><i style="width:${Math.round((D.fed-DR_AT[n])/(nx-DR_AT[n])*100)}%;background:var(--good)"></i></div><p class="muted" style="margin:0 0 .8em">つぎの すがた (${DR_SHORT[n+1]}) まで エサ あと ${nx-D.fed}こ</p>`:`<p style="margin:.4em 0 .8em"><b>でんせつの ドラゴンに なった! すごい!</b></p>`}
+      ${nx?`<div class="hp" style="margin:.4em 0"><i style="width:${Math.round((D.fed-DR_AT[n])/(nx-DR_AT[n])*100)}%;background:var(--good)"></i></div><p class="muted" style="margin:0 0 .8em">つぎの すがた (${DR_SHORT[n+1]}) まで エサ あと ${nx-D.fed}こ</p>`:`<p style="margin:.4em 0 .8em"><b>でんせつの ドラゴンに なった! ずっと つづけて きたね!</b></p>`}
       ${food?`<button class="primary" type="button" id="drFeed">エサを あげる</button>`:`<button class="primary" type="button" data-go="rec">きろくして エサを もらう</button>`}
       ${food>=5?`<button class="ghost" type="button" id="drFeedAll" style="margin-top:8px">ぜんぶ あげる (${food}こ)</button>`:""}`
     :`<p class="muted" style="margin:0">${earned?`たまごを ${DR_TAPS}かい おすと うまれるよ!`:"なにか 1つ きろく すると、たまごが うごきだすよ。"}</p>`}
-    ${glad?`<p class="drglad">♥ ${glad}</p>`:""}</section>
+    ${glad?`<p class="drglad">♥ ${glad}</p>`:""}${n?`<button class="ghost drbr${hard?" on":""}" type="button" id="brOpen">ドラゴンと いっしょに しんこきゅう</button>`:""}</section>
+  ${D.hatched?drLearnPanel():""}
   ${D.hatched?`<section class="panel"><h2>なまえ</h2><div class="row"><input id="drName" maxlength="10" value="${esc(D.name)}" placeholder="なまえを つけてね" style="flex:1;min-width:0;border:2px solid var(--rule);background:var(--chip);border-radius:12px;padding:8px 10px"><button class="ghost" type="button" id="drNameOk" style="width:auto">きめる</button></div></section>`:""}
   <section class="panel"><h2>そだちかた</h2><div class="drpath">${DR_SHORT.map((x,i)=>`<div class="${i===n?"now":i===n+1?"shade":""}">${i>n+1?"<b>?</b>":drArt(i,0,"path")}<span>${x}</span></div>`).join("")}</div>
     <p class="muted" style="margin:.8em 0 0">エサを ${DR_AT[2]}こ たべると こども、${DR_AT[3]}こで おとな、${DR_AT[4]}こで でんせつの ドラゴンに なるよ。</p></section>
-  <section class="panel"><h2>ドラゴンの そだてかた</h2><ul class="unl"><li><span>きろく 1こで エサ 1こ</span></li><li><span>やさしい ことと すきな ことは エサは ないけど、ドラゴンが よろこぶよ</span></li><li><span>エサを あげない ひが あっても、ドラゴンは げんきで まってるよ</span></li></ul></section>`;
+  <section class="panel"><h2>ドラゴンの そだてかた</h2><ul class="unl"><li><span>きろく 1こで エサ 1こ</span></li><li><span>やさしい ことと すきな ことは エサは ないけど、ドラゴンが よろこぶよ</span></li><li><span>エサを あげない ひが あっても、ドラゴンは げんきで まってるよ</span></li>
+    <li><span>おなじ ことを ${DR_LV.join("・")}かい やって みせると、ドラゴンが おぼえて ⭐が ふえるよ</span></li><li><span>きもちが ざわざわ したら、ドラゴンと いっしょに しんこきゅう しよう</span></li></ul>
+    <p class="muted kp" style="margin:0">おうちの ひとへ: 「ドラゴンに みせて あげよう」と さそって、できたら 「〇〇 したね」と やった ことを そのまま ことばに して あげてください。</p></section>`;
 }
+function drLearnPanel(){const c=drCounts(), L=drLearned(c), S=drSoon(c,3);
+  return `<section class="panel"><div class="row2"><h2>ドラゴンが おぼえた こと</h2><span class="muted">${L.length}こ</span></div>
+    <p class="muted" style="margin:0">おなじ ことを なんかいも やって みせると、ドラゴンが まねして おぼえるよ。</p>
+    ${L.length?`<div class="drlearn">${L.map(x=>`<div role="img" aria-label="${esc(drDo(x.id))}、${x.n}かい、ほし ${x.lv}こ">${ACT[x.id].e}<span class="drstar">${drStars(x.lv)}</span><small>${x.n}かい</small></div>`).join("")}</div>`:""}
+    ${S.length?`<h3 class="drh">もうすぐ ⭐が ふえるよ</h3><ul class="unl">${S.map(x=>`<li><span>${ACT[x.id].e} ${drDo(x.id)}</span><span style="white-space:nowrap">あと ${x.left}かい</span></li>`).join("")}</ul>`
+      :L.length?"":`<p style="margin:0">なにか きろく すると、ここに でて くるよ。</p>`}</section>`;}
+// What the dragon says by itself once hatched: a hard feeling first (name it, then a way through it), then what it saw today, said exactly, then what it would like to see again.
+function drIdle(food,ids){const m=MOOD[st.moods[today()]];
+  if(m&&HARD.includes(m[0])&&brDay!==today())return `${m[2]} きもち なんだね。いっしょに しんこきゅう する?`;
+  const saw=ids.length?drSaw(ids[ids.length-1])+"ね! みてたよ!":"";
+  if(food)return saw?saw+" エサ ちょうだい!":"エサ ちょうだい!";
+  const s=drSoon(null,6).find(x=>!DR_NOASK.includes(x.id));
+  return s?`${drDo(s.id)} ところ、また みせてね!`:saw||"きょうは なにを みせて くれるの?";}
+// Stars reached since the dragon last told about them, told once in one sheet when the child comes to see the dragon.
+function drLearnShow(){const D=st.dragon; if(!D||!D.hatched)return false; const L=D.learn||(D.learn={}), nw=drLearned().filter(x=>x.lv>(L[x.id]||0)); if(!nw.length)return false;
+  nw.forEach(x=>{L[x.id]=x.lv;}); save(); const top=nw.slice(0,4); sfx("win");
+  sheet(`<div class="big">ドラゴンが おぼえた!</div><div class="drpic" style="margin:10px auto" aria-hidden="true">${drArt(drStage())}</div>
+    <ul class="unl">${top.map(x=>`<li class="got drnew"><span>${ACT[x.id].e} ${drDo(x.id)} こと、${DR_LVW[x.lv]}</span><span class="drstar" role="img" aria-label="ほし ${x.lv}こ">${drStars(x.lv)}</span></li>`).join("")}</ul>
+    ${nw.length>top.length?`<p class="muted" style="margin:0">ほかにも ${nw.length-top.length}こ あるよ。</p>`:""}
+    <p style="margin:0">きみが なんかいも やって みせて くれた から だよ。ありがとう!</p>
+    <button class="primary" type="button" id="drLearnOk">どういたしまして!</button>`);
+  return true;}
 const drIn=()=>{const b=$("#drPic"); return b&&b.firstElementChild;};
 function drPoke(){const D=st.dragon; if(!D)return; const y=window.scrollY;
   if(!D.hatched){
@@ -981,11 +1048,33 @@ function drPoke(){const D=st.dragon; if(!D)return; const y=window.scrollY;
     if(drTap<DR_TAPS){drSay=["ピキッ!","パキパキッ!"][drTap-1]||"パキッ!"; render(); window.scrollTo(0,y); return again(drIn(),"wobble");}
     drTap=0; D.hatched=today(); save(); drSay="はじめまして!"; render(); window.scrollTo(0,y); sfx("win");
     return sheet(`<div class="big">うまれた!</div><div class="drpic" style="margin:10px auto" aria-hidden="true">${drArt(1)}</div><p>あかちゃん ドラゴンが うまれたよ! なまえを つけて あげてね。</p><button class="primary" type="button" data-close="">やったー!</button>`);}
-  drSay=pick(["くすぐったい!","えへへ","だいすき!","あそぼう!"]); render(); window.scrollTo(0,y); drPlay("joy");}
+  const L=drLearned(); drSay=L.length&&Math.random()<.4?`${drDo(pick(L).id)} こと、おしえて くれて ありがとう!`:pick(["くすぐったい!","えへへ","だいすき!","あそぼう!"]); render(); window.scrollTo(0,y); drPlay("joy");}
 function drFeed(k){const D=st.dragon; if(!D||!D.hatched)return; k=Math.min(k,drFood()); if(k<1)return; const y=window.scrollY, before=drStage();
   D.fed+=k; save(); const after=drStage(); drSay=k>1?"おなか いっぱい! ありがとう!":pick(["おいしい!","もぐもぐ","パクッ!","ありがとう!"]);
   render(); window.scrollTo(0,y); const el=$("#drPic"); drPlay("eat"); if(el)el.insertAdjacentHTML("beforeend",`<span class="pop">+${k}</span>`); sfx("go");
-  if(after>before){sfx("win"); sheet(`<div class="big">ドラゴンが そだった!</div><div class="drpic" style="margin:10px auto" aria-hidden="true">${drArt(after)}</div><p><b>${DR_NAME[after]}</b>に なったよ!${after===4?" すごい!":""}</p><button class="primary" type="button" data-close="">やったー!</button>`);}}
+  if(after>before){sfx("win"); sheet(`<div class="big">ドラゴンが そだった!</div><div class="drpic" style="margin:10px auto" aria-hidden="true">${drArt(after)}</div><p><b>${DR_NAME[after]}</b>に なったよ!<br>${after===4?"ずっと つづけて きた から だね!":"きみが いろんな ことを やって みせて くれた から だよ。"}</p><button class="primary" type="button" data-close="">やったー!</button>`);}}
+// Breathing with the dragon (2026-11-30): a slow pace to follow, in through the nose while counting 3, out "like a dragon" while counting 4, three times (about 20 seconds).
+// Slow breathing helped children relax most at the moments they felt most worried (a micro-randomized trial with 9-13 year olds, 2022), and the Kindness Curriculum,
+// which practises calm breathing with preschoolers, raised their social skills (Flook et al. 2015). Nothing is earned: it is only for the child.
+// With "reduce motion" the circle and the dragon stay still and only the words and the counting change.
+const BR_IN=3, BR_OUT=4, BR_N=3;
+let brT=0, brS=0, brDay="";
+function openBreath(){clearTimeout(brT); brS=0;
+  sheet(`<h2>ドラゴンと しんこきゅう</h2><div class="brbox" id="brBox"><i class="brc"></i><div class="brpic">${drArt(Math.max(1,drStage()))}</div></div>
+    <div class="big" id="brTxt" aria-live="polite">いっしょに やろう!</div><div class="brn" id="brN" aria-hidden="true">&nbsp;</div>
+    <div class="brdots" aria-hidden="true">${"<i></i>".repeat(BR_N)}</div><button class="ghost" type="button" id="brStop">やめる</button>`);
+  brT=setTimeout(brStep,1500);}
+function brStep(){brT=0; const box=$("#brBox"); if(!box)return; const per=BR_IN+BR_OUT, i=brS++, r=Math.floor(i/per), s=i%per;
+  if(r>=BR_N)return brEnd();
+  const inn=s<BR_IN;
+  if(s===0||s===BR_IN){box.className="brbox "+(inn?"in":"out"); $("#brTxt").textContent=inn?"はなから すって…":"ドラゴンみたいに ふーっ…";
+    document.querySelectorAll(".brdots i").forEach((d,j)=>d.classList.toggle("on",j<=r));}
+  $("#brN").textContent=Array.from({length:inn?s+1:s-BR_IN+1},(_,j)=>j+1).join(" ");
+  brT=setTimeout(brStep,1000);}
+function brEnd(){const m=MOOD[st.moods[today()]]; brDay=today(); drSay="ふーっ。いっしょに できて よかった!"; sfx("go");
+  sheet(`<div class="big">いっしょに できたね!</div><div class="drpic" style="margin:10px auto" aria-hidden="true">${drArt(Math.max(1,drStage()))}</div>
+    <p style="margin:0">ドラゴンも おちついたよ。${m&&HARD.includes(m[0])?"<br>こんどは、おうちの ひとに きもちを おはなし してみよう。":""}</p>
+    <div class="row" style="justify-content:center"><button class="ghost" type="button" id="brAgain" style="flex:1;width:auto">もう 1かい</button><button class="primary" type="button" id="brDone" style="flex:1;width:auto">おしまい</button></div>`);}
 // The calendar can go back to the month of the first record (calOff = months back from this month).
 let calOff=0;
 function calMax(){const ks=Object.keys(st.days).filter(k=>(st.days[k]||[]).some(id=>ACT[id])).sort(); if(!ks.length)return 0;
@@ -1009,9 +1098,9 @@ function render(){
   if(tab==="dragon"&&!drT&&$("#drPic .drimg"))drKick();
   document.querySelectorAll(".tabrow button").forEach(b=>{if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
 }
-function go(t){if(t==="rec"&&tab!=="rec"){recSlot=null;recMore=false;} if(t==="cal"&&tab!=="cal")calOff=0;
+function go(t){if(t==="rec"&&tab!=="rec"){recSlot=null;recMore=false;} if(t==="cal"&&tab!=="cal")calOff=0; const toDr=t==="dragon"&&tab!=="dragon";
   if(t==="dragon"&&tab!=="dragon"){drSay=""; drTap=0; drGreet=false; const D=st.dragon; if(D){const y=new Date(); y.setDate(y.getDate()-1); drGreet=!!(D.seen&&D.seen<dkey(y)); if(D.seen!==today()){D.seen=today(); save();}}}
-  tab=t;render();window.scrollTo(0,0);}
+  tab=t;render();window.scrollTo(0,0); if(toDr)drLearnShow();}
 
 /* ---------- overlays ---------- */
 const ov=$("#ov");
@@ -1325,10 +1414,14 @@ document.addEventListener("click",e=>{
   if(t.dataset.cal){calOff=Math.max(0,Math.min(calMax(),calOff+(+t.dataset.cal||0))); render(); return;}
   if(t.dataset.tab)return go(t.dataset.tab);
   if(t.dataset.go)return go(t.dataset.go);
-  if(t.id==="drStart"){st.dragon={from:today(),fed:0,name:"",hatched:null,seen:today()}; save(); drSay="よろしくね!"; render(); return;}
+  if(t.id==="drStart"){st.dragon={from:today(),fed:0,name:"",hatched:null,seen:today(),learn:{}}; save(); drSay="よろしくね!"; render(); return;}
   if(t.id==="drPic")return drPoke();
   if(t.id==="drFeed")return drFeed(1);
   if(t.id==="drFeedAll")return drFeed(drFood());
+  if(t.id==="drLearnOk"){closeOv(); drSay="みて みて! おぼえたよ!"; const y=window.scrollY; render(); window.scrollTo(0,y); drPlay("joy"); return;}
+  if(t.id==="brOpen"||t.id==="brAgain"||t.id==="brCalm")return openBreath();
+  if(t.id==="brStop"){clearTimeout(brT); brT=0; closeOv(); return;}
+  if(t.id==="brDone"){closeOv(); if(tab==="dragon"){const y=window.scrollY; render(); window.scrollTo(0,y);} return;}
   if(t.id==="drNameOk"){const v=($("#drName").value||"").trim().slice(0,10); if(st.dragon){st.dragon.name=v; save(); drSay=v?`${v}って よんでね!`:""; const y=window.scrollY; render(); window.scrollTo(0,y);} return;}
   if(t.dataset.act){const id=t.dataset.act; if(picked.has(id))picked.delete(id);else picked.add(id); const y=window.scrollY; render(); window.scrollTo(0,y); return;}
   if(t.dataset.equip){const i=+t.dataset.equip, x=GEAR[i]; if(!x||!owned(i))return; st.equip=Object.assign({},st.equip,{[x.k]:(st.equip||{})[x.k]===i?null:i}); save(); const y=window.scrollY; render(); window.scrollTo(0,y); return;}
@@ -1340,7 +1433,7 @@ document.addEventListener("click",e=>{
   if(t.id==="moodAgain"){moodAgain=true; const y=window.scrollY; render(); window.scrollTo(0,y); return;}
   if(t.id==="calmOpen")return openCalm();
   if(t.dataset.calm){const c=CALM.find(x=>x[0]===t.dataset.calm); if(!c)return; st.calm[today()]=c[0]; save(); render();
-    return sheet(`<div class="glyph">${c[1]}</div><div class="big">${c[2]}</div><p>やって みてね。おちついたら、おうちの ひとに きもちを おはなし しよう。</p><p class="muted">どんな きもちに なっても だいじょうぶ。</p><button class="primary" type="button" data-close="">やってみる</button>`);}
+    return sheet(`<div class="glyph">${c[1]}</div><div class="big">${c[2]}</div><p>やって みてね。おちついたら、おうちの ひとに きもちを おはなし しよう。</p><p class="muted">どんな きもちに なっても だいじょうぶ。</p>${c[0]==="iki"&&st.dragon&&st.dragon.hatched?`<button class="ghost" type="button" id="brCalm">ドラゴンと いっしょに やる</button>`:""}<button class="primary" type="button" data-close="">やってみる</button>`);}
   if(t.id==="peaceOpen")return openPeace(1);
   if(t.dataset.pk){const [st1,ix]=t.dataset.pk.split(":").map(Number); pk[st1]=ix; return openPeace(st1+1);}
   if(t.id==="peaceAdult")return openStamp("","peace");
@@ -1424,7 +1517,8 @@ if(st.fight&&typeof st.fight==="object"){if(st.fight.t)st.used=Math.max(0,(st.us
 // The pet dragon: drop a broken entry (the egg is then found again) and keep its numbers sane.
 if(st.dragon!==undefined){const D=st.dragon, okK=k=>typeof k==="string"&&/^\d{4}-\d\d-\d\d$/.test(k);
   if(!D||typeof D!=="object"||Array.isArray(D)||!okK(D.from))delete st.dragon;
-  else{D.fed=Math.max(0,Math.floor(+D.fed||0)); D.name=typeof D.name==="string"?D.name.slice(0,10):""; if(!okK(D.hatched))D.hatched=null; if(!okK(D.seen))D.seen=null;}}
+  else{D.fed=Math.max(0,Math.floor(+D.fed||0)); D.name=typeof D.name==="string"?D.name.slice(0,10):""; if(!okK(D.hatched))D.hatched=null; if(!okK(D.seen))D.seen=null;
+    const L=D.learn, okL=!!L&&typeof L==="object"&&!Array.isArray(L); D.learn={}; if(okL)Object.keys(L).forEach(id=>{const v=L[id]; if(LIVE.includes(id)&&Number.isInteger(v)&&v>=1&&v<=DR_LV.length)D.learn[id]=v;});}}
 // Ask the browser to keep this app's data (WebKit grants it by itself, mainly to Home Screen apps, with no prompt). Only asked when opened as an installed app,
 // so no browser shows a prompt. The answer shows in the grown-up menu; the JSON file stays the main safety net.
 let keepOK=null;
