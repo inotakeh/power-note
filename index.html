@@ -701,8 +701,8 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-02 21:48";
-let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{}};
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-02 22:29";
+let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
 const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
@@ -777,6 +777,12 @@ function gradInfo(id){const t=today(), set=new Set(Object.keys(st.days).filter(k
   const total=set.size, recent=win(t); let left=0;
   if(!(recent>=GRAD_RECENT&&total>=GRAD_TOTAL))for(let i=0;i<400;i++){const k=dShift(t,i); if(!set.has(k)){set.add(k); left++;} if(set.size>=GRAD_TOTAL&&win(k)>=GRAD_RECENT)break;}
   return {total,recent,left};}
+// what the celebration calls each habit: 「〇〇を Nにち つづけたね」
+const GRAD_NM={asa:"あさごはん",hiru:"ひるごはん",yoru:"よるごはん",okawari:"ごはんの おかわり",protein:"たんぱくしつを たべるの",yasai:"やさいを たべるの",
+  hira:"ひらがなの べんきょう",kata:"カタカナの べんきょう",taisou:"たいそう",pool:"プール",okita:"じぶんで おきるの",fuku:"じぶんで ふくを きるの",
+  chosen:"むずかしい ことへの ちょうせん",hamigaki:"はみがき",youi:"ようちえんの ようい",nimotsu:"ようちえんの にもつの かたづけ",junbi:"あしたの じゅんび",
+  namae:"なまえを かくの",tokei:"とけいを よむの"};
+const gradNm=id=>GRAD_NM[id]||ACT[id].t;
 const gradAll=()=>LIVE.filter(gradOK);
 const gradReady=()=>gradAll().filter(id=>!gradOn(id)&&!(st.gradWait[id]&&st.gradWait[id]>today())&&gradInfo(id).left===0);
 function recCoin(id,k,nBefore){const a=ACT[id]; if(!a||a.kind)return 0; if(gradOn(id,k))return 0; if(k<NEW_RULES)return COIN_ACT; if(a.love)return 0; return nBefore>=COIN_FADE_AT?COIN_ACT-1:COIN_ACT;}
@@ -926,15 +932,15 @@ function niiSheet(){const D=st.dragon, n=drStage();
 function gradPanel(){const all=gradAll(), got=all.filter(id=>gradOn(id)).sort((a,b)=>st.grad[a]<st.grad[b]?-1:1);
   const rest=all.filter(id=>!gradOn(id)).map(id=>Object.assign({id},gradInfo(id))).filter(x=>x.total).sort((a,b)=>a.left-b.left||b.total-a.total);
   const row=x=>`<li><span>${ACT[x.id].e} ${ACT[x.id].t}</span><span class="gr">${x.left?`あと ${x.left}にち`:"もうすぐ!"}</span></li>`;
-  return `<section class="panel" id="gradPanel"><div class="row2"><h2>🌟 ひとりで できる ほん</h2><span class="muted">${got.length} こ</span></div>
+  return `<section class="panel" id="gradPanel"><div class="row2"><h2>${kim("ehon")} ひとりで できる ほん</h2><span class="muted">${got.length} こ</span></div>
     ${got.length?`<ul class="unl">${got.map(id=>`<li class="got"><span>${ACT[id].e} ${ACT[id].t}</span><span class="gr">${+st.grad[id].slice(5,7)}/${+st.grad[id].slice(8)}</span></li>`).join("")}</ul>`
       :`<p class="muted" style="margin:0">まいにち つづけて、からだが おぼえたら ここに のるよ。</p>`}
     ${rest.length?`<h3 style="margin:.8em 0 .2em">もうすぐ そつぎょう</h3><ul class="unl">${rest.slice(0,3).map(row).join("")}</ul>
       ${rest.length>3?`<details><summary class="muted">ほかも みる (${rest.length-3}こ)</summary><ul class="unl">${rest.slice(3).map(row).join("")}</ul></details>`:""}`:""}
     <p class="muted" style="margin:.6em 0 0">そつぎょう したら コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ⭐ や カレンダーにも のこるよ。</p></section>`;}
-function gradSheet(id){const a=ACT[id], n=gradInfo(id).total; sfx("win");
-  sheet(`<div class="big">そつぎょう おめでとう!</div><div class="glyph">${a.e}</div>
-    <p><b>「${drDo(id)}」こと、${n}にち じぶんで できたね。もう からだが おぼえて いるよ。</b></p>
+function gradSheet(ids){ids=ids.filter(id=>gradOn(id)); if(!ids.length)return; sfx("win");
+  sheet(`<div class="big">そつぎょう おめでとう!</div><div class="glyph">${ids.map(id=>ACT[id].e).join(" ")}</div>
+    ${ids.map(id=>`<p><b>${gradNm(id)}を ${gradInfo(id).total}にち つづけたね。もう からだが おぼえて いるよ。</b></p>`).join("")}
     <p>「ひとりで できる ほん」に のったよ。これからは コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ⭐ や カレンダーにも のこるよ。</p>
     <button class="primary" type="button" data-close="">やったー!</button>`);}
 function realNow(){const q=st.real.q, own=st.real.custom||[], pool=REAL.concat(own); if(q.length)return q[0]; return pool[(Math.floor(new Date(today()+"T12:00:00").getTime()/864e5)+(+st.real.done[today()]||0))%pool.length];}
@@ -1033,7 +1039,7 @@ const purse=g=>`<div class="purse"><span class="label">もっている コイン
 function viewGear(g){
   const b=bstats(g);
   return `${purse(g)}
-  <section class="panel"><p><b>コインで そうびを かおう!</b></p><p class="muted">きろく 1こで ${g.n>=COIN_FADE_AT?COIN_ACT-1:COIN_ACT}コイン。バトルに かつと たくさん もらえるよ。(だれかの ために した ことは、コインの かわりに こころが そだつよ。サッカー・えほん・そとで はしる は、たのしむ こと だから コインは つかないよ)</p></section>
+  <section class="panel"><p><b>コインで そうびを かおう!</b></p><p class="muted">きろく 1こで ${g.n>=COIN_FADE_AT?COIN_ACT-1:COIN_ACT}コイン。バトルに かつと たくさん もらえるよ。(だれかの ために した ことは、コインの かわりに こころが そだつよ。サッカー・えほん・そとで はしる は、たのしむ こと だから コインは つかないよ。そつぎょう した ことは コインが でないよ)</p></section>
   ${SLOTS.map(sl=>`<section class="panel"><div class="row2"><h2>${sl[1]}</h2><span class="muted">${worn(sl[0])?worn(sl[0]).n:"なにも つけていない"}</span></div><div class="gears">${GEAR.map((x,i)=>x.k!==sl[0]?"":owned(i)
     ?`<button type="button" class="gi" data-equip="${i}" aria-pressed="${worn(sl[0])===x}">${gearIcon(x)}<span><span class="t">${x.n}</span><br><span class="up">${gearUp(x)}</span></span><span class="tag">${worn(sl[0])===x?"そうびちゅう":"つける"}</span></button>`
     :`<button type="button" class="gi shop" data-buy="${i}" ${g.coins>=priceOf(i)?"":"disabled"}>${gearIcon(x)}<span><span class="t">${x.n}</span><br><span class="up">${gearUp(x)}${g.coins>=priceOf(i)?"":` ・ あと ${priceOf(i)-g.coins}コイン`}</span></span><span class="tag">${coinSVG} ${priceOf(i)}${g.coins>=priceOf(i)?" かう":""}</span></button>`).join("")}</div></section>`).join("")}
@@ -1622,10 +1628,10 @@ document.addEventListener("click",e=>{
   if(t.id==="adultOpen"){const ni=$("#nameIn"); if(ni){st.name=(ni.value||"").trim().slice(0,12); save(); render();} return openAdult();}
   if(["bkOut","bkIn","bkApply","undoToday","resetAll"].includes(t.id)||t.dataset.snap||t.dataset.grad||t.dataset.gradwait||t.dataset.gradundo){
     if(!adult())return openStamp("","adult");
-    if(t.dataset.grad){const id=t.dataset.grad; if(!gradOK(id)||gradOn(id)||gradInfo(id).left)return openAdult(); st.grad[id]=today(); delete st.gradWait[id]; const m=st.mission; if(m&&!m.id&&Array.isArray(m.opts)&&m.opts.includes(id))st.mission=null; save(); render(); return gradSheet(id);}
+    if(t.dataset.grad){const id=t.dataset.grad; if(!gradOK(id)||gradOn(id)||gradInfo(id).left)return openAdult(); st.grad[id]=today(); delete st.gradWait[id]; if(!st.gradNew.includes(id))st.gradNew.push(id); const m=st.mission; if(m&&!m.id&&Array.isArray(m.opts)&&m.opts.includes(id))st.mission=null; save(); render(); return gradSheet([id]);}
     if(t.dataset.gradwait){const id=t.dataset.gradwait; if(!gradOK(id))return openAdult(); st.gradWait[id]=dShift(today(),GRAD_WAIT); save(); render(); return openAdult(`「${ACT[id].t}」は もう少し つづけます。${GRAD_WAIT}日後に また ここに 出ます。`);}
     if(t.dataset.gradundo){const id=t.dataset.gradundo; if(!gradOn(id))return openAdult(); if(!t.dataset.sure){t.dataset.sure="1"; t.textContent="もういちど おすと もどします"; return;}
-      delete st.grad[id]; save(); render(); return openAdult(`「${ACT[id].t}」を もとに もどしました。コインが また 出ます。`);}
+      delete st.grad[id]; st.gradNew=st.gradNew.filter(x=>x!==id); save(); render(); return openAdult(`「${ACT[id].t}」を もとに もどしました。コインが また 出ます。`);}
     if(t.id==="bkOut")return exportData();
     if(t.id==="bkIn"){$("#bkFile").click(); return;}
     if(t.dataset.snap){const s=snapOf(t.dataset.snap); if(!s)return openAdult(); return confirmData(s.data,(mdhm(s.at)||s.day)+" の ひかえ");}
@@ -1636,7 +1642,7 @@ document.addEventListener("click",e=>{
       keepUndo("today"); delete st.days[today()]; delete st.stamps[today()]; delete st.moods[today()]; delete st.calm[today()]; delete st.talk[today()]; delete st.nii[today()]; save(); render();
       return openAdult("きょうの記録を消しました。まちがえたときは、下の「自動の控え」から戻せます。");}
     if(t.id==="resetAll"){if(!t.dataset.sure){t.dataset.sure="1";t.textContent="もういちど おすと ぜんぶ きえます"; return;}
-      keepUndo("reset"); st={name:st.name,look:st.look,days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:[],stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:(st.real&&st.real.custom)||[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{}}; save(); render();
+      keepUndo("reset"); st={name:st.name,look:st.look,days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:[],stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:(st.real&&st.real.custom)||[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]}; save(); render();
       return openAdult("ぜんぶ消しました。まちがえたときは、下の「自動の控え」から戻せます。");}
   }
 });
@@ -1657,7 +1663,8 @@ if(st.dragon!==undefined){const D=st.dragon, okK=k=>typeof k==="string"&&/^\d{4}
 // おにいちゃん せんせい and ごほうびの そつぎょう: keep only well-formed entries
 {const okK=k=>typeof k==="string"&&/^\d{4}-\d\d-\d\d$/.test(k), obj=o=>!!o&&typeof o==="object"&&!Array.isArray(o);
   const N=st.nii; st.nii={}; if(obj(N))Object.keys(N).forEach(k=>{if(okK(k)&&N[k])st.nii[k]=1;});
-  ["grad","gradWait"].forEach(f=>{const G=st[f]; st[f]={}; if(obj(G))Object.keys(G).forEach(id=>{if(gradOK(id)&&okK(G[id]))st[f][id]=G[id];});});}
+  ["grad","gradWait"].forEach(f=>{const G=st[f]; st[f]={}; if(obj(G))Object.keys(G).forEach(id=>{if(gradOK(id)&&okK(G[id]))st[f][id]=G[id];});});
+  const W=st.gradNew; st.gradNew=Array.isArray(W)?[...new Set(W)].filter(id=>typeof id==="string"&&st.grad[id]):[];}
 // Ask the browser to keep this app's data (WebKit grants it by itself, mainly to Home Screen apps, with no prompt). Only asked when opened as an installed app,
 // so no browser shows a prompt. The answer shows in the grown-up menu; the JSON file stays the main safety net.
 let keepOK=null;
@@ -1667,6 +1674,7 @@ render();
 {const t=today(), ks=Object.keys(st.days).filter(k=>k<t&&(st.days[k]||[]).some(id=>ACT[id])).sort(), last=ks[ks.length-1];
   if(last&&!(st.days[t]||[]).length&&st.hello!==t&&(new Date(t+"T12:00:00")-new Date(last+"T12:00:00"))/864e5>=3){st.hello=t; save();
     sheet(`<div style="max-width:150px;margin:0 auto;width:100%">${heroSVG(calc().lv)}</div><div class="big">おかえり! まってたよ</div><p>また いっしょに がんばろう!</p><button class="primary" type="button" data-close="">ただいま!</button>`);}}
+if(st.gradNew.length&&!$("#ov").innerHTML){const ids=st.gradNew; st.gradNew=[]; save(); gradSheet(ids);}
 
 // The app can stay open in the background overnight: when it comes back on a new day, take the daily copy and draw the new day.
 let shownDay=today();
