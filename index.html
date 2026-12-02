@@ -235,6 +235,8 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .snaps li span{min-width:0}
 .snaps li small{color:var(--muted)}
 .adm .snaps li .ghost{display:inline-block;flex:none;margin:0;padding:8px 12px;width:auto}
+.snaps li.gradask{flex-direction:column;align-items:stretch}.gradask .row{display:flex;gap:8px;flex-wrap:wrap}.gradask .row button{flex:1 1 9em;margin:0;width:auto}
+.unl li>span.gr{flex:none;white-space:nowrap}
 #savewarn{position:fixed;left:0;right:0;top:0;z-index:30;background:#8f1d12;color:#fff;font-weight:700;text-align:center;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));line-height:1.5}
 #savewarn[hidden]{display:none}
 #savewarn b{display:block;font-size:1.05rem}
@@ -700,7 +702,7 @@ const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
 const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-02 12:52";
-let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{}};
+let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{}};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
 const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
@@ -737,7 +739,7 @@ dailyCopy(asState(loadRaw));
 const keepUndo=why=>lsSet(LS_UNDO,JSON.stringify({day:today(),at:Date.now(),why,data:st}));
 const doneToday=()=>(st.days[today()]||[]).filter(id=>ACT[id]);
 function mission(){const t=today(), m=st.mission;
-  if(!m||m.day!==t||(m.id&&!ACT[m.id])||(!m.id&&!(Array.isArray(m.opts)&&m.opts.length))){const done=doneToday(), pool=MISSIONS.filter(id=>ACT[id]&&!done.includes(id)&&!(m&&m.id===id));
+  if(!m||m.day!==t||(m.id&&!ACT[m.id])||(!m.id&&!(Array.isArray(m.opts)&&m.opts.length))){const done=doneToday(), pool=MISSIONS.filter(id=>ACT[id]&&!gradOn(id)&&!done.includes(id)&&!(m&&m.id===id));
     st.mission={day:t,opts:shuffle(pool.length>=3?pool:MISSIONS).slice(0,3),id:null,done:false}; save();} return st.mission;}
 
 function calc(){
@@ -751,7 +753,7 @@ function calc(){
   for(const k in st.moods)if(MOOD[st.moods[k]])s.heart+=1; // naming a feeling counts, whichever feeling it is
   for(const k in st.peace)s.heart+=2*Math.min(2,+st.peace[k]||0); // making up after a fight, with a grown-up
   for(const k in st.talk)s.heart+=1;
-  s.heart+=2*(st.coopN||0); s.body+=st.coopN||0;
+  s.heart+=2*(st.coopN||0); s.body+=st.coopN||0; s.heart+=NII_HEART*niiN();
   {const pm=pbDayMap(); DRILLS.forEach(d=>{const g=drillGain(d); for(const k in g)s[k]+=g[k]*(pm[d.id]||0);});}
   for(const k in st.real.done)s.brain+=2*Math.min(REAL_MAX,+st.real.done[k]||0);
   let lv=1, need=40, left=xp; while(left>=need){left-=need;lv++;need=30+lv*10;}
@@ -761,7 +763,23 @@ function calc(){
 }
 const owned=i=>st.bought.includes(i);
 // Coins for one record: none for kindness; from NEW_RULES none for loved things, and 2 instead of 3 after many records (rewards thinned out slowly).
-function recCoin(id,k,nBefore){const a=ACT[id]; if(!a||a.kind)return 0; if(k<NEW_RULES)return COIN_ACT; if(a.love)return 0; return nBefore>=COIN_FADE_AT?COIN_ACT-1:COIN_ACT;}
+// ごほうびの そつぎょう (2026-12-02): once a grown-up agrees that a habit is the child's own, its record pays no coins from that day on (it still grows the hero,
+// feeds the dragon, earns its ⭐ and shows on the calendar). Habits take a median of 66 days to become automatic (Lally et al. 2010), and expected rewards
+// lower children's own wish to do a thing (Deci, Koestner & Ryan 1999). The app only says when it looks ready (25 of the last 30 days and 66 days in all);
+// a grown-up decides, never the app.
+const GRAD_WIN=30, GRAD_RECENT=25, GRAD_TOTAL=66, GRAD_WAIT=14, GRAD_NO=["gaman","kirikae"]; // gaman/kirikae come from hard moments: not habits
+const gradOK=id=>{const a=ACT[id]; return !!a&&!a.kind&&!a.love&&!GRAD_NO.includes(id);};
+const gradOn=(id,k)=>!!(st.grad&&st.grad[id])&&(k===undefined||k>=st.grad[id]);
+const dShift=(k,n)=>{const d=new Date(k+"T12:00:00"); d.setDate(d.getDate()+n); return dkey(d);};
+// {total, recent, left}: days done in all, in the last 30 days, and the fewest more days to reach both marks (if done every day from today)
+function gradInfo(id){const t=today(), set=new Set(Object.keys(st.days).filter(k=>k<=t&&(st.days[k]||[]).includes(id)));
+  const win=end=>{let n=0; for(let i=0;i<GRAD_WIN;i++)if(set.has(dShift(end,-i)))n++; return n;};
+  const total=set.size, recent=win(t); let left=0;
+  if(!(recent>=GRAD_RECENT&&total>=GRAD_TOTAL))for(let i=0;i<400;i++){const k=dShift(t,i); if(!set.has(k)){set.add(k); left++;} if(set.size>=GRAD_TOTAL&&win(k)>=GRAD_RECENT)break;}
+  return {total,recent,left};}
+const gradAll=()=>LIVE.filter(gradOK);
+const gradReady=()=>gradAll().filter(id=>!gradOn(id)&&!(st.gradWait[id]&&st.gradWait[id]>today())&&gradInfo(id).left===0);
+function recCoin(id,k,nBefore){const a=ACT[id]; if(!a||a.kind)return 0; if(gradOn(id,k))return 0; if(k<NEW_RULES)return COIN_ACT; if(a.love)return 0; return nBefore>=COIN_FADE_AT?COIN_ACT-1:COIN_ACT;}
 const weekOf=k=>{const d=new Date(k+"T12:00:00"); d.setDate(d.getDate()-((d.getDay()+6)%7)); return dkey(d);};
 function weekDays(){const w=weekKey(); return Object.keys(st.days).filter(k=>k>=NEW_RULES&&weekOf(k)===w&&(st.days[k]||[]).some(id=>ACT[id])).length;}
 // This week so far against the same days of last week: the child sees his own change, not anyone else's.
@@ -883,6 +901,42 @@ function coopPanel(){const c=coopNow(), x=COOP[c.id];
   if(!x)return `<section class="panel coop"><div class="row2"><h2>きょうだいで ミッション</h2><span class="muted">こんしゅう 1つ</span></div><div class="picks">${c.opts.filter(i=>COOP[i]).map(i=>`<button type="button" data-coop="${i}"><span class="e" aria-hidden="true">${COOP[i][0]}</span><span>${COOP[i][1]}</span></button>`).join("")}</div><p class="muted">ふたりで きょうりょく して やってみよう。</p></section>`;
   return `<section class="panel coop"><div class="row2"><h2>きょうだいで ミッション</h2><span class="muted">こころ +2 からだ +1</span></div><div class="stamped"><span class="e" aria-hidden="true">${x[0]}</span><span>${x[1]}</span></div>
     ${c.done?`<p><b style="color:var(--leg)">ふたりで できたね! なかよし パワー!</b></p>`:`<button class="ghost" type="button" id="coopDone">ふたりで できた!</button>`}</section>`;}
+// おにいちゃん せんせい (2026-12-02): the record that pairs with the older brother's 「おとうとに わざを 教えた」 in his own soccer note.
+// Being taught by an older child helps the younger one, and the one who teaches learns too (Cohen, Kulik & Kulik 1982); cooperation in a gamified
+// activity helped learning (Sailer & Homner 2020). Once a day, こころ +2, the dragon is glad. No coins: it is a thing the two do together.
+const NII_HEART=2;
+const niiN=()=>Object.keys(st.nii||{}).filter(k=>st.nii[k]).length;
+const kim=k=>typeof KOKORO_ART!=="undefined"&&KOKORO_ART[k]?`<img class="ej" alt="" src="data:image/png;base64,${KOKORO_ART[k]}">`:"";
+function niiPanel(){const done=!!st.nii[today()], n=niiN();
+  return `<section class="panel coop" id="niiPanel"><div class="row2"><h2>${kim("pass")} おにいちゃん せんせい</h2><span class="muted">こころ +${NII_HEART}</span></div>
+    ${done?`<p style="margin:0"><b style="color:var(--heart)">きょうは おにいちゃんに おしえて もらったね!</b></p>`
+      :`<p class="muted" style="margin:0 0 .5em">おにいちゃんに サッカーの わざなどを おしえて もらったら おしてね。</p><button class="ghost" type="button" id="niiDone">おにいちゃんに おしえて もらった!</button>`}
+    ${n?`<p class="muted" style="margin:.4em 0 0">これまで ${n}かい おしえて もらったよ</p>`:""}</section>`;}
+// the dragon jumps for joy in the sheet (the egg wobbles; with "reduce motion" it only shows its glad face)
+function niiJoy(){const n=drStage(), im=$("#niiDr"); if(!im)return; if(!n)return again(im,"wobble"); const A=DR_ANI[n], q=A.joy;
+  if(drQuiet()){im.src=drURL(n,q[q.length-1][0]); return;} let t=0; q.concat(q).forEach(x=>{setTimeout(()=>{const e=$("#niiDr"); if(e)e.src=drURL(n,x[0]);},t); t+=x[1];});}
+function niiSheet(){const D=st.dragon, n=drStage();
+  const pic=D?`<div class="drpic" style="margin:10px auto;cursor:default" aria-hidden="true">${n?`<img class="px" id="niiDr" alt="" src="${drURL(n,0)}" style="width:${DR_ANI[n].w*DR_DOT}px;height:${DR_ANI[n].h*DR_DOT}px">`:`<img class="px" id="niiDr" alt="" src="data:image/png;base64,${DR_EGG}" style="height:${DR_EGGH*DR_DOT}px">`}</div>`
+    :`<div style="max-width:150px;margin:0 auto;width:100%">${heroSVG(calc().lv)}</div>`;
+  sheet(`<div class="big">おしえて もらったね!</div>${pic}
+    <p>${D?`${n?drNm():"たまご"}も うれしそう! `:""}おにいちゃんが やって みせて くれた ことを、じぶんでも やって みたね。</p>
+    <p class="muted" style="margin:0">こころ +${NII_HEART}</p><p class="muted kp" style="margin:.3em 0 0">おうちの ひとへ: おにいちゃんにも「おしえて くれて ありがとう」と つたえて あげてください。</p>
+    <button class="primary" type="button" data-close="">やったー!</button>`); niiJoy();}
+// ひとりで できる ほん: the habits a grown-up agreed are the child's own, and how many more days each one needs
+function gradPanel(){const all=gradAll(), got=all.filter(id=>gradOn(id)).sort((a,b)=>st.grad[a]<st.grad[b]?-1:1);
+  const rest=all.filter(id=>!gradOn(id)).map(id=>Object.assign({id},gradInfo(id))).filter(x=>x.total).sort((a,b)=>a.left-b.left||b.total-a.total);
+  const row=x=>`<li><span>${ACT[x.id].e} ${ACT[x.id].t}</span><span class="gr">${x.left?`あと ${x.left}にち`:"もうすぐ!"}</span></li>`;
+  return `<section class="panel" id="gradPanel"><div class="row2"><h2>🌟 ひとりで できる ほん</h2><span class="muted">${got.length} こ</span></div>
+    ${got.length?`<ul class="unl">${got.map(id=>`<li class="got"><span>${ACT[id].e} ${ACT[id].t}</span><span class="gr">${+st.grad[id].slice(5,7)}/${+st.grad[id].slice(8)}</span></li>`).join("")}</ul>`
+      :`<p class="muted" style="margin:0">まいにち つづけて、からだが おぼえたら ここに のるよ。</p>`}
+    ${rest.length?`<h3 style="margin:.8em 0 .2em">もうすぐ そつぎょう</h3><ul class="unl">${rest.slice(0,3).map(row).join("")}</ul>
+      ${rest.length>3?`<details><summary class="muted">ほかも みる (${rest.length-3}こ)</summary><ul class="unl">${rest.slice(3).map(row).join("")}</ul></details>`:""}`:""}
+    <p class="muted" style="margin:.6em 0 0">そつぎょう したら コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ⭐ や カレンダーにも のこるよ。</p></section>`;}
+function gradSheet(id){const a=ACT[id], n=gradInfo(id).total; sfx("win");
+  sheet(`<div class="big">そつぎょう おめでとう!</div><div class="glyph">${a.e}</div>
+    <p><b>「${drDo(id)}」こと、${n}にち じぶんで できたね。もう からだが おぼえて いるよ。</b></p>
+    <p>「ひとりで できる ほん」に のったよ。これからは コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ⭐ や カレンダーにも のこるよ。</p>
+    <button class="primary" type="button" data-close="">やったー!</button>`);}
 function realNow(){const q=st.real.q, own=st.real.custom||[], pool=REAL.concat(own); if(q.length)return q[0]; return pool[(Math.floor(new Date(today()+"T12:00:00").getTime()/864e5)+(+st.real.done[today()]||0))%pool.length];}
 function realPanel(){const n=+st.real.done[today()]||0;
   return `<section class="panel real"><div class="row2"><h2>おうちで やってみよう</h2><span class="muted">あたま +2</span></div>
@@ -931,6 +985,7 @@ function viewHome(g){
   ${moodPanel()}
   ${realPanel()}
   ${coopPanel()}
+  ${niiPanel()}
   ${soccerPanel()}
   ${slotNow()==="y"?talkPanel(today()):slotNow()==="a"&&talkYday()?talkPanel(talkYday()):""}
   ${stampPanel()}
@@ -947,6 +1002,7 @@ function viewHome(g){
     <div class="row2"><span>たおした モンスター</span><b class="total">${st.stage}<small style="font-size:.9rem"> ひき</small></b></div>
     ${bossWins()?`<div class="row2"><span>しゅうまつボスに かった</span><b class="total">${bossWins()}<small style="font-size:.9rem"> かい</small></b></div>`:""}
   </section>
+  ${gradPanel()}
   ${badgePanel()}
   <section class="panel"><h2>すがたの へんか</h2><ul class="unl">${UNLOCKS.map(u=>`<li class="${g.lv>=u[0]?"got":""}"><span>${u[1]}</span><span>${g.lv>=u[0]?"ゲット!":"Lv."+u[0]}</span></li>`).join("")}</ul></section>`;
 }
@@ -1181,7 +1237,8 @@ function openSettings(){
         <span class="muted">「おまかせ」は レベルで いろが かわるよ。よろいを つけて いる ときは よろいの いろに なるよ。</span></div>
     </div>
     <button class="ghost kp" type="button" id="parentOpen">おうちの ひとへ (1しゅうかんの まとめ)</button>
-    <button class="ghost kp" type="button" id="adultOpen">おうちの ひとの メニュー (バックアップ・やりなおし)</button>
+    <button class="ghost kp" type="button" id="adultOpen">おうちの ひとの メニュー (バックアップ・やりなおし${gradReady().length?"・そつぎょう":""})</button>
+    ${gradReady().length?`<p class="kp" style="margin:0"><b>おうちの ひとへ: ごほうびの そつぎょうが できそうな ことが ${gradReady().length}つ あります。</b></p>`:""}
     <p class="muted">きろくは この たんまつの なかに ほぞんされます。</p>
     <button class="primary" type="button" id="setOk">とじる</button>`);
 }
@@ -1198,6 +1255,7 @@ function openAdult(msg){
   const alone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true, kb=Math.max(1,Math.round(JSON.stringify(st).length/1024));
   sheet(`<h2>おうちの ひとの メニュー</h2><div class="parent adm">
     ${msg?`<p class="okmsg">${msg}</p>`:""}
+    ${gradAdult()}
     <h3>きょうの記録をやりなおす</h3><p>きょうの記録・スタンプ・きもちを消して、もう一度つけられるようにします。</p>
     <button class="ghost" type="button" id="undoToday">きょうの きろくを やりなおす</button>
     <div class="bk"><h3>バックアップ</h3>
@@ -1212,6 +1270,11 @@ function openAdult(msg){
     <p class="muted">バージョン ${BUILD} ・ ${alone?"ホーム画面のアプリ":"ブラウザー"}で開いています ・ データの保護 ${keepOK?"あり":keepOK===false?"なし (書き出しで守ってください)":"確認できません"} ・ データ ${kb}KB</p></div>
     <button class="primary" type="button" data-close="">とじる</button>`);
 }
+function gradAdult(){const r=gradReady(), got=gradAll().filter(id=>gradOn(id));
+  return `<div class="bk2" id="gradAdult"><h3>ごほうびの そつぎょう</h3><p class="muted" style="margin:.3em 0 .5em">直近${GRAD_WIN}日で${GRAD_RECENT}日以上、合計${GRAD_TOTAL}日以上できた習慣を、コインなしの「ひとりで できる ほん」に移せます。自動では移りません。移したあとも記録・ドラゴンの⭐・カレンダーはそのままで、コインだけ出なくなります(それまでのコインは減りません)。</p>
+    ${r.length?`<ul class="snaps">${r.map(id=>{const i=gradInfo(id); return `<li class="gradask"><span><b>${ACT[id].t}</b><br><small>直近${GRAD_WIN}日で ${i.recent}日 ・ 合計 ${i.total}日</small></span><span class="row"><button class="primary" type="button" data-grad="${id}">そつぎょうを みとめる</button><button class="ghost" type="button" data-gradwait="${id}">もう すこし つづける</button></span></li>`;}).join("")}</ul>`
+      :`<p class="muted">いまは 目安に とどいた 習慣は ありません (「もう すこし つづける」を えらんだ ものは ${GRAD_WAIT}日後に また 出ます)。</p>`}
+    ${got.length?`<p style="margin:.5em 0 .2em">そつぎょう した 習慣 (まちがえた ときは もどせます)</p><ul class="snaps">${got.map(id=>`<li><span>${ACT[id].t}<br><small>${st.grad[id].replace(/-/g,"/")} から コインなし</small></span><button class="ghost" type="button" data-gradundo="${id}">もとに もどす</button></li>`).join("")}</ul>`:""}</div>`;}
 function confirmData(d,from){bkPending=d; const i=dataInfo(d);
   sheet(`<div class="big">この データに もどしますか?</div><p>${from?`<b>${from}</b><br>`:""}きろくした ひ: <b>${i.n}にち</b><br>さいごの きろく: <b>${esc(String(i.last)).replace(/-/g,"/")}</b><br>たおした モンスター: <b>${i.stage}ひき</b></p><p class="muted">いまの この たんまつの データは、この なかみに おきかわります。いまの データは「自動の控え」に のこります。</p><button class="primary" type="button" id="bkApply">この データで もどす</button><button class="ghost" type="button" id="adultOpen">やめる</button>`);}
 
@@ -1222,7 +1285,7 @@ function openParent(){
   const calmN=[], dd=new Date(); dd.setDate(dd.getDate()-6); let peaceN=0, talkN=0, hardN=0; for(let i=0;i<7;i++){const k=dkey(dd); const c=CALM.find(x=>x[0]===st.calm[k]); if(c)calmN.push(c[2]); peaceN+=+st.peace[k]||0; if(st.talk[k])talkN++; if(HARD.includes(st.moods[k]))hardN++; dd.setDate(dd.getDate()+1);}
   const not=LIVE.filter(id=>!seen.has(id)).slice(0,6), weak=Object.keys(st.miss).filter(x=>+x<HIRA.length).map(x=>HIRA[x]+"/"+KATA[x]);
   sheet(`<h2>おうちの ひとへ</h2><div class="parent">
-    <h3>この7日間</h3><ul><li>記録した日: ${days}日 / 7日</li>${GROUPS.map((gr,j)=>`<li>${gr[0]}: ${per[j]}日</li>`).join("")}<li>きもち(古い順): ${moods}</li><li>つらい気持ちを選んだ日: ${hardN}日${calmN.length?`(選んだ落ち着き方: ${calmN.join("、")})`:""}</li><li>なかなおり: ${peaceN}回 / 寝る前のおはなし: ${talkN}日</li><li>きょうだいミッション: これまで ${st.coopN||0}回 / おうちでやってみよう: これまで ${realN()}回</li></ul>
+    <h3>この7日間</h3><ul><li>記録した日: ${days}日 / 7日</li>${GROUPS.map((gr,j)=>`<li>${gr[0]}: ${per[j]}日</li>`).join("")}<li>きもち(古い順): ${moods}</li><li>つらい気持ちを選んだ日: ${hardN}日${calmN.length?`(選んだ落ち着き方: ${calmN.join("、")})`:""}</li><li>なかなおり: ${peaceN}回 / 寝る前のおはなし: ${talkN}日</li><li>おにいちゃんに おしえて もらった: ${(()=>{let n=0; for(let i=0;i<7;i++)if(st.nii[dShift(today(),-i)])n++; return n;})()}日</li><li>きょうだいミッション: これまで ${st.coopN||0}回 / おうちでやってみよう: これまで ${realN()}回</li></ul>
     ${not.length?`<h3>この7日間まだ記録がない項目</h3><ul>${not.map(id=>`<li>${ACT[id].t}</li>`).join("")}</ul>`:""}
     ${weak.length?`<h3>クイズで まちがえた文字</h3><p>${weak.join("、")}</p>`:""}
     <h3>声かけのヒント</h3><ul><li>結果より「やろうとしたこと」「続けたこと」を言葉にしてほめると、挑戦する気持ちが育ちます。</li><li>「かなしい」「おこった」を選んだ日は、理由を聞いて受け止めるだけで十分です。気持ちを言葉にできること自体が成長です。</li><li>記録が少ない日があっても責めずに、できた1つを一緒に喜ぶと長く続きます。</li><li>けんかの後の「なかなおり」は、大人が進行役です。①それぞれの言い分を聞く ②気持ちに名前をつける ③相手が何をしたかったか考える ④解決策を一緒に決める、の順で、どちらが悪いかは決めません。</li><li>泣いている時は、まず落ち着いてから。アプリを落ち着かせる道具にはせず、「ぎゅっ」や深呼吸など画面の外で落ち着けるようにしています。</li></ul>
@@ -1508,6 +1571,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.coop!=null){const c=coopNow(), i=+t.dataset.coop; if(c.id!=null||!c.opts.includes(i))return; c.id=i; save(); const y=window.scrollY; render(); window.scrollTo(0,y); return;}
   if(t.id==="coopDone"){const c=coopNow(); if(c.id==null||c.done)return; c.done=true; st.coopN=(st.coopN||0)+1; save(); const bd=earnBadges(); render();
     return sheet(`<div class="glyph">${COOP[c.id][0]}</div><div class="big">ふたりで できた!</div><p>きょうりょく できたね。こころ +2 からだ +1</p>${bd}<button class="primary" type="button" data-close="">やったー!</button>`);}
+  if(t.id==="niiDone"){if(st.nii[today()])return; st.nii[today()]=1; save(); const y=window.scrollY; render(); window.scrollTo(0,y); sfx("win"); return niiSheet();}
   if(t.dataset.drill)return openDrill(t.dataset.drill);
   if(t.dataset.drills!==undefined)return openDrills();
   if(t.dataset.dn){const inp=$("#drillIn"); if(!inp)return; inp.value=String(Math.max(0,Math.min(DRILL_MAX,(numIn(inp.value)||0)+(+t.dataset.dn||0)))); return;}
@@ -1556,8 +1620,12 @@ document.addEventListener("click",e=>{
     const sh=document.querySelector(".sheet"), y=sh?sh.scrollTop:0; render(); openSettings(); const s2=document.querySelector(".sheet"); if(s2)s2.scrollTop=y; return;}
   if(t.id==="setOk"){st.name=($("#nameIn").value||"").trim().slice(0,12); save(); closeOv(); return render();}
   if(t.id==="adultOpen"){const ni=$("#nameIn"); if(ni){st.name=(ni.value||"").trim().slice(0,12); save(); render();} return openAdult();}
-  if(["bkOut","bkIn","bkApply","undoToday","resetAll"].includes(t.id)||t.dataset.snap){
+  if(["bkOut","bkIn","bkApply","undoToday","resetAll"].includes(t.id)||t.dataset.snap||t.dataset.grad||t.dataset.gradwait||t.dataset.gradundo){
     if(!adult())return openStamp("","adult");
+    if(t.dataset.grad){const id=t.dataset.grad; if(!gradOK(id)||gradOn(id)||gradInfo(id).left)return openAdult(); st.grad[id]=today(); delete st.gradWait[id]; const m=st.mission; if(m&&!m.id&&Array.isArray(m.opts)&&m.opts.includes(id))st.mission=null; save(); render(); return gradSheet(id);}
+    if(t.dataset.gradwait){const id=t.dataset.gradwait; if(!gradOK(id))return openAdult(); st.gradWait[id]=dShift(today(),GRAD_WAIT); save(); render(); return openAdult(`「${ACT[id].t}」は もう少し つづけます。${GRAD_WAIT}日後に また ここに 出ます。`);}
+    if(t.dataset.gradundo){const id=t.dataset.gradundo; if(!gradOn(id))return openAdult(); if(!t.dataset.sure){t.dataset.sure="1"; t.textContent="もういちど おすと もどします"; return;}
+      delete st.grad[id]; save(); render(); return openAdult(`「${ACT[id].t}」を もとに もどしました。コインが また 出ます。`);}
     if(t.id==="bkOut")return exportData();
     if(t.id==="bkIn"){$("#bkFile").click(); return;}
     if(t.dataset.snap){const s=snapOf(t.dataset.snap); if(!s)return openAdult(); return confirmData(s.data,(mdhm(s.at)||s.day)+" の ひかえ");}
@@ -1565,10 +1633,10 @@ document.addEventListener("click",e=>{
       if(!lsSet(LS,JSON.stringify(bkPending)))return openAdult("もどせませんでした。たんまつの あきが たりないか、ほぞんが とめられて います。");
       location.reload(); return;}
     if(t.id==="undoToday"){if(!t.dataset.sure){t.dataset.sure="1";t.textContent="もういちど おすと きょうの ぶんを けします"; return;}
-      keepUndo("today"); delete st.days[today()]; delete st.stamps[today()]; delete st.moods[today()]; delete st.calm[today()]; delete st.talk[today()]; save(); render();
+      keepUndo("today"); delete st.days[today()]; delete st.stamps[today()]; delete st.moods[today()]; delete st.calm[today()]; delete st.talk[today()]; delete st.nii[today()]; save(); render();
       return openAdult("きょうの記録を消しました。まちがえたときは、下の「自動の控え」から戻せます。");}
     if(t.id==="resetAll"){if(!t.dataset.sure){t.dataset.sure="1";t.textContent="もういちど おすと ぜんぶ きえます"; return;}
-      keepUndo("reset"); st={name:st.name,look:st.look,days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:[],stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:(st.real&&st.real.custom)||[]},skill:{},gifts:0,soccer:{}}; save(); render();
+      keepUndo("reset"); st={name:st.name,look:st.look,days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:[],stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:(st.real&&st.real.custom)||[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{}}; save(); render();
       return openAdult("ぜんぶ消しました。まちがえたときは、下の「自動の控え」から戻せます。");}
   }
 });
@@ -1586,6 +1654,10 @@ if(st.dragon!==undefined){const D=st.dragon, okK=k=>typeof k==="string"&&/^\d{4}
   else{D.fed=Math.max(0,Math.floor(+D.fed||0)); D.name=typeof D.name==="string"?D.name.slice(0,10):""; if(!okK(D.hatched))D.hatched=null; if(!okK(D.seen))D.seen=null;
     if(D.bt!==undefined){const v=Math.floor(+D.bt); if(v>0)D.bt=v; else delete D.bt;}
     const L=D.learn, okL=!!L&&typeof L==="object"&&!Array.isArray(L); D.learn={}; if(okL)Object.keys(L).forEach(id=>{const v=L[id]; if(LIVE.includes(id)&&Number.isInteger(v)&&v>=1&&v<=DR_LV.length)D.learn[id]=v;});}}
+// おにいちゃん せんせい and ごほうびの そつぎょう: keep only well-formed entries
+{const okK=k=>typeof k==="string"&&/^\d{4}-\d\d-\d\d$/.test(k), obj=o=>!!o&&typeof o==="object"&&!Array.isArray(o);
+  const N=st.nii; st.nii={}; if(obj(N))Object.keys(N).forEach(k=>{if(okK(k)&&N[k])st.nii[k]=1;});
+  ["grad","gradWait"].forEach(f=>{const G=st[f]; st[f]={}; if(obj(G))Object.keys(G).forEach(id=>{if(gradOK(id)&&okK(G[id]))st[f][id]=G[id];});});}
 // Ask the browser to keep this app's data (WebKit grants it by itself, mainly to Home Screen apps, with no prompt). Only asked when opened as an installed app,
 // so no browser shows a prompt. The answer shows in the grown-up menu; the JSON file stays the main safety net.
 let keepOK=null;
