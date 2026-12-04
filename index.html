@@ -758,7 +758,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-04 14:15";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-04 16:35";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -1327,7 +1327,7 @@ function openAdult(msg){
     <div id="ttsAdult"><h3>よみあげ</h3>${ttsV?`<button class="ghost" type="button" id="ttsQuiz" aria-pressed="${!st.ttsQuizOff}">クイズを じどうで よむ: ${st.ttsQuizOff?"オフ":"オン"}</button>`:`<p class="muted" style="margin:.3em 0">この たんまつでは 日本語の よみあげが つかえないため、🔊 ボタンは 出ません。</p>`}
       <p class="muted" style="margin:.3em 0 .5em">よみあげが きこえない ときは、iPhone の おんりょうと マナースイッチを たしかめて ください</p></div>
     <div id="newAdult"><h3>あたらしい ゲーム</h3><button class="ghost" type="button" id="newG" aria-pressed="${!st.newOff}">あたらしい ゲームを だす: ${st.newOff?"オフ":"オン"}</button>
-      <p class="muted" style="margin:.3em 0 .5em">じを かく・かたち パズル・かずの みち・ルール チェンジ・おとの かず・つぎは なに? が、バトルで まえからの ゲームと かわりばんこに 出ます。ひらがなの かきじゅんは KanjiVG (CC BY-SA 3.0) の データです。</p></div>
+      <p class="muted" style="margin:.3em 0 .5em">じを かく・かたち パズル・かずの みち・ルール チェンジ・もじの かず・つぎは なに? が、バトルで まえからの ゲームと かわりばんこに 出ます。ひらがなの かきじゅんは KanjiVG (CC BY-SA 3.0) の データです。</p></div>
     <h3>きょうの記録をやりなおす</h3><p>きょうの記録・スタンプ・きもちを消して、もう一度つけられるようにします。</p>
     <button class="ghost" type="button" id="undoToday">きょうの きろくを やりなおす</button>
     <div class="bk"><h3>バックアップ</h3>
@@ -1430,7 +1430,7 @@ function realFor(Q){const k=Q.k;
   if(k==="count")return pick(["おうちに ある くつを かぞえて みよう","スプーンが いくつ あるか かぞえよう","おもちゃを 10こ ならべて かぞえよう"]);
   if(k==="clock")return "ほんものの とけいを みて、なんじか いって みよう";
   if(k==="seq")return "かいだんを 1、2、3… と かぞえながら のぼろう";
-  if(k==="oto")return "ことばを いいながら、おとの かずだけ てを たたいて みよう";
+  if(k==="oto")return "ことばを いいながら、ゆびで もじの かずを かぞえて みよう";
   if(k==="pat")return "つみきや おはじきを じゅんばんに ならべて みよう";
   if(k==="add")return "おかしや おもちゃで たしざんを して みよう";
   return "おかしや おもちゃで ひきざんを して みよう";}
@@ -1454,7 +1454,7 @@ function question0(k,lv,p){
     return {p:{w:wi},always:1,note:`「${w[1]}」の さいしょの おとは「${c}」`,show:`<div class="glyph">${w[0]}</div>`,ask:"さいしょの おとは どれ?",opts:[c].concat(shuffle(HIRA.split("").filter(x=>x!==c)).slice(0,2))};}
   // おとの かず: how many sounds a word has (す・い・か = 3). Splitting words into sounds is what reading and writing kana build on.
   if(k==="oto"){const wi=num(p.w,0,WORDS.length-1,rint(0,WORDS.length-1)), w=WORDS[wi], n=w[1].length;
-    return {p:{w:wi},word:w[1],note:`「${w[1].split("").join("・")}」 てを たたくと ${n}かい`,show:`<div class="glyph">${w[0]}</div>`,ask:"おとは いくつ?",opts:[n].concat(near(n,1,6))};}
+    return {p:{w:wi},word:w[1],note:`「${w[1].split("").join("・")}」 かぞえると ${n}もじ`,show:`<div class="glyph">${w[0]}</div>`,ask:"なんもじ かな?",opts:[n].concat(near(n,1,6))};}
   // つぎは なに?: what comes next in a row that repeats (AB, then AAB/ABB, then ABC).
   if(k==="pat"){const sk=skillOf("brain"), ids=shuffle([0,1,2,3]), unit=sk>=6?[ids[0],ids[1],ids[2]]:sk>=3?pick([[ids[0],ids[0],ids[1]],[ids[0],ids[1],ids[1]]]):[ids[0],ids[1]], n=unit.length*2+rint(0,unit.length-1);
     const row=[]; for(let i=0;i<n;i++)row.push(unit[i%unit.length]); const ans=unit[n%unit.length], oth=shuffle([0,1,2,3].filter(x=>x!==ans)).slice(0,2);
