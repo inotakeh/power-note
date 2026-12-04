@@ -420,7 +420,8 @@ const GROUPS=[
 // Things done for other people (kind:1) grow the hero but pay no coins: paying for kindness made small children less kind in Ulber, Hamann & Tomasello (2016).
 // Things the child already loves (love:1) pay no fixed coins from NEW_RULES on: expected rewards lower children's own wish to do enjoyable things (Deci, Koestner & Ryan 1999). Instead a surprise gift comes now and then, never announced (unexpected rewards showed no such effect).
 // きょうの ミッション is drawn from things that can be done on any day, whenever the app is first opened.
-const MISSIONS=["yoru","okawari","protein","yasai","hira","kata","hon","soto","tetsudai","fuku","aisatsu","arigato","katazuke","gaman","hamigaki","youi","nimotsu","junbi","namae","tokei"];
+// kind/love items are never missions: a mission pays MISSION_COIN, and kindness and loved things pay no coins (2026-12-04).
+const MISSIONS=["yoru","okawari","protein","yasai","hira","kata","fuku","gaman","hamigaki","youi","nimotsu","junbi","namae","tokei"];
 const MISSION_COIN=10, STAMP_COIN=10, STAMP_XP=10;
 // The stamps praise what the child did (effort, doing it alone), not how good the result was.
 const STAMPS=[["💮","がんばったね"],["🌟","じぶんで できたね"],["💖","ありがとう"]];
@@ -609,6 +610,7 @@ const DR_ANI=[null,
    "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"]}];
 function drFoodEarned(){const D=st.dragon; if(!D)return 0; let n=0; for(const k in st.days)if(k>=D.from)(st.days[k]||[]).forEach(id=>{const a=ACT[id]; if(a&&!a.kind&&!a.love)n++;}); return n;}
+const drRaw=()=>st.dragon?drFoodEarned()-(+st.dragon.fed||0):0;
 const drFood=()=>st.dragon&&st.dragon.hatched?Math.max(0,drFoodEarned()-st.dragon.fed):0;
 const drStage=()=>{const D=st.dragon; if(!D||!D.hatched)return 0; let n=1; for(let i=2;i<DR_AT.length;i++)if(D.fed>=DR_AT[i])n=i; return n;};
 // The dragon fights beside the child (2026-12-02). After each of the child's hits, if the monster still stands, the hatched dragon breathes fire for a share
@@ -701,7 +703,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-02 22:29";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-04 12:38";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -738,9 +740,15 @@ function dailyCopy(d){const b=snapOf(LS_BAK), t=today();
 dailyCopy(asState(loadRaw));
 const keepUndo=why=>lsSet(LS_UNDO,JSON.stringify({day:today(),at:Date.now(),why,data:st}));
 const doneToday=()=>(st.days[today()]||[]).filter(id=>ACT[id]);
+const misOK=id=>{const a=ACT[id]; return !!a&&!a.kind&&!a.love&&MISSIONS.includes(id);};
 function mission(){const t=today(), m=st.mission;
-  if(!m||m.day!==t||(m.id&&!ACT[m.id])||(!m.id&&!(Array.isArray(m.opts)&&m.opts.length))){const done=doneToday(), pool=MISSIONS.filter(id=>ACT[id]&&!gradOn(id)&&!done.includes(id)&&!(m&&m.id===id));
-    st.mission={day:t,opts:shuffle(pool.length>=3?pool:MISSIONS).slice(0,3),id:null,done:false}; save();} return st.mission;}
+  if(!m||m.day!==t||(m.id&&!ACT[m.id])||(m.id&&!m.done&&!misOK(m.id))||(!m.id&&!(Array.isArray(m.opts)&&m.opts.length))){const done=doneToday(), free=MISSIONS.filter(id=>misOK(id)&&!gradOn(id)&&!done.includes(id)), pool=free.filter(id=>!(m&&m.id===id));
+    st.mission={day:t,opts:shuffle(pool.length>=3?pool:free).slice(0,3),id:null,done:false}; save();} return st.mission;}
+// The choices are drawn when the app is first opened that day. Anything recorded since then (or graduated, or no longer a mission) would clear the
+// moment it is chosen, so it is swapped for another before the choices are shown or taken (2026-12-04).
+function misFresh(){const m=mission(); if(m.id)return m; const done=doneToday(), bad=id=>!misOK(id)||gradOn(id)||done.includes(id);
+  if(!m.opts.some(bad))return m; const keep=m.opts.filter(id=>!bad(id)), spare=shuffle(MISSIONS.filter(id=>!bad(id)&&!keep.includes(id)));
+  m.opts=m.opts.map(id=>bad(id)?spare.shift():id).filter(Boolean); save(); return m;}
 
 function calc(){
   const s={brain:0,leg:0,arm:0,body:0,heart:0}; let xp=st.bonus||0, earned=0, n=0, rc=0, stamps=0, ndays=0;
@@ -759,7 +767,8 @@ function calc(){
   let lv=1, need=40, left=xp; while(left>=need){left-=need;lv++;need=30+lv*10;}
   let streak=0; const d=new Date(); if(!(st.days[dkey(d)]||[]).length)d.setDate(d.getDate()-1);
   while((st.days[dkey(d)]||[]).length){streak++;d.setDate(d.getDate()-1);}
-  return {s,xp,lv,left,need,ndays,coins:Math.max(0,rc+stamps*STAMP_COIN+(st.won||0)-st.bought.reduce((a,i)=>a+(GEAR[i]?priceOf(i):0),0)),tickets:Math.max(0,earned-(st.used||0)),streak,n,power:s.brain+s.leg+s.arm+s.body+s.heart};
+  const craw=rc+stamps*STAMP_COIN+(st.won||0)-st.bought.reduce((a,i)=>a+(GEAR[i]?priceOf(i):0),0), traw=earned-(st.used||0);
+  return {s,xp,lv,left,need,ndays,craw,traw,coins:Math.max(0,craw),tickets:Math.max(0,traw),streak,n,power:s.brain+s.leg+s.arm+s.body+s.heart};
 }
 const owned=i=>st.bought.includes(i);
 // Coins for one record: none for kindness; from NEW_RULES none for loved things, and 2 instead of 3 after many records (rewards thinned out slowly).
@@ -769,7 +778,8 @@ const owned=i=>st.bought.includes(i);
 // a grown-up decides, never the app.
 const GRAD_WIN=30, GRAD_RECENT=25, GRAD_TOTAL=66, GRAD_WAIT=14, GRAD_NO=["gaman","kirikae"]; // gaman/kirikae come from hard moments: not habits
 const gradOK=id=>{const a=ACT[id]; return !!a&&!a.kind&&!a.love&&!GRAD_NO.includes(id);};
-const gradOn=(id,k)=>!!(st.grad&&st.grad[id])&&(k===undefined||k>=st.grad[id]);
+// k given: does the record of day k pay no coins? Only records after the day the grown-up agreed (2026-12-04: that morning's records keep their coins).
+const gradOn=(id,k)=>!!(st.grad&&st.grad[id])&&(k===undefined||k>st.grad[id]);
 const dShift=(k,n)=>{const d=new Date(k+"T12:00:00"); d.setDate(d.getDate()+n); return dkey(d);};
 // {total, recent, left}: days done in all, in the last 30 days, and the fewest more days to reach both marks (if done every day from today)
 function gradInfo(id){const t=today(), set=new Set(Object.keys(st.days).filter(k=>k<=t&&(st.days[k]||[]).includes(id)));
@@ -879,7 +889,8 @@ function renderCard(g){
 const ticketBox=(g,btn)=>`<div class="ticket"><div><span class="label">${TICKET} バトルチケット</span><b>× ${g.tickets}</b></div>${btn}</div>`;
 const ups=a=>Object.keys(a.s).map(k=>`${SNAME[k]} +${a.s[k]}`).join(" ");
 
-function missionPanel(){const m=mission(), a=ACT[m.id];
+function missionPanel(){const m=misFresh(), a=ACT[m.id];
+  if(!a&&!m.opts.length)return `<section class="panel mission"><div class="row2"><h2>きょうの ミッション</h2></div><p><b style="color:var(--good)">きょうは もう たくさん できたね! ミッションは また あした。</b></p></section>`;
   if(!a)return `<section class="panel mission"><div class="row2"><h2>きょうの ミッションを えらぼう</h2><span class="muted">${coinSVG} +${MISSION_COIN}コイン</span></div>
     <div class="picks">${m.opts.filter(id=>ACT[id]).map(id=>`<button type="button" data-mis="${id}"><span class="e" aria-hidden="true">${ACT[id].e}</span><span>${ACT[id].t}</span></button>`).join("")}</div>
     <p class="muted">じぶんで きめた ことを やってみよう。</p></section>`;
@@ -941,7 +952,7 @@ function gradPanel(){const all=gradAll(), got=all.filter(id=>gradOn(id)).sort((a
 function gradSheet(ids){ids=ids.filter(id=>gradOn(id)); if(!ids.length)return; sfx("win");
   sheet(`<div class="big">そつぎょう おめでとう!</div><div class="glyph">${ids.map(id=>ACT[id].e).join(" ")}</div>
     ${ids.map(id=>`<p><b>${gradNm(id)}を ${gradInfo(id).total}にち つづけたね。もう からだが おぼえて いるよ。</b></p>`).join("")}
-    <p>「ひとりで できる ほん」に のったよ。これからは コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ⭐ や カレンダーにも のこるよ。</p>
+    <p>「ひとりで できる ほん」に のったよ。あしたからは コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ⭐ や カレンダーにも のこるよ。</p>
     <button class="primary" type="button" data-close="">やったー!</button>`);}
 function realNow(){const q=st.real.q, own=st.real.custom||[], pool=REAL.concat(own); if(q.length)return q[0]; return pool[(Math.floor(new Date(today()+"T12:00:00").getTime()/864e5)+(+st.real.done[today()]||0))%pool.length];}
 function realPanel(){const n=+st.real.done[today()]||0;
@@ -1211,7 +1222,7 @@ function saveRecord(){
   const m=mission(), cleared=!!m.id&&!m.done&&add.includes(m.id); if(cleared){m.done=true; st.won=(st.won||0)+MISSION_COIN; st.mcount=(st.mcount||0)+1;}
   const before0=new Set(); Object.keys(st.days).forEach(d=>(st.days[d]||[]).forEach(id=>before0.add(id))); const firsts=add.filter(id=>!before0.has(id));
   st.days[k]=(st.days[k]||[]).concat(add); picked.clear();
-  let gift=0; if(k>=NEW_RULES&&add.some(id=>ACT[id].love)&&st.giftDay!==k&&Math.random()<GIFT_P){gift=rint(5,15); st.giftDay=k; st.won=(st.won||0)+gift; st.gifts=(st.gifts||0)+1;}
+  let gift=0; if(k>=NEW_RULES&&add.some(id=>ACT[id].love)&&st.giftDay!==k&&Math.random()<GIFT_P){gift=rint(5,15); st.giftDay=k; st.giftN=[k,gift]; st.won=(st.won||0)+gift; st.gifts=(st.gifts||0)+1;}
   save();
   const after=calc(), tk=after.tickets-before.tickets, gain={}, bd=earnBadges();
   add.forEach(id=>{for(const p in ACT[id].s)gain[p]=(gain[p]||0)+ACT[id].s[p];});
@@ -1277,7 +1288,7 @@ function openAdult(msg){
     <button class="primary" type="button" data-close="">とじる</button>`);
 }
 function gradAdult(){const r=gradReady(), got=gradAll().filter(id=>gradOn(id));
-  return `<div class="bk2" id="gradAdult"><h3>ごほうびの そつぎょう</h3><p class="muted" style="margin:.3em 0 .5em">直近${GRAD_WIN}日で${GRAD_RECENT}日以上、合計${GRAD_TOTAL}日以上できた習慣を、コインなしの「ひとりで できる ほん」に移せます。自動では移りません。移したあとも記録・ドラゴンの⭐・カレンダーはそのままで、コインだけ出なくなります(それまでのコインは減りません)。</p>
+  return `<div class="bk2" id="gradAdult"><h3>ごほうびの そつぎょう</h3><p class="muted" style="margin:.3em 0 .5em">直近${GRAD_WIN}日で${GRAD_RECENT}日以上、合計${GRAD_TOTAL}日以上できた習慣を、コインなしの「ひとりで できる ほん」に移せます。自動では移りません。移したあとも記録・ドラゴンの⭐・カレンダーはそのままで、移した次の日の記録からコインだけ出なくなります(その日までのコインは減りません)。</p>
     ${r.length?`<ul class="snaps">${r.map(id=>{const i=gradInfo(id); return `<li class="gradask"><span><b>${ACT[id].t}</b><br><small>直近${GRAD_WIN}日で ${i.recent}日 ・ 合計 ${i.total}日</small></span><span class="row"><button class="primary" type="button" data-grad="${id}">そつぎょうを みとめる</button><button class="ghost" type="button" data-gradwait="${id}">もう すこし つづける</button></span></li>`;}).join("")}</ul>`
       :`<p class="muted">いまは 目安に とどいた 習慣は ありません (「もう すこし つづける」を えらんだ ものは ${GRAD_WAIT}日後に また 出ます)。</p>`}
     ${got.length?`<p style="margin:.5em 0 .2em">そつぎょう した 習慣 (まちがえた ときは もどせます)</p><ul class="snaps">${got.map(id=>`<li><span>${ACT[id].t}<br><small>${st.grad[id].replace(/-/g,"/")} から コインなし</small></span><button class="ghost" type="button" data-gradundo="${id}">もとに もどす</button></li>`).join("")}</ul>`:""}</div>`;}
@@ -1600,8 +1611,7 @@ document.addEventListener("click",e=>{
     return sheet(`<div class="glyph">🏡</div><div class="big">やって みたね!</div><p>${esc(txt)}</p><p>ほんものを つかうと よく わかるね。あたま +2</p>${bd}<button class="primary" type="button" data-close="">やったー!</button>`);}
   if(t.id==="customAdd"){const v=(($("#customIn")||{}).value||"").trim().slice(0,40); if(v&&!st.real.custom.includes(v)){st.real.custom.push(v); save();} return openParent();}
   if(t.dataset.cdel!=null){st.real.custom.splice(+t.dataset.cdel,1); save(); return openParent();}
-  if(t.dataset.mis){const m=mission(), id=t.dataset.mis; if(m.id||!ACT[id]||!m.opts.includes(id))return; m.id=id;
-    if(doneToday().includes(id)){m.done=true; st.won=(st.won||0)+MISSION_COIN; st.mcount=(st.mcount||0)+1;} save(); const y=window.scrollY; render(); window.scrollTo(0,y); return;}
+  if(t.dataset.mis){const m=misFresh(), id=t.dataset.mis; if(m.id||!ACT[id]||!m.opts.includes(id)){const y=window.scrollY; render(); window.scrollTo(0,y); return;} m.id=id; save(); const y=window.scrollY; render(); window.scrollTo(0,y); return;}
   if(t.id==="parentOpen")return openParent();
   if(t.id==="stampOpen")return openStamp("","stamp");
   if(t.id==="stampCheck"){if(+($("#stampIn").value||"").trim()!==stampAns)return openStamp("こたえが ちがいます。もういちど どうぞ。");
@@ -1638,14 +1648,24 @@ document.addEventListener("click",e=>{
     if(t.id==="bkApply"){if(!bkPending)return openAdult(); keepUndo("restore");
       if(!lsSet(LS,JSON.stringify(bkPending)))return openAdult("もどせませんでした。たんまつの あきが たりないか、ほぞんが とめられて います。");
       location.reload(); return;}
-    if(t.id==="undoToday"){if(!t.dataset.sure){t.dataset.sure="1";t.textContent="もういちど おすと きょうの ぶんを けします"; return;}
-      keepUndo("today"); delete st.days[today()]; delete st.stamps[today()]; delete st.moods[today()]; delete st.calm[today()]; delete st.talk[today()]; delete st.nii[today()]; save(); render();
+    if(t.id==="undoToday"){if(undoSpent())return openAdult("つかった ぶんが あるので やりなおせないよ。(きょう もらった コイン・チケット・ドラゴンの エサを もう つかっています)");
+      if(!t.dataset.sure){t.dataset.sure="1";t.textContent="もういちど おすと きょうの ぶんを けします"; return;}
+      keepUndo("today"); undoDay(st); save(); render();
       return openAdult("きょうの記録を消しました。まちがえたときは、下の「自動の控え」から戻せます。");}
     if(t.id==="resetAll"){if(!t.dataset.sure){t.dataset.sure="1";t.textContent="もういちど おすと ぜんぶ きえます"; return;}
       keepUndo("reset"); st={name:st.name,look:st.look,days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:[],stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:(st.real&&st.real.custom)||[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]}; save(); render();
       return openAdult("ぜんぶ消しました。まちがえたときは、下の「自動の控え」から戻せます。");}
   }
 });
+// きょうを やりなおす (2026-12-04): the day's records go, and with them the mission coins and the surprise gift they brought. Coins, tickets and dragon food
+// are worked out as "all earned minus all used", so taking the day away after some of it was spent would leave a hidden debt that later earnings fill
+// without the child seeing them. So it is refused when the day's coins, tickets or food are already used.
+function undoDay(o){const k=today(), m=o.mission; ["days","stamps","moods","calm","talk","nii"].forEach(f=>{if(o[f])delete o[f][k];});
+  if(m&&m.day===k&&m.done){m.done=false; o.won=(o.won||0)-MISSION_COIN; o.mcount=Math.max(0,(o.mcount||0)-1);}
+  if(o.giftDay===k&&Array.isArray(o.giftN)&&o.giftN[0]===k){o.won=(o.won||0)-(+o.giftN[1]||0); o.gifts=Math.max(0,(o.gifts||0)-1); delete o.giftDay; delete o.giftN;}}
+function undoSpent(){const was=st, g0=calc(), f0=drRaw(); let g1, f1;
+  try{st=JSON.parse(JSON.stringify(was)); undoDay(st); g1=calc(); f1=drRaw();}finally{st=was;}
+  const lost=(a,b)=>b<0&&b<a; return lost(g0.craw,g1.craw)||lost(g0.traw,g1.traw)||lost(f0,f1);}
 // A battle cut short (the app was closed or reloaded mid-fight) gives its ticket back, or a boss's free try.
 if(st.fight&&typeof st.fight==="object"){if(st.fight.t)st.used=Math.max(0,(st.used||0)-1); else if(st.fight.b&&st.bossTry===st.fight.d)delete st.bossTry; delete st.fight; save();}
 // Weekend boss wins: keep only well-formed entries. A win from before this list existed was kept only as bossWon (its week), so it is added once;
