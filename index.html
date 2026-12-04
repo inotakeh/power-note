@@ -340,6 +340,14 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .selfchk{border:2px dashed var(--good);border-radius:14px;padding:8px 10px;display:grid;gap:6px}
 .calnav{display:flex;gap:8px;margin:0 0 8px}
 .calnav button:disabled{opacity:.4}
+/* よみあげ (2026-12-04): a 44px 🔊 on each card. Negative margins keep its row as tall as before. */
+.tts{width:44px;height:44px;min-width:44px;min-height:44px;flex:none;border:2px solid var(--rule);background:var(--chip);color:inherit;border-radius:999px;padding:0;font-size:1.2rem;line-height:1;display:inline-flex;align-items:center;justify-content:center;margin:-7px -6px -7px 0;align-self:center}
+.tts .ej{width:22px;height:22px;vertical-align:0}
+.tts[aria-pressed="true"]{border-color:var(--leg);background:var(--soft);box-shadow:0 0 0 3px var(--leg)}
+/* on a card the 🔊 sits in the top right corner, partly in the padding, so the title row only gives up 38px */
+.panel:has(>.row2>.tts){position:relative}.row2:has(>.tts){padding-right:38px}.row2>.tts{position:absolute;top:8px;right:6px;margin:0}
+.shead{display:flex;align-items:center;gap:6px}.shead>.big{flex:1;min-width:0}.shead>i{width:38px;flex:none}
+.ttsl{display:flex;align-items:center;justify-content:center;gap:8px;margin:0}.ttsl .tts{margin:-9px 0}
 </style>
 </head>
 <body>
@@ -378,6 +386,28 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// よみあげ (2026-12-04): the phone's own Japanese voice (speechSynthesis) reads a card aloud for a child who cannot read every letter yet. Nothing leaves the phone.
+// Without speechSynthesis or a Japanese voice no 🔊 is shown. A second tap on the same 🔊 stops it; changing screens stops it.
+const TTS_RATE=.9, TTS_OK=(()=>{try{return "speechSynthesis" in window&&typeof SpeechSynthesisUtterance==="function";}catch(e){return false;}})();
+// what is read: the words only, without emoji, pictures or marks (kept: 、。!?)
+const sayTxt=s=>String(s==null?"":s).replace(/<[^>]*>/g," ").replace(/&[a-z0-9#]+;/gi," ").replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}︎️‍⃣]/gu,"").replace(/[^\p{L}\p{N}\s、。!?！？]/gu," ").replace(/\s+/g," ").trim();
+let ttsV=null, ttsU=null, ttsCur="", ttsW=0, ttsPrimed=false;
+function ttsPick(){if(!TTS_OK)return null; try{const ja=(speechSynthesis.getVoices()||[]).filter(v=>/^ja([-_]|$)/i.test(v.lang||"")), jp=v=>/^ja[-_]JP$/i.test(v.lang);
+  return ja.find(v=>jp(v)&&v.localService)||ja.find(jp)||ja[0]||null;}catch(e){return null;}}
+const spk=s=>{if(!ttsV)return ""; const t=sayTxt(s); return t?`<button type="button" class="tts" data-say="${esc(t)}" aria-pressed="${t===ttsCur}" aria-label="${t===ttsCur?"よみあげを とめる":"よみあげる"}">🔊</button>`:"";};
+const shead=(title,s)=>ttsV?`<div class="shead"><i></i><div class="big">${title}</div>${spk(s)}</div>`:`<div class="big">${title}</div>`;
+function ttsMark(){document.querySelectorAll(".tts").forEach(b=>{const on=!!ttsCur&&b.dataset.say===ttsCur; b.setAttribute("aria-pressed",on); b.setAttribute("aria-label",on?"よみあげを とめる":"よみあげる");});}
+function ttsStop(){if(!TTS_OK)return; const was=!!(ttsU||ttsCur); ttsU=null; ttsCur=""; clearInterval(ttsW); try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();}catch(e){} if(was)ttsMark();}
+function ttsSay(s){if(!ttsV)return; const t=sayTxt(s); if(!t)return; let busy=false; try{busy=speechSynthesis.speaking||speechSynthesis.pending; if(busy)speechSynthesis.cancel();}catch(e){}
+  const u=new SpeechSynthesisUtterance(t), t0=Date.now(); u.lang="ja-JP"; u.voice=ttsV; u.rate=TTS_RATE; ttsU=u; ttsCur=t; ttsPrimed=true;
+  const done=()=>{if(ttsU!==u)return; ttsU=null; ttsCur=""; clearInterval(ttsW); ttsMark();}; u.onend=done; u.onerror=done;
+  // WebKit can drop a speak() that comes right after cancel(), so that one waits a moment; and if "end" never comes, the button lets go once the voice is quiet
+  const go=()=>{if(ttsU===u)try{speechSynthesis.speak(u);}catch(e){done();}}; if(busy)setTimeout(go,80); else go(); ttsMark();
+  clearInterval(ttsW); ttsW=setInterval(()=>{if(ttsU!==u)return clearInterval(ttsW); let on=true; try{on=speechSynthesis.speaking||speechSynthesis.pending;}catch(e){} if(!on&&Date.now()-t0>1500)done();},500);}
+const ttsTap=b=>{const t=b.dataset.say||""; if(t&&t===ttsCur)return ttsStop(); ttsSay(t);};
+// An iPhone speaks only after a tap has started the voice once: the tap that starts a battle starts it silently, so the quiz can read itself.
+const ttsAutoQ=()=>!!ttsV&&!st.ttsQuizOff;
+function ttsPrime(){if(!ttsAutoQ()||ttsPrimed)return; ttsPrimed=true; try{const u=new SpeechSynthesisUtterance(" "); u.volume=0; u.lang="ja-JP"; u.voice=ttsV; speechSynthesis.speak(u);}catch(e){}}
 
 /* ---------- rules ---------- */
 const STATS=[["brain","あたま","🧠"],["leg","あしの はやさ","👟"],["arm","うでの つよさ","💪"],["body","からだの つよさ","🛡️"],["heart","こころの つよさ","❤️"]];
@@ -701,7 +731,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-02 22:29";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-04 12:43";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -880,10 +910,10 @@ const ticketBox=(g,btn)=>`<div class="ticket"><div><span class="label">${TICKET}
 const ups=a=>Object.keys(a.s).map(k=>`${SNAME[k]} +${a.s[k]}`).join(" ");
 
 function missionPanel(){const m=mission(), a=ACT[m.id];
-  if(!a)return `<section class="panel mission"><div class="row2"><h2>きょうの ミッションを えらぼう</h2><span class="muted">${coinSVG} +${MISSION_COIN}コイン</span></div>
+  if(!a)return `<section class="panel mission"><div class="row2"><h2>きょうの ミッションを えらぼう</h2><span class="muted">${coinSVG} +${MISSION_COIN}コイン</span>${spk(`きょうの ミッションを えらぼう。${m.opts.filter(id=>ACT[id]).map(id=>ACT[id].t).join("、")}。じぶんで きめた ことを やってみよう。`)}</div>
     <div class="picks">${m.opts.filter(id=>ACT[id]).map(id=>`<button type="button" data-mis="${id}"><span class="e" aria-hidden="true">${ACT[id].e}</span><span>${ACT[id].t}</span></button>`).join("")}</div>
     <p class="muted">じぶんで きめた ことを やってみよう。</p></section>`;
-  return `<section class="panel mission"><div class="row2"><h2>きょうの ミッション</h2><span class="muted">${coinSVG} +${MISSION_COIN}コイン</span></div>
+  return `<section class="panel mission"><div class="row2"><h2>きょうの ミッション</h2><span class="muted">${coinSVG} +${MISSION_COIN}コイン</span>${spk(`きょうの ミッション。${a.t}。${a.sub||""} ${m.done?"ミッション クリア! じぶんで きめて できたね!":"できたら きろくしよう。"}`)}</div>
     <div class="m"><span class="e" aria-hidden="true">${a.e}</span><span><b>${a.t}</b>${a.sub?`<br><span class="muted">${a.sub}</span>`:""}</span></div>
     ${m.done?`<p><b style="color:var(--good)">ミッション クリア! じぶんで きめて できたね!</b></p>`:`<button class="ghost" data-go="rec" type="button">できたら きろくしよう</button>`}</section>`;}
 let moodAgain=false;
@@ -900,7 +930,7 @@ const talkOf=k=>TALKS[Math.floor(new Date(k+"T12:00:00").getTime()/864e5)%TALKS.
 const ydayKey=()=>{const d=new Date(); d.setDate(d.getDate()-1); return dkey(d);};
 const talkYday=()=>{const k=ydayKey(); return !st.talk[k]&&(st.days[k]||[]).some(id=>ACT[id])?k:null;};
 function talkPanel(k){const t=talkOf(k), done=st.talk[k], past=k!==today();
-  return `<section class="panel talk"><div class="row2"><h2>${past?"きのうの しつもん":"きょうの しつもん"}</h2><span class="muted">こころ +1</span></div><p class="q">${t[0]}</p>
+  return `<section class="panel talk"><div class="row2"><h2>${past?"きのうの しつもん":"きょうの しつもん"}</h2><span class="muted">こころ +1</span>${spk(`${past?"きのうの しつもん":"きょうの しつもん"}。${t[0]} ${done?"おはなし できたね!":past?"きのうの よる おはなし できたら おしてね。":"ねる まえは がめんを とじて、おうちの ひとと おはなし しよう。"}`)}</div><p class="q">${t[0]}</p>
     ${done?`<p><b style="color:var(--heart)">おはなし できたね!</b></p>`:`<p class="muted" style="margin:0">${past?"きのうの よる おはなし できたら おしてね。":"ねる まえは がめんを とじて、おうちの ひとと おはなし しよう。"}</p><p class="muted kp" style="margin:0">おうちの ひとへ: こたえを きいたら「${t[1]}」と たずねて みてください。</p><button class="ghost" type="button" id="talkDone" data-day="${k}">おはなし した!</button>`}</section>`;}
 function coopNow(){const w=weekKey(), c=st.coop; if(!c||c.wk!==w){st.coop={wk:w,opts:shuffle([...COOP.keys()]).slice(0,3),id:null,done:false}; save();} return st.coop;}
 function coopPanel(){const c=coopNow(), x=COOP[c.id];
@@ -914,7 +944,7 @@ const NII_HEART=2;
 const niiN=()=>Object.keys(st.nii||{}).filter(k=>st.nii[k]).length;
 const kim=k=>typeof KOKORO_ART!=="undefined"&&KOKORO_ART[k]?`<img class="ej" alt="" src="data:image/png;base64,${KOKORO_ART[k]}">`:"";
 function niiPanel(){const done=!!st.nii[today()], n=niiN();
-  return `<section class="panel coop" id="niiPanel"><div class="row2"><h2>${kim("pass")} おにいちゃん せんせい</h2><span class="muted">こころ +${NII_HEART}</span></div>
+  return `<section class="panel coop" id="niiPanel"><div class="row2"><h2>${kim("pass")} おにいちゃん せんせい</h2><span class="muted">こころ +${NII_HEART}</span>${spk(`おにいちゃん せんせい。${done?"きょうは おにいちゃんに おしえて もらったね!":"おにいちゃんに サッカーの わざなどを おしえて もらったら おしてね。"}${n?` これまで ${n}かい おしえて もらったよ。`:""}`)}</div>
     ${done?`<p style="margin:0"><b style="color:var(--heart)">きょうは おにいちゃんに おしえて もらったね!</b></p>`
       :`<p class="muted" style="margin:0 0 .5em">おにいちゃんに サッカーの わざなどを おしえて もらったら おしてね。</p><button class="ghost" type="button" id="niiDone">おにいちゃんに おしえて もらった!</button>`}
     ${n?`<p class="muted" style="margin:.4em 0 0">これまで ${n}かい おしえて もらったよ</p>`:""}</section>`;}
@@ -924,7 +954,7 @@ function niiJoy(){const n=drStage(), im=$("#niiDr"); if(!im)return; if(!n)return
 function niiSheet(){const D=st.dragon, n=drStage();
   const pic=D?`<div class="drpic" style="margin:10px auto;cursor:default" aria-hidden="true">${n?`<img class="px" id="niiDr" alt="" src="${drURL(n,0)}" style="width:${DR_ANI[n].w*DR_DOT}px;height:${DR_ANI[n].h*DR_DOT}px">`:`<img class="px" id="niiDr" alt="" src="data:image/png;base64,${DR_EGG}" style="height:${DR_EGGH*DR_DOT}px">`}</div>`
     :`<div style="max-width:150px;margin:0 auto;width:100%">${heroSVG(calc().lv)}</div>`;
-  sheet(`<div class="big">おしえて もらったね!</div>${pic}
+  sheet(`${shead("おしえて もらったね!",`おしえて もらったね! ${D?`${n?(D.name||"ドラゴン"):"たまご"}も うれしそう! `:""}おにいちゃんが やって みせて くれた ことを、じぶんでも やって みたね。`)}${pic}
     <p>${D?`${n?drNm():"たまご"}も うれしそう! `:""}おにいちゃんが やって みせて くれた ことを、じぶんでも やって みたね。</p>
     <p class="muted" style="margin:0">こころ +${NII_HEART}</p><p class="muted kp" style="margin:.3em 0 0">おうちの ひとへ: おにいちゃんにも「おしえて くれて ありがとう」と つたえて あげてください。</p>
     <button class="primary" type="button" data-close="">やったー!</button>`); niiJoy();}
@@ -939,7 +969,7 @@ function gradPanel(){const all=gradAll(), got=all.filter(id=>gradOn(id)).sort((a
       ${rest.length>3?`<details><summary class="muted">ほかも みる (${rest.length-3}こ)</summary><ul class="unl">${rest.slice(3).map(row).join("")}</ul></details>`:""}`:""}
     <p class="muted" style="margin:.6em 0 0">そつぎょう したら コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ⭐ や カレンダーにも のこるよ。</p></section>`;}
 function gradSheet(ids){ids=ids.filter(id=>gradOn(id)); if(!ids.length)return; sfx("win");
-  sheet(`<div class="big">そつぎょう おめでとう!</div><div class="glyph">${ids.map(id=>ACT[id].e).join(" ")}</div>
+  sheet(`${shead("そつぎょう おめでとう!",`そつぎょう おめでとう! ${ids.map(id=>`${gradNm(id)}を ${gradInfo(id).total}にち つづけたね。もう からだが おぼえて いるよ。`).join(" ")} ひとりで できる ほんに のったよ。これからは コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ほしや カレンダーにも のこるよ。`)}<div class="glyph">${ids.map(id=>ACT[id].e).join(" ")}</div>
     ${ids.map(id=>`<p><b>${gradNm(id)}を ${gradInfo(id).total}にち つづけたね。もう からだが おぼえて いるよ。</b></p>`).join("")}
     <p>「ひとりで できる ほん」に のったよ。これからは コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ⭐ や カレンダーにも のこるよ。</p>
     <button class="primary" type="button" data-close="">やったー!</button>`);}
@@ -1093,7 +1123,7 @@ function viewDragon(g){
   const n=drStage(), food=drFood(), earned=drFoodEarned(), nx=n>=1&&n<4?DR_AT[n+1]:0, ids=doneToday(), mm=MOOD[st.moods[today()]], hard=!!mm&&HARD.includes(mm[0])&&brDay!==today();
   const say=drSay||(drGreet?"まってたよ! また あえて うれしい!":!n?(earned?"たまごが うごいてる! おして みよう!":"きろく すると たまごが うごくよ"):drIdle(food,ids));
   const glad=ids.some(id=>ACT[id].kind)?"やさしい ことを したね! ドラゴンも うれしそう!":ids.some(id=>ACT[id].love)?"すきな ことを たのしんだね! ドラゴンも うれしそう!":"";
-  return `<section class="panel" style="text-align:center"><div class="row2"><h2>${D.name?esc(D.name):"ドラゴン"}</h2><span class="muted">${DR_NAME[n]}</span></div>
+  return `<section class="panel" style="text-align:center"><div class="row2"><h2>${D.name?esc(D.name):"ドラゴン"}</h2><span class="muted">${DR_NAME[n]}</span>${spk(say)}</div>
     <div class="drstage"><div class="drsay" id="drSay" aria-live="polite">${say}</div><button type="button" class="drpic" id="drPic" aria-label="${DR_NAME[n]}${n?"を なでる":"を おす"}">${drPicArt(n,drTap)}</button></div>
     ${n?`<div class="row2"><span>エサ</span><b class="total">${food}<small style="font-size:.9rem"> こ</small></b></div>
       ${nx?`<div class="hp" style="margin:.4em 0"><i style="width:${Math.round((D.fed-DR_AT[n])/(nx-DR_AT[n])*100)}%;background:var(--good)"></i></div><p class="muted" style="margin:0 0 .8em">つぎの すがた (${DR_SHORT[n+1]}) まで エサ あと ${nx-D.fed}こ</p>`:`<p style="margin:.4em 0 .8em"><b>でんせつの ドラゴンに なった! ずっと つづけて きたね!</b></p>`}
@@ -1196,14 +1226,14 @@ function render(){
   if(tab==="dragon"&&!drT&&$("#drPic .drimg"))drKick();
   document.querySelectorAll(".tabrow button").forEach(b=>{if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
 }
-function go(t){if(t==="rec"&&tab!=="rec"){recSlot=null;recMore=false;} if(t==="cal"&&tab!=="cal")calOff=0; const toDr=t==="dragon"&&tab!=="dragon";
+function go(t){ttsStop(); if(t==="rec"&&tab!=="rec"){recSlot=null;recMore=false;} if(t==="cal"&&tab!=="cal")calOff=0; const toDr=t==="dragon"&&tab!=="dragon";
   if(t==="dragon"&&tab!=="dragon"){drSay=""; drTap=0; drGreet=false; const D=st.dragon; if(D){const y=new Date(); y.setDate(y.getDate()-1); drGreet=!!(D.seen&&D.seen<dkey(y)); if(D.seen!==today()){D.seen=today(); save();}}}
   tab=t;render();window.scrollTo(0,0); if(toDr)drLearnShow();}
 
 /* ---------- overlays ---------- */
 const ov=$("#ov");
-const sheet=html=>{ov.innerHTML=`<div class="overlay"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;};
-const closeOv=()=>{ov.innerHTML="";};
+const sheet=html=>{ttsStop(); ov.innerHTML=`<div class="overlay"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;};
+const closeOv=()=>{ttsStop(); ov.innerHTML="";};
 
 function saveRecord(){
   if(!picked.size)return; const before=calc(), k=today(), had=(st.days[k]||[]).length;
@@ -1217,7 +1247,12 @@ function saveRecord(){
   add.forEach(id=>{for(const p in ACT[id].s)gain[p]=(gain[p]||0)+ACT[id].s[p];});
   const newGear=UNLOCKS.filter(u=>u[0]>before.lv&&u[0]<=after.lv).map(u=>u[1]);
   render();
-  sheet(`<div class="big">きろく できた!</div>
+  const say=["きろく できた!",after.lv>before.lv?`レベルアップ! レベル ${after.lv}。`:"",...newGear.map(n=>`${n}を ゲット!`),sayTxt(bd),
+    STATS.filter(s=>gain[s[0]]).map(s=>`${s[1]} ${gain[s[0]]} アップ`).join("、")+"。",cleared?`ミッション クリア! ${MISSION_COIN}コイン。`:"",...firsts.slice(0,3).map(id=>`はじめて ${ACT[id].t}が できた!`),
+    add.some(id=>ACT[id].kind)?"だれかの ために できたね。やさしい こころが そだったよ。":"",add.some(id=>ACT[id].love)?"たのしかった? すきな ことを すると ヒーローも うれしいよ!":"",
+    gift?`ヒーローから おくりもの! ${gift}コイン。`:"",after.coins-before.coins-gift>0?`${after.coins-before.coins-gift}コイン もらったよ。`:"",`いま ${after.coins}コイン。`,
+    tk>0?`バトルチケットを ${tk}まい もらったよ。`:nextTicket(had+add.length)?`あと ${nextTicket(had+add.length)-had-add.length}こ できたら チケットが もう 1まい。`:""].filter(Boolean).join(" ");
+  sheet(`${shead("きろく できた!",say)}
     ${after.lv>before.lv?`<div class="lvup">レベルアップ! Lv.${after.lv}</div>`:""}
     ${newGear.map(n=>`<div><b>${n}</b> を ゲット!</div>`).join("")}${bd}
     <div style="max-width:150px;margin:0 auto;width:100%">${heroSVG(after.lv)}</div>
@@ -1262,6 +1297,8 @@ function openAdult(msg){
   sheet(`<h2>おうちの ひとの メニュー</h2><div class="parent adm">
     ${msg?`<p class="okmsg">${msg}</p>`:""}
     ${gradAdult()}
+    <div id="ttsAdult"><h3>よみあげ</h3>${ttsV?`<button class="ghost" type="button" id="ttsQuiz" aria-pressed="${!st.ttsQuizOff}">クイズを じどうで よむ: ${st.ttsQuizOff?"オフ":"オン"}</button>`:`<p class="muted" style="margin:.3em 0">この たんまつでは 日本語の よみあげが つかえないため、🔊 ボタンは 出ません。</p>`}
+      <p class="muted" style="margin:.3em 0 .5em">よみあげが きこえない ときは、iPhone の おんりょうと マナースイッチを たしかめて ください</p></div>
     <h3>きょうの記録をやりなおす</h3><p>きょうの記録・スタンプ・きもちを消して、もう一度つけられるようにします。</p>
     <button class="ghost" type="button" id="undoToday">きょうの きろくを やりなおす</button>
     <div class="bk"><h3>バックアップ</h3>
@@ -1388,11 +1425,20 @@ function question0(k,lv,p){
   const x=num(p.x,2,10,rint(2,10)), y=num(p.y,1,x-1,rint(1,x-1));
   return {p:{x,y},note:`${dots(x-y,y)} ${x}こ から ${y}こ とると、のこりは ${x-y}こ`,show:`<div class="sum">${x} − ${y}</div>`,ask:"こたえは どれ?",opts:[x-y].concat(near(x-y,0,10))};
 }
+// What the quiz reads: the question and the answers in the order shown. For the letter questions only the question is read: hearing the letters would give the answer away.
+function quizSay(Q,opts){const o=opts.map(x=>x.t).join("、"), p=Q.p||{}, pre=Q.again?"もういちど ちょうせん! ":"";
+  if(Q.k==="kana"||Q.k==="head")return pre+Q.ask;
+  if(Q.k==="seq")return `${pre}${[0,1,2,3].map(j=>j===p.hole?"しかく":p.x+j).join("、")}。しかくに はいる かずは? ${o}`;
+  if(Q.k==="add")return `${pre}${p.x} たす ${p.y} は? ${o}`;
+  if(Q.k==="sub")return `${pre}${p.x} ひく ${p.y} は? ${o}`;
+  return `${pre}${Q.ask} ${o}`;}
 async function gameQuiz(A,lv){
   let ok=0;
   for(let q=0;q<3;q++){
     const Q=question(lv), opts=shuffle(Q.opts.map((t,i)=>({t,ok:i===0})));
-    A.innerHTML=`<p class="muted">あたまクイズ ${q+1} / 3${Q.again?" ・ もういちど ちょうせん!":""}</p>${Q.show}<p><b>${Q.ask}</b></p><div class="choices${Q.txt?" txt":""}">${opts.map((o,i)=>`<button type="button" data-o="${i}">${o.t}</button>`).join("")}</div>`;
+    const say=quizSay(Q,opts);
+    A.innerHTML=`<p class="muted ttsl">あたまクイズ ${q+1} / 3${Q.again?" ・ もういちど ちょうせん!":""}${spk(say)}</p>${Q.show}<p><b>${Q.ask}</b></p><div class="choices${Q.txt?" txt":""}">${opts.map((o,i)=>`<button type="button" data-o="${i}">${o.t}</button>`).join("")}</div>`;
+    if(ttsAutoQ())ttsSay(say);
     const hit=await new Promise(res=>{A.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>res(b));});
     const right=opts[+hit.dataset.o].ok; if(right)ok++; else addReal(realFor(Q));
     if(Q.kana!==undefined){const c=st.miss[Q.kana]||0; if(right){if(c>1)st.miss[Q.kana]=c-1;else delete st.miss[Q.kana];}else st.miss[Q.kana]=Math.min(3,c+1);}
@@ -1400,6 +1446,7 @@ async function gameQuiz(A,lv){
     if(Q.note&&(!right||Q.always))A.insertAdjacentHTML("beforeend",`<p><b>${Q.note}</b></p>`);
     A.querySelectorAll("[data-o]").forEach(b=>{b.disabled=true;if(opts[+b.dataset.o].ok)b.classList.add("ok");else if(b===hit)b.classList.add("ng");});
     // after a slip the child (or a grown-up) reads why, and goes on when ready
+    if(!right&&Q.note){const ns=sayTxt(Q.note.replace(/□/g,"しかく")), tb=A.querySelector(".tts"); if(tb){tb.dataset.say=ns; ttsMark();} if(ttsAutoQ())ttsSay(ns);}
     if(!right){A.insertAdjacentHTML("beforeend",`<button class="primary" type="button" id="qok">わかった!</button>`); await new Promise(res=>{A.querySelector("#qok").onclick=()=>res(); setTimeout(res,30000);});}
     else await wait(Q.always?1500:700);
   }
@@ -1412,10 +1459,10 @@ function skillAfter(k,score){const v=skillOf(k); st.skill[k]=clamp(v+(score>=.85
 const PADS=[["まる",'<circle cx="20" cy="20" r="14"/>'],["さんかく",'<path d="M20 5 36 34H4Z"/>'],["しかく",'<rect x="6" y="6" width="28" height="28" rx="3"/>'],["ほし",'<path d="M20 3l5 10.6 11.6 1.5-8.5 8 2.2 11.5L20 29l-10.3 5.6 2.2-11.5-8.5-8L15 13.6Z"/>']];
 async function gameMemory(A,lv){
   const len=3+Math.floor(skillOf("heart")/3), cols=["var(--brain)","var(--leg)","var(--arm)","var(--body)"], seq=[]; for(let i=0;i<len;i++)seq.push(rint(0,3));
-  A.innerHTML=`<p id="mt"><b>ひかる じゅんばんを おぼえてね</b></p><div class="pads">${cols.map((c,i)=>`<button type="button" class="pad" data-p="${i}" style="background:${c}" aria-label="${["むらさき","あお","オレンジ","みどり"][i]}の ${PADS[i][0]}" disabled><svg viewBox="0 0 40 40" aria-hidden="true">${PADS[i][1]}</svg></button>`).join("")}</div>`;
+  A.innerHTML=`<p id="mt" class="ttsl"><b>ひかる じゅんばんを おぼえてね</b>${spk("ひかる じゅんばんを おぼえてね")}</p><div class="pads">${cols.map((c,i)=>`<button type="button" class="pad" data-p="${i}" style="background:${c}" aria-label="${["むらさき","あお","オレンジ","みどり"][i]}の ${PADS[i][0]}" disabled><svg viewBox="0 0 40 40" aria-hidden="true">${PADS[i][1]}</svg></button>`).join("")}</div>`;
   const pads=[...A.querySelectorAll(".pad")]; await wait(900);
   for(const i of seq){pads[i].classList.add("lit"); await wait(620); pads[i].classList.remove("lit"); await wait(260);}
-  A.querySelector("#mt").innerHTML="<b>おなじ じゅんばんで タップ!</b>"; pads.forEach(b=>b.disabled=false);
+  A.querySelector("#mt").innerHTML="<b>おなじ じゅんばんで タップ!</b>"+spk("おなじ じゅんばんで タップ!"); pads.forEach(b=>b.disabled=false);
   let ok=0;
   for(const want of seq){const hit=await new Promise(res=>{pads.forEach(b=>b.onclick=()=>res(+b.dataset.p));});
     pads[hit].classList.add("lit"); setTimeout(()=>pads[hit].classList.remove("lit"),200); if(hit!==want)break; ok++;}
@@ -1425,7 +1472,7 @@ async function gameMemory(A,lv){
 // すばやさ: the monster pops up in one of nine squares; touch it before it hides. A friend sometimes pops up instead and must be left alone.
 async function gameDash(A,lv,foe){
   const stay=1150-skillOf("spd")*45, order=shuffle([1,1,1,1,1,1,1,1,0,0]), foes=order.filter(Boolean).length; let hits=0, slips=0;
-  A.innerHTML=`<p><b>${foe} を すばやく タッチ!</b></p><p class="muted">${DOG} は なかまだから さわらないでね</p><div class="holes">${[0,1,2,3,4,5,6,7,8].map(i=>`<button type="button" class="hole" data-h="${i}" aria-label="ます ${i+1}"></button>`).join("")}</div><div class="count" id="ct">0 / ${foes}</div>`;
+  A.innerHTML=`<p class="ttsl"><b>${foe} を すばやく タッチ!</b>${spk("モンスターを すばやく タッチ! いぬは なかま だから さわらないでね")}</p><p class="muted">${DOG} は なかまだから さわらないでね</p><div class="holes">${[0,1,2,3,4,5,6,7,8].map(i=>`<button type="button" class="hole" data-h="${i}" aria-label="ます ${i+1}"></button>`).join("")}</div><div class="count" id="ct">0 / ${foes}</div>`;
   const hs=[...A.querySelectorAll(".hole")], ct=A.querySelector("#ct"); await wait(900); let last=-1;
   for(const isFoe of order){
     let at; do{at=rint(0,8);}while(at===last); last=at; const h=hs[at];
@@ -1438,7 +1485,7 @@ async function gameDash(A,lv,foe){
   return clamp((hits-slips)/foes,.1,1);
 }
 async function gamePunch(A){
-  A.innerHTML=`<p><b>まんなかの あかで とめろ!</b></p><div class="gauge"><i id="gi" style="left:0%"></i></div><button type="button" class="tap" id="tp">${worn("sword")?"きる!":"パンチ!"}</button>`;
+  A.innerHTML=`<p class="ttsl"><b>まんなかの あかで とめろ!</b>${spk("まんなかの あかで とめろ!")}</p><div class="gauge"><i id="gi" style="left:0%"></i></div><button type="button" class="tap" id="tp">${worn("sword")?"きる!":"パンチ!"}</button>`;
   const gi=A.querySelector("#gi"), b=A.querySelector("#tp"); let pos=0, live=true; const t0=performance.now();
   const per=1150-skillOf("atk")*45; (function loop(t){if(!live)return; const p=((t-t0)/per)%2; pos=p<1?p:2-p; gi.style.left=(pos*100)+"%"; requestAnimationFrame(loop);})(t0);
   await new Promise(r=>{b.onpointerdown=e=>{e.preventDefault();r();};}); live=false; b.disabled=true;
@@ -1446,7 +1493,7 @@ async function gamePunch(A){
   return d<=.08?1:d<=.2?.7:clamp(1-d*2.2,.1,.5);
 }
 async function gameGuard(A){
-  A.innerHTML=`<p><b>みどりに なったら すぐ タップ!</b></p><button type="button" class="tap wait" id="tp">まって…</button>`;
+  A.innerHTML=`<p class="ttsl"><b>みどりに なったら すぐ タップ!</b>${spk("みどりに なったら すぐ タップ!")}</p><button type="button" class="tap wait" id="tp">まって…</button>`;
   const b=A.querySelector("#tp");
   for(let tries=0;tries<2;tries++){
     b.className="tap wait"; b.textContent="まって…";
@@ -1491,7 +1538,7 @@ async function battle(boss){
   sheet(`<div class="bhead"><div class="bfield" id="bfield"><div class="bparty"><div class="bhero" id="bhero" aria-hidden="true">${heroSVG(g.lv)}</div>${dn?`<div class="bdr" id="bdrw" aria-hidden="true">${drBattleArt(dn)}</div>`:""}</div><div class="em" id="fem" aria-hidden="true">${f.e}</div></div>
     <div class="binfo"><div class="bname">${f.n}</div><div class="bhp"><div class="hp"><i id="fhp" style="width:100%"></i></div><span class="muted" style="min-width:${String(f.hp).length*2+3}ch"><span class="bhpl">たいりょく </span><span id="fhpt">${hp} / ${f.hp}</span></span></div></div>
     <button class="sndb" id="sndb" type="button" aria-label="おと">${st.mute?"🔇":"🔊"}</button></div><div class="arena" id="arena"></div>`);
-  $("#sndb").onclick=e=>{st.mute=!st.mute; save(); e.currentTarget.textContent=st.mute?"🔇":"🔊";}; sfx("go");
+  $("#sndb").onclick=e=>{st.mute=!st.mute; save(); e.currentTarget.textContent=st.mute?"🔇":"🔊";}; sfx("go"); ttsPrime();
   if(dn){if(!drPre[dn])drPre[dn]=DR_ANI[dn].f.map((_,i)=>{const im=new Image(); im.src=drURL(dn,i); return im;}); drCheer(dn,true);}
   const b=bstats(g), A=$("#arena"), GAMES=[["brain",gameQuiz,"🧠","まほう"],["spd",gameDash,"💨","すばやさ"],["atk",gamePunch,"⚔️",worn("sword")?worn("sword").n:"パンチ"],["def",gameGuard,"🛡️",worn("shield")?worn("shield").n:"ガード"],["heart",gameMemory,"❤️","ゆうき"]];
   // On a short screen a game can be taller than the room left under the top. The game area keeps its full height (it used to shrink and spill over the top),
@@ -1499,7 +1546,7 @@ async function battle(boss){
   const fit=new MutationObserver(()=>{const sh=A.closest(".sheet"); if(sh&&fighting)sh.scrollTop=sh.scrollHeight;}); fit.observe(A,{childList:true});
   for(let i=0;i<GAMES.length&&hp>0;i++){
     const key=GAMES[i][0], s=[key,GAMES[i][3],GAMES[i][2]];
-    A.innerHTML=`<p class="muted">こうげき ${i+1} / ${GAMES.length}</p><div class="glyph">${s[2]}</div><div class="big">${s[1]} で こうげき!</div><p><b>ちから ${b[key]}</b>${key===f.w?` <span class="weakhit">よわい ところ! ×${WEAK_X}</span>`:""}</p>${boss?`<p class="muted">こんしゅうの きろくパワー ×${mul.toFixed(1)}</p>`:""}`; sfx("go"); await wait(1300);
+    ttsStop(); A.innerHTML=`<p class="muted">こうげき ${i+1} / ${GAMES.length}</p><div class="glyph">${s[2]}</div><div class="big">${s[1]} で こうげき!</div><p><b>ちから ${b[key]}</b>${key===f.w?` <span class="weakhit">よわい ところ! ×${WEAK_X}</span>`:""}</p>${boss?`<p class="muted">こんしゅうの きろくパワー ×${mul.toFixed(1)}</p>`:""}`; sfx("go"); await wait(1300);
     const score=await GAMES[i][1](A,g.lv,f.e); skillAfter(key,score); save(); const wk=key===f.w, d=Math.max(1,Math.round(dmgOf(b[key],score)*(wk?WEAK_X:1)*mul)); hp=Math.max(0,hp-d);
     hpShow();
     const em=$("#fem"); again($("#bhero"),"lunge"); await wait(180); again(em,"shake"); again(em,"flash"); sfx(score>=.85||wk?"big":"hit");
@@ -1511,7 +1558,7 @@ async function battle(boss){
     await drStrike(dn,()=>{hp=Math.max(0,hp-dd); dsum+=dd; dlast=hp<=0; hpShow(); em.querySelectorAll(".pop").forEach(x=>x.remove()); em.insertAdjacentHTML("beforeend",`<span class="pop dr${lg}">-${dd}</span>`); const l=$("#drhit"); if(l)l.style.visibility="";});
     await wait(650);
   }
-  fit.disconnect(); const win=hp<=0, before=calc(); sfx(win?"win":"lose"); if(dn&&st.dragon){st.dragon.bt=(st.dragon.bt||0)+1; if(win)drCheer(dn);}
+  fit.disconnect(); ttsStop(); const win=hp<=0, before=calc(); sfx(win?"win":"lose"); if(dn&&st.dragon){st.dragon.bt=(st.dragon.bt||0)+1; if(win)drCheer(dn);}
   const prize=win?(boss?coinWin(n)*3:prac?pracCoin(n):coinWin(n)):COIN_LOSE; st.won=(st.won||0)+prize;
   const lucky=win&&!prac&&!boss&&Math.random()<LUCKY;
   if(win&&boss){st.bossWon=weekKey(); st.bossN=(st.bossN||0)+1; bossLog().push([weekKey(),bossIdx(),today()]); st.xt=(st.xt||0)+BOSS_TIX; st.bonus=(st.bonus||0)+BOSS_XP;}
@@ -1545,6 +1592,7 @@ function importData(f){
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="bkFile"){importData(e.target.files[0]); e.target.value="";}});
 document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t)return;
+  if(t.classList.contains("tts"))return ttsTap(t);
   if(fighting)return;
   if(t.dataset.cal){calOff=Math.max(0,Math.min(calMax(),calOff+(+t.dataset.cal||0))); render(); return;}
   if(t.dataset.tab)return go(t.dataset.tab);
@@ -1626,12 +1674,13 @@ document.addEventListener("click",e=>{
     const sh=document.querySelector(".sheet"), y=sh?sh.scrollTop:0; render(); openSettings(); const s2=document.querySelector(".sheet"); if(s2)s2.scrollTop=y; return;}
   if(t.id==="setOk"){st.name=($("#nameIn").value||"").trim().slice(0,12); save(); closeOv(); return render();}
   if(t.id==="adultOpen"){const ni=$("#nameIn"); if(ni){st.name=(ni.value||"").trim().slice(0,12); save(); render();} return openAdult();}
-  if(["bkOut","bkIn","bkApply","undoToday","resetAll"].includes(t.id)||t.dataset.snap||t.dataset.grad||t.dataset.gradwait||t.dataset.gradundo){
+  if(["bkOut","bkIn","bkApply","undoToday","resetAll","ttsQuiz"].includes(t.id)||t.dataset.snap||t.dataset.grad||t.dataset.gradwait||t.dataset.gradundo){
     if(!adult())return openStamp("","adult");
     if(t.dataset.grad){const id=t.dataset.grad; if(!gradOK(id)||gradOn(id)||gradInfo(id).left)return openAdult(); st.grad[id]=today(); delete st.gradWait[id]; if(!st.gradNew.includes(id))st.gradNew.push(id); const m=st.mission; if(m&&!m.id&&Array.isArray(m.opts)&&m.opts.includes(id))st.mission=null; save(); render(); return gradSheet([id]);}
     if(t.dataset.gradwait){const id=t.dataset.gradwait; if(!gradOK(id))return openAdult(); st.gradWait[id]=dShift(today(),GRAD_WAIT); save(); render(); return openAdult(`「${ACT[id].t}」は もう少し つづけます。${GRAD_WAIT}日後に また ここに 出ます。`);}
     if(t.dataset.gradundo){const id=t.dataset.gradundo; if(!gradOn(id))return openAdult(); if(!t.dataset.sure){t.dataset.sure="1"; t.textContent="もういちど おすと もどします"; return;}
       delete st.grad[id]; st.gradNew=st.gradNew.filter(x=>x!==id); save(); render(); return openAdult(`「${ACT[id].t}」を もとに もどしました。コインが また 出ます。`);}
+    if(t.id==="ttsQuiz"){if(st.ttsQuizOff)delete st.ttsQuizOff; else st.ttsQuizOff=1; save(); t.setAttribute("aria-pressed",String(!st.ttsQuizOff)); t.textContent="クイズを じどうで よむ: "+(st.ttsQuizOff?"オフ":"オン"); return;}
     if(t.id==="bkOut")return exportData();
     if(t.id==="bkIn"){$("#bkFile").click(); return;}
     if(t.dataset.snap){const s=snapOf(t.dataset.snap); if(!s)return openAdult(); return confirmData(s.data,(mdhm(s.at)||s.day)+" の ひかえ");}
@@ -1670,6 +1719,9 @@ if(st.dragon!==undefined){const D=st.dragon, okK=k=>typeof k==="string"&&/^\d{4}
 let keepOK=null;
 try{const S=navigator.storage, inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   if(S&&S.persisted)S.persisted().then(p=>p||!inst||!S.persist?p:S.persist()).then(p=>{keepOK=!!p;},()=>{});}catch(e){}
+if(TTS_OK){ttsV=ttsPick(); const vc=()=>{const had=!!ttsV; ttsV=ttsPick(); if(!ttsV)ttsStop(); if(!!ttsV!==had&&!fighting)render();};
+  try{if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",vc); else speechSynthesis.onvoiceschanged=vc;}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)ttsStop();});
 render();
 {const t=today(), ks=Object.keys(st.days).filter(k=>k<t&&(st.days[k]||[]).some(id=>ACT[id])).sort(), last=ks[ks.length-1];
   if(last&&!(st.days[t]||[]).length&&st.hello!==t&&(new Date(t+"T12:00:00")-new Date(last+"T12:00:00"))/864e5>=3){st.hello=t; save();
