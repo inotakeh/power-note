@@ -456,6 +456,7 @@ const GROUPS=[
   ["うごく・せいかつ",[
     {id:"soto",e:"🏃",t:"そとで はしった",love:1,s:{leg:3}},
     {id:"soccer",e:"⚽",t:"サッカーを した",love:1,s:{leg:2,body:1}},
+    {id:"btouch",e:"👟",t:"ボールタッチを した",s:{leg:2}},
     {id:"taisou",e:"🤸",t:"たいそうを した",s:{arm:2,body:1}},
     {id:"pool",e:"🏊",t:"プールで およいだ",s:{arm:2,leg:1}},
     {id:"tetsudai",e:"🧺",t:"おてつだいを した",kind:1,s:{arm:2}},
@@ -576,8 +577,8 @@ const LIVE=Object.keys(ACT);
 // The record screen shows one part of the day at a time. "core" is what shows first; "more" joins it on a weekday when it was recorded before (swimming day, soccer day) or when it is the mission.
 const SLOTS_DAY=[
   {k:"a",e:"☀️",n:"あさ",core:["okita","asa","okawari","aisatsu","youi"],more:[]},
-  {k:"h",e:"🌤️",n:"ひる",core:["hiru","okawari","soto","hira","kata","namae","tokei","chosen","arigato"],more:["soccer","taisou","pool"]},
-  {k:"y",e:"🌙",n:"よる",core:["yoru","okawari","protein","yasai","tetsudai","katazuke","nimotsu","fuku","hamigaki","junbi"],more:["hon","gaman","kirikae"]}];
+  {k:"h",e:"🌤️",n:"ひる",core:["hiru","okawari","soto","btouch","hira","kata","namae","tokei","chosen","arigato"],more:["soccer","taisou","pool"]},
+  {k:"y",e:"🌙",n:"よる",core:["yoru","okawari","protein","yasai","tetsudai","btouch","katazuke","nimotsu","fuku","hamigaki","junbi"],more:["hon","gaman","kirikae"]}];
 const slotNow=()=>{const h=new Date().getHours();return h>=4&&h<11?"a":h>=11&&h<17?"h":"y";};
 function usualToday(){const d=new Date(), out=new Set(); for(let i=1;i<=4;i++){d.setDate(d.getDate()-7);(st.days[dkey(d)]||[]).forEach(id=>out.add(id));} return out;}
 const XP_ACT=10, XP_WIN=20, TICKET_AT=[1,3,5,8], LUCKY=1/3, STREAK_AT=3; // before NEW_RULES every third day in a row gave one more ticket; from then on every WEEK_DAYS days recorded in a week do, so a missed day loses nothing // a win hands the ticket back one time in three // tickets come at the 1st, 3rd, 5th and 8th thing recorded in a day, plus one per cleared mission and per parent stamp
@@ -700,7 +701,7 @@ const DR_FIREPX=["iVBORw0KGgoAAAANSUhEUgAAABAAAAALCAYAAAB24g05AAAAp0lEQVR42mNkIA
 const DR_LV=[3,10,30], DR_LVW=["","おぼえた!","じょうずに なった!","ひとりで できるように なった!"];
 // what the dragon learns to do, said the way the dragon says it (an item not listed uses its record name)
 const DR_DO={asa:"あさごはんを たべる",hiru:"ひるごはんを たべる",yoru:"よるごはんを たべる",okawari:"ごはんを おかわりする",protein:"たんぱくしつを たべる",yasai:"やさいを たべる",
-  hira:"ひらがなの べんきょうを する",kata:"カタカナの べんきょうを する",hon:"えほんを よむ",soto:"そとで はしる",soccer:"サッカーを する",taisou:"たいそうを する",pool:"プールで およぐ",
+  hira:"ひらがなの べんきょうを する",kata:"カタカナの べんきょうを する",hon:"えほんを よむ",soto:"そとで はしる",soccer:"サッカーを する",btouch:"ボールタッチを する",taisou:"たいそうを する",pool:"プールで およぐ",
   tetsudai:"おてつだいを する",okita:"じぶんで おきる",fuku:"じぶんで ふくを きる",aisatsu:"あいさつを する",arigato:"「ありがとう」を いう",katazuke:"かたづけを する",
   gaman:"がまん する",kirikae:"ないても じぶんで おちつく",chosen:"むずかしい ことに ちょうせんする",hamigaki:"はみがきを じぶんで する",youi:"ようちえんの よういを じぶんで する",
   nimotsu:"ようちえんの にもつを かたづける",junbi:"あしたの じゅんびを する",namae:"じぶんの なまえを かく",tokei:"とけいを よむ"};
@@ -773,7 +774,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-05 00:50";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-05 19:58";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -852,7 +853,7 @@ function gradInfo(id){const t=today(), set=new Set(Object.keys(st.days).filter(k
   return {total,recent,left};}
 // what the celebration calls each habit: 「〇〇を Nにち つづけたね」
 const GRAD_NM={asa:"あさごはん",hiru:"ひるごはん",yoru:"よるごはん",okawari:"ごはんの おかわり",protein:"たんぱくしつを たべるの",yasai:"やさいを たべるの",
-  hira:"ひらがなの べんきょう",kata:"カタカナの べんきょう",taisou:"たいそう",pool:"プール",okita:"じぶんで おきるの",fuku:"じぶんで ふくを きるの",
+  hira:"ひらがなの べんきょう",kata:"カタカナの べんきょう",btouch:"ボールタッチ",taisou:"たいそう",pool:"プール",okita:"じぶんで おきるの",fuku:"じぶんで ふくを きるの",
   chosen:"むずかしい ことへの ちょうせん",hamigaki:"はみがき",youi:"ようちえんの ようい",nimotsu:"ようちえんの にもつの かたづけ",junbi:"あしたの じゅんび",
   namae:"なまえを かくの",tokei:"とけいを よむの"};
 const gradNm=id=>GRAD_NM[id]||ACT[id].t;
@@ -1320,7 +1321,7 @@ function saveRecord(){
     ${gs?`${dsArt()}<p class="drglad gsurp">♥ ${gsWho}が びっくり!「${gradNm(gs)}、もう ひとりで できるんだね!」</p>`:""}
     ${after.coins-before.coins-gift>0?`<div><b>${coinSVG} +${after.coins-before.coins-gift}コイン</b> <span class="muted">(いま ${after.coins}コイン)</span></div>`:`<div class="muted">いま ${after.coins}コイン</div>`}
     ${tk>0?`<div><b>バトルチケット +${tk}</b> <span class="muted">(いま ${after.tickets}まい)</span></div>`:(nextTicket(had+add.length)?`<div class="muted">あと ${nextTicket(had+add.length)-had-add.length}こ できたら チケットが もう 1まい</div>`:"")}
-    ${add.includes("soccer")?`<button class="ghost" type="button" data-drills="">⚽ じこベストも きろくする</button>`:""}
+    ${(add.includes("soccer")||add.includes("btouch"))?`<button class="ghost" type="button" data-drills="">⚽ じこベストも きろくする</button>`:""}
     <div class="row" style="justify-content:center">${after.tickets?`<button class="ghost" type="button" data-close="battle">バトルに いく</button>`:""}<button class="primary" type="button" data-close="" style="flex:1;width:auto">やったね!</button></div>`);
 }
 
