@@ -278,7 +278,7 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .pad:not(:disabled){opacity:.8}
 .pad:not(:disabled):active{opacity:1;transform:scale(.96)}
 .picks{display:flex;flex-direction:column;gap:8px}
-.cpi{width:auto;image-rendering:pixelated;vertical-align:middle;flex:none}.dsur{display:block;flex:none;margin:6px auto 0;image-rendering:pixelated;width:auto}.near .cpi{display:block;margin:0 auto 4px}
+.cpi{width:auto;image-rendering:pixelated;vertical-align:middle;flex:none}.dsur{display:block;flex:none;margin:6px auto 0;image-rendering:pixelated;width:auto}
 .cpl{list-style:none;margin:.4em 0;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}.cpl li{display:flex;gap:10px;align-items:center;background:var(--chip);border-radius:12px;padding:6px 10px;font-weight:700}.cpl li>b{flex:none;width:1.6em;color:var(--sub,#888)}.cpl .e{flex:none;width:34px;display:flex;justify-content:center}.stop{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;background:#d93a3a;color:#fff;font-size:9px;font-weight:900;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}.stop.big{width:96px;height:96px;font-size:24px;margin:8px auto}.kw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:.5em 0}.kw button{border:2px solid var(--rule);background:var(--chip);border-radius:999px;padding:8px 14px;font-weight:800;min-height:44px}.cpsteps{display:flex;gap:6px;justify-content:center;margin:.2em 0 .6em}.cpsteps i{width:10px;height:10px;border-radius:50%;background:var(--rule)}.cpsteps i.on{background:var(--good)}
 .picks button{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--rule);background:var(--chip);border-radius:14px;padding:8px 12px;font-weight:800;min-height:56px}
 .picks button .e{font-size:1.8rem;line-height:1;font-family:var(--display);width:2.2rem;text-align:center;flex:none}
@@ -498,10 +498,10 @@ const kwOf=k=>{const v=(st.kw||{})[k]; if(typeof v!=="string")return null; const
 const CALM=[["iki","🌬️","ふかく いきを 3かい する"],["gyu","🤗","ぎゅっと して もらう"],["hanasu","🗣️","おうちの ひとに はなす"],["mizu","💧","みずを のむ"],["suki","🧸","すきな ものを さわる"],["sora","🪟","まどの そとを みる"]];
 // New rules start the day after they were added, so coins and tickets already earned never shrink.
 const NEW_RULES="2026-11-24", COIN_FADE_AT=500, GIFT_P=.35, WEEK_DAYS=3;
-// コインの ゆるやか そつぎょう (2026-12-05): a habit done on NEAR_AT days pays COIN_NEAR coin per record from FADE_FROM (the day after this was added,
-// so nothing already earned shrinks), until a grown-up agrees it has graduated (then none). After graduation the dragon sometimes shows surprise (GS_P), never coins.
-// Rewards that are thinned out step by step keep a behaviour better than ones that stop all at once (fading in token systems; see the parent's notes).
-const FADE_FROM="2026-12-06", NEAR_AT=40, COIN_NEAR=1, GS_P=.35;
+// After a habit has graduated (a grown-up agreed) the dragon sometimes shows surprise when it is recorded (GS_P): never coins.
+// A "1 coin after 40 days" step was added on 2026-12-05 and taken out the same day, before it ever applied: COIN_FADE_AT already thins the coins out,
+// and a step the app takes by itself went against "a grown-up decides, never the app".
+const GS_P=.35;
 // A question for the grown-up to ask at bedtime (talk together; no coins).
 // [question, what the grown-up can ask next]: open questions about what happened and how it felt (Van Bergen et al. 2009).
 const TALKS=[["きょう いちばん たのしかった ことは なに?","どうして たのしかったの?"],["きょう むずかしかった ことは あった?","その とき どう したの?"],["きょう だれに やさしく できた?","あいては どんな かお してた?"],["あした やって みたい ことは なに?","どう やったら できそう?"],["きょう がんばった ことは なに?","どんな ふうに がんばったの?"],["きょう わらった ことは なに?","だれと いっしょ だった?"],["「ありがとう」って おもった ことは?","その とき どんな きもち だった?"],["きょう はじめて した ことは ある?","やって みて どう だった?"],["いま いちばん すきな ものは なに?","どんな ところが すき?"],["きょう くやしかった ことは あった?","そうか、くやしかったね。つぎは どう したい?"]];
@@ -774,7 +774,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-05 19:58";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-05 20:24";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -816,9 +816,9 @@ function mission(){const t=today(), m=st.mission;
     st.mission={day:t,opts:shuffle(pool.length>=3?pool:MISSIONS).slice(0,3),id:null,done:false}; save();} return st.mission;}
 
 function calc(){
-  const s={brain:0,leg:0,arm:0,body:0,heart:0}, per={}; let xp=st.bonus||0, earned=0, n=0, rc=0, stamps=0, ndays=0;
+  const s={brain:0,leg:0,arm:0,body:0,heart:0}; let xp=st.bonus||0, earned=0, n=0, rc=0, stamps=0, ndays=0;
   Object.keys(st.days).sort().forEach(k=>{const ids=(st.days[k]||[]).filter(id=>ACT[id]); if(!ids.length)return; ndays++;
-    ids.forEach(id=>{for(const p in ACT[id].s)s[p]+=ACT[id].s[p]; rc+=recCoin(id,k,n,per[id]||0); per[id]=(per[id]||0)+1; n++;}); xp+=ids.length*XP_ACT; if(st.stamps[k]){stamps++;xp+=STAMP_XP;} earned+=TICKET_AT.filter(t=>ids.length>=t).length+(st.stamps[k]?1:0);});
+    ids.forEach(id=>{for(const p in ACT[id].s)s[p]+=ACT[id].s[p]; rc+=recCoin(id,k,n); n++;}); xp+=ids.length*XP_ACT; if(st.stamps[k]){stamps++;xp+=STAMP_XP;} earned+=TICKET_AT.filter(t=>ids.length>=t).length+(st.stamps[k]?1:0);});
   earned+=(st.mcount||0)+(st.xt||0);
   {let run=0, prev=null; const wk={}; Object.keys(st.days).filter(k=>(st.days[k]||[]).some(id=>ACT[id])).sort().forEach(k=>{const t=new Date(k+"T00:00:00");
     if(k<NEW_RULES){run=prev&&Math.round((t-prev)/864e5)===1?run+1:1; prev=t; if(run%STREAK_AT===0)earned++;}
@@ -859,11 +859,7 @@ const GRAD_NM={asa:"あさごはん",hiru:"ひるごはん",yoru:"よるごは�
 const gradNm=id=>GRAD_NM[id]||ACT[id].t;
 const gradAll=()=>LIVE.filter(gradOK);
 const gradReady=()=>gradAll().filter(id=>!gradOn(id)&&!(st.gradWait[id]&&st.gradWait[id]>today())&&gradInfo(id).left===0);
-function recCoin(id,k,nBefore,dBefore){const a=ACT[id]; if(!a||a.kind)return 0; if(gradOn(id,k))return 0; if(k<NEW_RULES)return COIN_ACT; if(a.love)return 0;
-  if(k>=FADE_FROM&&gradOK(id)&&(dBefore||0)>=NEAR_AT)return COIN_NEAR; return nBefore>=COIN_FADE_AT?COIN_ACT-1:COIN_ACT;}
-// days before day k on which the habit was recorded, and whether today's record of it pays the "almost graduated" coin
-const dayN=(id,k)=>Object.keys(st.days).filter(d=>d<k&&(st.days[d]||[]).includes(id)).length;
-const nearOn=id=>today()>=FADE_FROM&&gradOK(id)&&!gradOn(id)&&dayN(id,today())>=NEAR_AT;
+function recCoin(id,k,nBefore){const a=ACT[id]; if(!a||a.kind)return 0; if(gradOn(id,k))return 0; if(k<NEW_RULES)return COIN_ACT; if(a.love)return 0; return nBefore>=COIN_FADE_AT?COIN_ACT-1:COIN_ACT;}
 const weekOf=k=>{const d=new Date(k+"T12:00:00"); d.setDate(d.getDate()-((d.getDay()+6)%7)); return dkey(d);};
 function weekDays(){const w=weekKey(); return Object.keys(st.days).filter(k=>k>=NEW_RULES&&weekOf(k)===w&&(st.days[k]||[]).some(id=>ACT[id])).length;}
 // This week so far against the same days of last week: the child sees his own change, not anyone else's.
@@ -967,10 +963,9 @@ function missionPanel(){const m=mission(), a=ACT[m.id];
 let moodAgain=false;
 function moodPanel(){const m=MOOD[st.moods[today()]], c=CALM.find(x=>x[0]===st.calm[today()]);
   const peace=`<button class="ghost" type="button" id="peaceOpen">🤝 けんか しちゃった? なかなおりを する</button>`;
-  return m&&!moodAgain?`<section class="panel"><div class="row2"><h2>きょうの きもち</h2><span class="muted">こころ +1</span></div><div class="stamped"><span class="e" aria-hidden="true">${m[1]}</span><span>${m[2]} きもち なんだね。おしえてくれて ありがとう。</span></div>
+  return m&&!moodAgain?`<section class="panel"><div class="row2"><h2>きょうの きもち</h2><span class="muted">こころ +1</span></div><div class="stamped"><span class="e" aria-hidden="true">${m[1]}</span><span>${HARD.includes(m[0])&&kwOf(today())?`「${kwOf(today())}」`:m[2]} きもち なんだね。おしえてくれて ありがとう。</span></div>
     ${HARD.includes(m[0])?`<p class="muted kp" style="margin:0">おうちの ひとへ: 「${kwOf(today())||m[2]} きもち だったんだね」と うけとめて、「どうして?」と きいて みてください。</p>`:""}
-    ${HARD.includes(m[0])&&KW[m[0]]?(kwOf(today())?`<p style="margin:0">「${kwOf(today())}」 きもち なんだね。</p>`:`<p class="muted" style="margin:0">どんな ${m[2]}? ことばを えらべるかな</p>${kwPicks(m[0],"kw")}`):""}
-    ${c?`<p class="muted" style="margin:0">おちつく ほうほう: ${c[1]} ${c[2]}</p>`:HARD.includes(m[0])?(cpHelper()?`<button class="primary" type="button" data-cp="r:1">ぼくの さくせんで おちつく</button><button class="ghost" type="button" id="calmOpen">ほかの ほうほうを えらぶ</button>`:`<button class="ghost" type="button" id="calmOpen">おちつく ほうほうを えらぶ</button>`):""}
+    ${c?`<p class="muted" style="margin:0">おちつく ほうほう: ${c[1]} ${c[2]}</p>`:HARD.includes(m[0])?(cpHelper()?`<button class="primary" type="button" data-cp="r:1">ぼくの さくせんで おちつく</button>`:`<button class="ghost" type="button" id="calmOpen">おちつく ほうほうを えらぶ</button>`):""}
     <div class="row"><button class="ghost" type="button" id="moodAgain" style="flex:1">きもちが かわった</button></div>${peace}</section>`
     :`<section class="panel"><div class="row2"><h2>${m?"いまの きもちは?":"きょうの きもちは?"}</h2><span class="muted">こころ +1</span></div><div class="moods">${MOODS.map(x=>`<button type="button" data-mood="${x[0]}">${x[1]}<span>${x[2]}</span></button>`).join("")}</div><p class="muted">どの きもちでも だいじょうぶ。</p>${peace}</section>`;}
 // The question shows in the evening; the talk itself is at bedtime with the screen closed (no screens in the hour before bed: AAP 2026),
@@ -1010,13 +1005,13 @@ function niiSheet(){const D=st.dragon, n=drStage();
 // ひとりで できる ほん: the habits a grown-up agreed are the child's own, and how many more days each one needs
 function gradPanel(){const all=gradAll(), got=all.filter(id=>gradOn(id)).sort((a,b)=>st.grad[a]<st.grad[b]?-1:1);
   const rest=all.filter(id=>!gradOn(id)).map(id=>Object.assign({id},gradInfo(id))).filter(x=>x.total).sort((a,b)=>a.left-b.left||b.total-a.total);
-  const row=x=>`<li><span>${ACT[x.id].e} ${ACT[x.id].t}</span><span class="gr">${nearOn(x.id)?`<small class="muted">${COIN_NEAR}コイン</small> `:""}${x.left?`あと ${x.left}にち`:"もうすぐ!"}</span></li>`;
+  const row=x=>`<li><span>${ACT[x.id].e} ${ACT[x.id].t}</span><span class="gr">${x.left?`あと ${x.left}にち`:"もうすぐ!"}</span></li>`;
   return `<section class="panel" id="gradPanel"><div class="row2"><h2>${kim("ehon")} ひとりで できる ほん</h2><span class="muted">${got.length} こ</span></div>
     ${got.length?`<ul class="unl">${got.map(id=>`<li class="got"><span>${ACT[id].e} ${ACT[id].t}</span><span class="gr">${+st.grad[id].slice(5,7)}/${+st.grad[id].slice(8)}</span></li>`).join("")}</ul>`
       :`<p class="muted" style="margin:0">まいにち つづけて、からだが おぼえたら ここに のるよ。</p>`}
-    ${rest.length?`<h3 style="margin:.8em 0 .2em">もうすぐ そつぎょう</h3><ul class="unl">${rest.slice(0,3).map(row).join("")}</ul>
+    ${rest.length?`<h3 style="margin:.8em 0 .2em">${cpIm("bud",28)} もうすぐ そつぎょう</h3><ul class="unl">${rest.slice(0,3).map(row).join("")}</ul>
       ${rest.length>3?`<details><summary class="muted">ほかも みる (${rest.length-3}こ)</summary><ul class="unl">${rest.slice(3).map(row).join("")}</ul></details>`:""}`:""}
-    <p class="muted" style="margin:.6em 0 0">${NEAR_AT}にち いじょう つづいた ことは、もうすぐ そつぎょう。1かい ${COIN_NEAR}コインに なるよ。そつぎょう したら コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ⭐ や カレンダーにも のこるよ。</p></section>`;}
+    <p class="muted" style="margin:.6em 0 0">そつぎょう したら コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ⭐ や カレンダーにも のこるよ。</p></section>`;}
 function gradSheet(ids){ids=ids.filter(id=>gradOn(id)); if(!ids.length)return; sfx("win");
   sheet(`${shead("そつぎょう おめでとう!",`そつぎょう おめでとう! ${ids.map(id=>`${gradNm(id)}を ${gradInfo(id).total}にち つづけたね。もう からだが おぼえて いるよ。`).join(" ")} ひとりで できる ほんに のったよ。これからは コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ほしや カレンダーにも のこるよ。`)}<div class="glyph">${ids.map(id=>ACT[id].e).join(" ")}</div>
     ${ids.map(id=>`<p><b>${gradNm(id)}を ${gradInfo(id).total}にち つづけたね。もう からだが おぼえて いるよ。</b></p>`).join("")}
@@ -1055,8 +1050,11 @@ function drillGo(btn){const el=$("#drillClock"), sec=+btn.dataset.sec||30; if(!e
 function weekRow(){const d=new Date(), t=dkey(d); d.setDate(d.getDate()-((d.getDay()+6)%7)); let h="", n=0;
   ["げつ","か","すい","もく","きん","ど","にち"].forEach(w=>{const k=dkey(d), on=(st.days[k]||[]).some(id=>ACT[id]); if(on)n++; h+=`<span class="${on?"on":""}${k===t?" now":""}"><i></i>${w}</span>`; d.setDate(d.getDate()+1);});
   return `<div class="row2"><span>こんしゅう</span><b class="total">${n}<small style="font-size:.9rem"> にち</small></b></div><div class="week">${h}</div>`;}
-function badgePanel(){return `<section class="panel"><div class="row2"><h2>バッジ</h2><span class="muted">${st.badges.filter(id=>BADGES.some(b=>b[0]===id)).length} / ${BADGES.length}</span></div>
-    <div class="badges">${BADGES.map(b=>st.badges.includes(b[0])?`<div class="got" title="${b[3]}">${b[1]}<span>${b[2]}</span></div>`:`<div title="${b[3]}">?<span>${b[3]}</span></div>`).join("")}</div></section>`;}
+// The two long lists at the foot of the home tab are folded until asked for (2026-12-05: the tab had grown to 7-8 screens). A new badge is still shown the moment it is earned.
+const homeFold={badge:false,look:false};
+const foldBtn=(k,what)=>`<button class="ghost" type="button" data-fold="${k}" aria-expanded="${homeFold[k]}">${homeFold[k]?"とじる":what+"を みる"}</button>`;
+function badgePanel(){return `<section class="panel" id="badgePanel"><div class="row2"><h2>バッジ</h2><span class="muted">${st.badges.filter(id=>BADGES.some(b=>b[0]===id)).length} / ${BADGES.length}</span></div>${foldBtn("badge","バッジ")}
+    ${homeFold.badge?`<div class="badges">${BADGES.map(b=>st.badges.includes(b[0])?`<div class="got" title="${b[3]}">${b[1]}<span>${b[2]}</span></div>`:`<div title="${b[3]}">?<span>${b[3]}</span></div>`).join("")}</div>`:""}</section>`;}
 function stampPanel(){const s=st.stamps[today()], n=doneToday().length; if(!n)return "";
   const hit=s&&STAMPS.find(x=>x[0]===s);
   return s?`<section class="panel"><h2>おうちの ひとから</h2><div class="stamped"><span class="e" aria-hidden="true">${s}</span><span>${hit?hit[1]:"スタンプ"}</span></div></section>`
@@ -1089,7 +1087,8 @@ function viewHome(g){
   </section>
   ${gradPanel()}
   ${badgePanel()}
-  <section class="panel"><h2>すがたの へんか</h2><ul class="unl">${UNLOCKS.map(u=>`<li class="${g.lv>=u[0]?"got":""}"><span>${u[1]}</span><span>${g.lv>=u[0]?"ゲット!":"Lv."+u[0]}</span></li>`).join("")}</ul></section>`;
+  <section class="panel" id="lookPanel"><div class="row2"><h2>すがたの へんか</h2><span class="muted">${UNLOCKS.filter(u=>g.lv>=u[0]).length} / ${UNLOCKS.length}</span></div>${foldBtn("look","すがた")}
+    ${homeFold.look?`<ul class="unl">${UNLOCKS.map(u=>`<li class="${g.lv>=u[0]?"got":""}"><span>${u[1]}</span><span>${g.lv>=u[0]?"ゲット!":"Lv."+u[0]}</span></li>`).join("")}</ul>`:""}</section>`;
 }
 let recSlot=null, recMore=false;
 function viewRec(g){
@@ -1118,7 +1117,7 @@ const purse=g=>`<div class="purse"><span class="label">もっている コイン
 function viewGear(g){
   const b=bstats(g);
   return `${purse(g)}
-  <section class="panel"><p><b>コインで そうびを かおう!</b></p><p class="muted">きろく 1こで ${g.n>=COIN_FADE_AT?COIN_ACT-1:COIN_ACT}コイン (${NEAR_AT}にち つづいた ことは ${COIN_NEAR}コイン)。バトルに かつと たくさん もらえるよ。(だれかの ために した ことは、コインの かわりに こころが そだつよ。サッカー・えほん・そとで はしる は、たのしむ こと だから コインは つかないよ。そつぎょう した ことは コインが でないよ)</p></section>
+  <section class="panel"><p><b>コインで そうびを かおう!</b></p><p class="muted">きろく 1こで ${g.n>=COIN_FADE_AT?COIN_ACT-1:COIN_ACT}コイン。バトルに かつと たくさん もらえるよ。(だれかの ために した ことは、コインの かわりに こころが そだつよ。サッカー・えほん・そとで はしる は、たのしむ こと だから コインは つかないよ。そつぎょう した ことは コインが でないよ)</p></section>
   ${SLOTS.map(sl=>`<section class="panel"><div class="row2"><h2>${sl[1]}</h2><span class="muted">${worn(sl[0])?worn(sl[0]).n:"なにも つけていない"}</span></div><div class="gears">${GEAR.map((x,i)=>x.k!==sl[0]?"":owned(i)
     ?`<button type="button" class="gi" data-equip="${i}" aria-pressed="${worn(sl[0])===x}">${gearIcon(x)}<span><span class="t">${x.n}</span><br><span class="up">${gearUp(x)}</span></span><span class="tag">${worn(sl[0])===x?"そうびちゅう":"つける"}</span></button>`
     :`<button type="button" class="gi shop" data-buy="${i}" ${g.coins>=priceOf(i)?"":"disabled"}>${gearIcon(x)}<span><span class="t">${x.n}</span><br><span class="up">${gearUp(x)}${g.coins>=priceOf(i)?"":` ・ あと ${priceOf(i)-g.coins}コイン`}</span></span><span class="tag">${coinSVG} ${priceOf(i)}${g.coins>=priceOf(i)?" かう":""}</span></button>`).join("")}</div></section>`).join("")}
@@ -1293,7 +1292,6 @@ function saveRecord(){
   const before0=new Set(); Object.keys(st.days).forEach(d=>(st.days[d]||[]).forEach(id=>before0.add(id))); const firsts=add.filter(id=>!before0.has(id));
   st.days[k]=(st.days[k]||[]).concat(add); picked.clear();
   let gift=0; if(k>=NEW_RULES&&add.some(id=>ACT[id].love)&&st.giftDay!==k&&Math.random()<GIFT_P){gift=rint(5,15); st.giftDay=k; st.won=(st.won||0)+gift; st.gifts=(st.gifts||0)+1;}
-  const nearNew=add.filter(id=>nearOn(id)&&!(st.nearSeen||{})[id]); if(nearNew.length){st.nearSeen=st.nearSeen||{}; nearNew.forEach(id=>{st.nearSeen[id]=k;});}
   let gs=null; {const g=add.filter(id=>gradOn(id)); if(g.length&&st.gsDay!==k&&Math.random()<GS_P){gs=pick(g); st.gsDay=k;}}
   const gsWho=st.dragon&&st.dragon.hatched?drNm():"ヒーロー";
   save();
@@ -1304,8 +1302,7 @@ function saveRecord(){
   const say=["きろく できた!",after.lv>before.lv?`レベルアップ! レベル ${after.lv}。`:"",...newGear.map(n=>`${n}を ゲット!`),sayTxt(bd),
     STATS.filter(s=>gain[s[0]]).map(s=>`${s[1]} ${gain[s[0]]} アップ`).join("、")+"。",cleared?`ミッション クリア! ${MISSION_COIN}コイン。`:"",...firsts.slice(0,3).map(id=>`はじめて ${ACT[id].t}が できた!`),
     add.some(id=>ACT[id].kind)?"だれかの ために できたね。やさしい こころが そだったよ。":"",add.some(id=>ACT[id].love)?"たのしかった? すきな ことを すると ヒーローも うれしいよ!":"",
-    gift?`ヒーローから おくりもの! ${gift}コイン。`:"",...nearNew.map(id=>`${gradNm(id)}を ${NEAR_AT}にち いじょう つづけたね! もうすぐ そつぎょう。これからは 1かい ${COIN_NEAR}コイン だよ。`),
-    gs?`${gsWho}が びっくり! ${gradNm(gs)}、もう ひとりで できるんだね!`:"",after.coins-before.coins-gift>0?`${after.coins-before.coins-gift}コイン もらったよ。`:"",`いま ${after.coins}コイン。`,
+    gift?`ヒーローから おくりもの! ${gift}コイン。`:"",gs?`${gsWho}が びっくり! ${gradNm(gs)}、もう ひとりで できるんだね!`:"",after.coins-before.coins-gift>0?`${after.coins-before.coins-gift}コイン もらったよ。`:"",`いま ${after.coins}コイン。`,
     tk>0?`バトルチケットを ${tk}まい もらったよ。`:nextTicket(had+add.length)?`あと ${nextTicket(had+add.length)-had-add.length}こ できたら チケットが もう 1まい。`:""].filter(Boolean).join(" ");
   sheet(`${shead("きろく できた!",say)}
     ${after.lv>before.lv?`<div class="lvup">レベルアップ! Lv.${after.lv}</div>`:""}
@@ -1317,7 +1314,6 @@ function saveRecord(){
     ${add.some(id=>ACT[id].kind)?`<div><b style="color:var(--heart)">だれかの ために できたね。やさしい こころが そだったよ。</b></div>`:""}
     ${add.some(id=>ACT[id].love)?`<div><b>たのしかった? すきな ことを すると ヒーローも うれしいよ!</b></div>`:""}
     ${gift?`<div class="lvup" style="font-size:1.1rem">🎁 ヒーローから おくりもの! ${coinSVG} +${gift}コイン</div>`:""}
-    ${nearNew.map(id=>`<div class="near">${cpIm("bud",44)}<b style="color:var(--good)">${gradNm(id)}を ${NEAR_AT}にち いじょう つづけたね! もうすぐ そつぎょう。</b><br><span class="muted">これからは 1かい ${COIN_NEAR}コイン だよ。</span></div>`).join("")}
     ${gs?`${dsArt()}<p class="drglad gsurp">♥ ${gsWho}が びっくり!「${gradNm(gs)}、もう ひとりで できるんだね!」</p>`:""}
     ${after.coins-before.coins-gift>0?`<div><b>${coinSVG} +${after.coins-before.coins-gift}コイン</b> <span class="muted">(いま ${after.coins}コイン)</span></div>`:`<div class="muted">いま ${after.coins}コイン</div>`}
     ${tk>0?`<div><b>バトルチケット +${tk}</b> <span class="muted">(いま ${after.tickets}まい)</span></div>`:(nextTicket(had+add.length)?`<div class="muted">あと ${nextTicket(had+add.length)-had-add.length}こ できたら チケットが もう 1まい</div>`:"")}
@@ -1373,7 +1369,7 @@ function openAdult(msg){
     <button class="primary" type="button" data-close="">とじる</button>`);
 }
 function gradAdult(){const r=gradReady(), got=gradAll().filter(id=>gradOn(id));
-  return `<div class="bk2" id="gradAdult"><h3>ごほうびの そつぎょう</h3><p class="muted" style="margin:.3em 0 .5em">直近${GRAD_WIN}日で${GRAD_RECENT}日以上、合計${GRAD_TOTAL}日以上できた習慣を、コインなしの「ひとりで できる ほん」に移せます。自動では移りません。2026年12月6日の記録からは、合計${NEAR_AT}日を超えた習慣は卒業の前段階としてコインが${COIN_NEAR}枚になり、本人にも記録のときに知らせます (一度に0にせず、少しずつ減らすため)。卒業した習慣を記録すると、ときどきドラゴンが驚いて喜びます (コインは出ません)。移したあとも記録・ドラゴンの⭐・カレンダーはそのままで、コインだけ出なくなります(それまでのコインは減りません)。</p>
+  return `<div class="bk2" id="gradAdult"><h3>ごほうびの そつぎょう</h3><p class="muted" style="margin:.3em 0 .5em">直近${GRAD_WIN}日で${GRAD_RECENT}日以上、合計${GRAD_TOTAL}日以上できた習慣を、コインなしの「ひとりで できる ほん」に移せます。自動では移りません。卒業した習慣を記録すると、ときどきドラゴンが驚いて喜びます (コインは出ません)。移したあとも記録・ドラゴンの⭐・カレンダーはそのままで、コインだけ出なくなります(それまでのコインは減りません)。</p>
     ${r.length?`<ul class="snaps">${r.map(id=>{const i=gradInfo(id); return `<li class="gradask"><span><b>${ACT[id].t}</b><br><small>直近${GRAD_WIN}日で ${i.recent}日 ・ 合計 ${i.total}日</small></span><span class="row"><button class="primary" type="button" data-grad="${id}">そつぎょうを みとめる</button><button class="ghost" type="button" data-gradwait="${id}">もう すこし つづける</button></span></li>`;}).join("")}</ul>`
       :`<p class="muted">いまは 目安に とどいた 習慣は ありません (「もう すこし つづける」を えらんだ ものは ${GRAD_WAIT}日後に また 出ます)。</p>`}
     ${got.length?`<p style="margin:.5em 0 .2em">そつぎょう した 習慣 (まちがえた ときは もどせます)</p><ul class="snaps">${got.map(id=>`<li><span>${ACT[id].t}<br><small>${st.grad[id].replace(/-/g,"/")} から コインなし</small></span><button class="ghost" type="button" data-gradundo="${id}">もとに もどす</button></li>`).join("")}</ul>`:""}</div>`;}
@@ -1834,7 +1830,6 @@ document.addEventListener("click",e=>{
   if(t.dataset.cpw!==undefined){const a=t.dataset.cpw.split(":"), mode=a[0]==="r"?"r":"p"; cpWord=a.length===3&&KW[a[1]]?KW[a[1]][+a[2]]||"":"";
     if(cpWord&&mode==="r"){st.kw[today()]=a[1]+":"+a[2]; a.shift(); if(!HARD.includes(st.moods[today()]))st.moods[today()]=a[0]; save(); render();} return openCp(mode,4);}
   if(t.dataset.cpend)return cpEnd(t.dataset.cpend);
-  if(t.dataset.kw){const a=t.dataset.kw.split(":"); if(!KW[a[0]]||!KW[a[0]][+a[1]])return; st.kw[today()]=a[0]+":"+a[1]; save(); const y=window.scrollY; render(); window.scrollTo(0,y); return;}
   if(t.id==="brStop"){clearTimeout(brT); brT=0; closeOv(); return;}
   if(t.id==="brDone"){closeOv(); if(tab==="dragon"){const y=window.scrollY; render(); window.scrollTo(0,y);} return;}
   if(t.id==="drNameOk"){const v=($("#drName").value||"").trim().slice(0,10); if(st.dragon){st.dragon.name=v; save(); drSay=v?`${v}って よんでね!`:""; const y=window.scrollY; render(); window.scrollTo(0,y);} return;}
@@ -1893,6 +1888,7 @@ document.addEventListener("click",e=>{
     const bd=earnBadges(); render(); sheet(`<div class="glyph">${esc(st.stamps[k])}</div><div class="big">スタンプを もらった!</div>${bd}<div><b>${coinSVG} +${STAMP_COIN}コイン</b> <span class="muted">(いま ${g.coins}コイン)</span></div><button class="primary" type="button" data-close="">やったー!</button>`); return;}
   if(t.dataset.slot){recSlot=t.dataset.slot; recMore=false; render(); return;}
   if(t.id==="recMore"){recMore=!recMore; const y=window.scrollY; render(); window.scrollTo(0,y); return;}
+  if(t.dataset.fold){const k=t.dataset.fold; if(!(k in homeFold))return; homeFold[k]=!homeFold[k]; const y=window.scrollY; render(); window.scrollTo(0,y); return;}
   if(t.id==="saveRec")return saveRecord();
   if(t.id==="fight")return battle();
   if(t.id==="bossfight")return battle(true);
