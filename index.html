@@ -691,7 +691,7 @@ const drFood=()=>st.dragon&&st.dragon.hatched?Math.max(0,drFoodEarned()-st.drago
 // The child had stopped doing the missions; a treat the dragon asks for ties them to the thing he cares about most. A treat grows the dragon like SNACK_GROW
 // pieces of food and makes it very glad; it adds nothing to coins, tickets or battle. Counted, not stored: earned = st.mcount + st.coopN - st.snk.b, given = st.snk.n.
 // st.snk.b is set the first time (one treat less than the missions already done), so missions from before the treat existed count once, as one welcome treat.
-const SNACK_GROW=5, SNACK_ART="iVBORw0KGgoAAAANSUhEUgAAABAAAAAPCAYAAADtc08vAAAAvUlEQVR42mNgwAN81gf891kf8B+fGkZcEi/MvFA0SpzahlUtEz7N4ie34jQQrwEw8NLcG84+8eIVfi/E6Ing9Ss6WHLpDSMDAwMDC0zz4lNXGEgCZjr/l1x6w4jqBXZx/JqwyKMa8PMlfgOg8m+f3IELscAY3881Ee36V7fuEBcLxAC4C1guODAwMDAwvFuwgEEoIQFFEbqYCoMDAwNDFqoBrEl2DAwMDAziUBoZoIu9fXKHgWHGYAkDilMiAHsfQHfS8GVvAAAAAElFTkSuQmCC", SNACK_NM="とくべつな おやつ";
+const SNACK_GROW=3, SNACK_ART="iVBORw0KGgoAAAANSUhEUgAAABAAAAAPCAYAAADtc08vAAAAvUlEQVR42mNgwAN81gf891kf8B+fGkZcEi/MvFA0SpzahlUtEz7N4ie34jQQrwEw8NLcG84+8eIVfi/E6Ing9Ss6WHLpDSMDAwMDC0zz4lNXGEgCZjr/l1x6w4jqBXZx/JqwyKMa8PMlfgOg8m+f3IELscAY3881Ee36V7fuEBcLxAC4C1guODAwMDAwvFuwgEEoIQFFEbqYCoMDAwNDFqoBrEl2DAwMDAziUBoZoIu9fXKHgWHGYAkDilMiAHsfQHfS8GVvAAAAAElFTkSuQmCC", SNACK_NM="とくべつな おやつ";
 const snk=()=>{if(!st.snk){st.snk={b:(st.mcount||0)+(st.coopN||0)-1,n:0}; save();} return st.snk;};
 const snkLeft=()=>{const S=snk(); return Math.max(0,(st.mcount||0)+(st.coopN||0)-S.b-S.n);};
 const drGrow=()=>{const D=st.dragon; return D?D.fed+SNACK_GROW*((st.snk&&st.snk.n)||0):0;};
@@ -787,7 +787,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-07 15:24";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-07 15:27";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
