@@ -421,23 +421,26 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // よみあげ (2026-12-04): the phone's own Japanese voice (speechSynthesis) reads a card aloud for a child who cannot read every letter yet. Nothing leaves the phone.
 // Without speechSynthesis or a Japanese voice no 🔊 is shown. A second tap on the same 🔊 stops it; changing screens stops it.
+// ドラゴンの こえ (2026-12-13 take さん「ひくいこえがいい」): the dragon's own words are read lower and a little slower, with a man's Japanese voice when the phone has one.
+const DR_PITCH=.5, DR_RATE=.85, DR_MALE=/otoya|hattori|ichiro|keita|daichi|male|男/i;
 const TTS_RATE=.9, TTS_OK=(()=>{try{return "speechSynthesis" in window&&typeof SpeechSynthesisUtterance==="function";}catch(e){return false;}})();
 // what is read: the words only, without emoji, pictures or marks (kept: 、。!?)
 const sayTxt=s=>String(s==null?"":s).replace(/<[^>]*>/g," ").replace(/&[a-z0-9#]+;/gi," ").replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}︎️‍⃣]/gu,"").replace(/[^\p{L}\p{N}\s、。!?！？]/gu," ").replace(/\s+/g," ").trim();
-let ttsV=null, ttsU=null, ttsCur="", ttsW=0, ttsPrimed=false;
+let ttsV=null, ttsDrV=null, ttsU=null, ttsCur="", ttsW=0, ttsPrimed=false;
 function ttsPick(){if(!TTS_OK)return null; try{const ja=(speechSynthesis.getVoices()||[]).filter(v=>/^ja([-_]|$)/i.test(v.lang||"")), jp=v=>/^ja[-_]JP$/i.test(v.lang);
+  ttsDrV=ja.find(v=>DR_MALE.test(v.name||""))||null;
   return ja.find(v=>jp(v)&&v.localService)||ja.find(jp)||ja[0]||null;}catch(e){return null;}}
-const spk=s=>{if(!ttsV)return ""; const t=sayTxt(s); return t?`<button type="button" class="tts" data-say="${esc(t)}" aria-pressed="${t===ttsCur}" aria-label="${t===ttsCur?"よみあげを とめる":"よみあげる"}">🔊</button>`:"";};
+const spk=(s,v)=>{if(!ttsV)return ""; const t=sayTxt(s); return t?`<button type="button" class="tts"${v?` data-v="${v}"`:""} data-say="${esc(t)}" aria-pressed="${t===ttsCur}" aria-label="${t===ttsCur?"よみあげを とめる":"よみあげる"}">🔊</button>`:"";};
 const shead=(title,s)=>ttsV?`<div class="shead"><i></i><div class="big">${title}</div>${spk(s)}</div>`:`<div class="big">${title}</div>`;
 function ttsMark(){document.querySelectorAll(".tts").forEach(b=>{const on=!!ttsCur&&b.dataset.say===ttsCur; b.setAttribute("aria-pressed",on); b.setAttribute("aria-label",on?"よみあげを とめる":"よみあげる");});}
 function ttsStop(){if(!TTS_OK)return; const was=!!(ttsU||ttsCur); ttsU=null; ttsCur=""; clearInterval(ttsW); try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();}catch(e){} if(was)ttsMark();}
-function ttsSay(s){if(!ttsV)return; const t=sayTxt(s); if(!t)return; let busy=false; try{busy=speechSynthesis.speaking||speechSynthesis.pending; if(busy)speechSynthesis.cancel();}catch(e){}
-  const u=new SpeechSynthesisUtterance(t), t0=Date.now(); u.lang="ja-JP"; u.voice=ttsV; u.rate=TTS_RATE; ttsU=u; ttsCur=t; ttsPrimed=true;
+function ttsSay(s,v){if(!ttsV)return; const t=sayTxt(s); if(!t)return; let busy=false; try{busy=speechSynthesis.speaking||speechSynthesis.pending; if(busy)speechSynthesis.cancel();}catch(e){}
+  const u=new SpeechSynthesisUtterance(t), t0=Date.now(); const dr=v==="dr"; u.lang="ja-JP"; u.voice=dr&&ttsDrV||ttsV; u.rate=dr?DR_RATE:TTS_RATE; u.pitch=dr?DR_PITCH:1; ttsU=u; ttsCur=t; ttsPrimed=true;
   const done=()=>{if(ttsU!==u)return; ttsU=null; ttsCur=""; clearInterval(ttsW); ttsMark();}; u.onend=done; u.onerror=done;
   // WebKit can drop a speak() that comes right after cancel(), so that one waits a moment; and if "end" never comes, the button lets go once the voice is quiet
   const go=()=>{if(ttsU===u)try{speechSynthesis.speak(u);}catch(e){done();}}; if(busy)setTimeout(go,80); else go(); ttsMark();
   clearInterval(ttsW); ttsW=setInterval(()=>{if(ttsU!==u)return clearInterval(ttsW); let on=true; try{on=speechSynthesis.speaking||speechSynthesis.pending;}catch(e){} if(!on&&Date.now()-t0>1500)done();},500);}
-const ttsTap=b=>{const t=b.dataset.say||""; if(t&&t===ttsCur)return ttsStop(); ttsSay(t);};
+const ttsTap=b=>{const t=b.dataset.say||""; if(t&&t===ttsCur)return ttsStop(); ttsSay(t,b.dataset.v);};
 // An iPhone speaks only after a tap has started the voice once: the tap that starts a battle starts it silently, so the quiz can read itself.
 const ttsAutoQ=()=>!!ttsV&&!st.ttsQuizOff;
 function ttsPrime(){if(!ttsAutoQ()||ttsPrimed)return; ttsPrimed=true; try{const u=new SpeechSynthesisUtterance(" "); u.volume=0; u.lang="ja-JP"; u.voice=ttsV; speechSynthesis.speak(u);}catch(e){}}
@@ -787,7 +790,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-07 15:27";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-13 20:32";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -1187,7 +1190,7 @@ function viewDragon(g){
   const n=drStage(), food=drFood(), earned=drFoodEarned(), nx=n>=1&&n<4?DR_AT[n+1]:0, ids=doneToday(), mm=MOOD[st.moods[today()]], hard=!!mm&&HARD.includes(mm[0])&&brDay!==today();
   const say=drSay||(drGreet?"まってたよ! また あえて うれしい!":!n?(earned?"たまごが うごいてる! おして みよう!":"きろく すると たまごが うごくよ"):drIdle(food,ids));
   const glad=ids.some(id=>ACT[id].kind)?"やさしい ことを したね! ドラゴンも うれしそう!":ids.some(id=>ACT[id].love)?"すきな ことを たのしんだね! ドラゴンも うれしそう!":"";
-  return `<section class="panel" style="text-align:center"><div class="row2"><h2>${D.name?esc(D.name):"ドラゴン"}</h2><span class="muted">${DR_NAME[n]}</span>${spk(say)}</div>
+  return `<section class="panel" style="text-align:center"><div class="row2"><h2>${D.name?esc(D.name):"ドラゴン"}</h2><span class="muted">${DR_NAME[n]}</span>${spk(say,"dr")}</div>
     <div class="drstage"><div class="drsay" id="drSay" aria-live="polite">${say}</div><button type="button" class="drpic" id="drPic" aria-label="${DR_NAME[n]}${n?"を なでる":"を おす"}">${drPicArt(n,drTap)}</button></div>
     ${n?`<div class="row2"><span>エサ</span><b class="total">${food}<small style="font-size:.9rem"> こ</small></b></div>
       ${nx?`<div class="hp" style="margin:.4em 0"><i style="width:${Math.round((drGrow()-DR_AT[n])/(nx-DR_AT[n])*100)}%;background:var(--good)"></i></div><p class="muted" style="margin:0 0 .8em">つぎの すがた (${DR_SHORT[n+1]}) まで エサ あと ${nx-drGrow()}こ</p>`:`<p style="margin:.4em 0 .8em"><b>でんせつの ドラゴンに なった! ずっと つづけて きたね!</b></p>`}
