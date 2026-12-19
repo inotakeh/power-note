@@ -17,6 +17,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
+<!-- かなを 学ぶ ところだけ 教科書体に近い Klee One (かなだけの 小さな 字の セット。読みこむまでは ほかの 字で 出る) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap&text=%E3%81%81%E3%81%82%E3%81%83%E3%81%84%E3%81%85%E3%81%86%E3%81%87%E3%81%88%E3%81%89%E3%81%8A%E3%81%8B%E3%81%8C%E3%81%8D%E3%81%8E%E3%81%8F%E3%81%90%E3%81%91%E3%81%92%E3%81%93%E3%81%94%E3%81%95%E3%81%96%E3%81%97%E3%81%98%E3%81%99%E3%81%9A%E3%81%9B%E3%81%9C%E3%81%9D%E3%81%9E%E3%81%9F%E3%81%A0%E3%81%A1%E3%81%A2%E3%81%A3%E3%81%A4%E3%81%A5%E3%81%A6%E3%81%A7%E3%81%A8%E3%81%A9%E3%81%AA%E3%81%AB%E3%81%AC%E3%81%AD%E3%81%AE%E3%81%AF%E3%81%B0%E3%81%B1%E3%81%B2%E3%81%B3%E3%81%B4%E3%81%B5%E3%81%B6%E3%81%B7%E3%81%B8%E3%81%B9%E3%81%BA%E3%81%BB%E3%81%BC%E3%81%BD%E3%81%BE%E3%81%BF%E3%82%80%E3%82%81%E3%82%82%E3%82%83%E3%82%84%E3%82%85%E3%82%86%E3%82%87%E3%82%88%E3%82%89%E3%82%8A%E3%82%8B%E3%82%8C%E3%82%8D%E3%82%8E%E3%82%8F%E3%82%90%E3%82%91%E3%82%92%E3%82%93%E3%82%94%E3%82%95%E3%82%96%E3%82%A1%E3%82%A2%E3%82%A3%E3%82%A4%E3%82%A5%E3%82%A6%E3%82%A7%E3%82%A8%E3%82%A9%E3%82%AA%E3%82%AB%E3%82%AC%E3%82%AD%E3%82%AE%E3%82%AF%E3%82%B0%E3%82%B1%E3%82%B2%E3%82%B3%E3%82%B4%E3%82%B5%E3%82%B6%E3%82%B7%E3%82%B8%E3%82%B9%E3%82%BA%E3%82%BB%E3%82%BC%E3%82%BD%E3%82%BE%E3%82%BF%E3%83%80%E3%83%81%E3%83%82%E3%83%83%E3%83%84%E3%83%85%E3%83%86%E3%83%87%E3%83%88%E3%83%89%E3%83%8A%E3%83%8B%E3%83%8C%E3%83%8D%E3%83%8E%E3%83%8F%E3%83%90%E3%83%91%E3%83%92%E3%83%93%E3%83%94%E3%83%95%E3%83%96%E3%83%97%E3%83%98%E3%83%99%E3%83%9A%E3%83%9B%E3%83%9C%E3%83%9D%E3%83%9E%E3%83%9F%E3%83%A0%E3%83%A1%E3%83%A2%E3%83%A3%E3%83%A4%E3%83%A5%E3%83%A6%E3%83%A7%E3%83%A8%E3%83%A9%E3%83%AA%E3%83%AB%E3%83%AC%E3%83%AD%E3%83%AE%E3%83%AF%E3%83%B0%E3%83%B1%E3%83%B2%E3%83%B3%E3%83%B4%E3%83%B5%E3%83%B6%E3%83%B7%E3%83%B8%E3%83%B9%E3%83%BA%E3%83%BC" media="print" onload="this.media='all'">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
 <style>
@@ -99,9 +101,9 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .act{border:2px solid var(--rule);background:var(--chip);border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-height:118px;justify-content:center;position:relative;min-width:0}
 .ej{width:1.15em;height:1.15em;object-fit:contain;image-rendering:pixelated;vertical-align:-.2em}.ie{width:1.4em;height:1.4em;object-fit:contain;image-rendering:pixelated;vertical-align:middle}.e .ie{width:1.25em;height:1.25em;display:block;margin:auto}
 .act .e{font-size:2.1rem;line-height:1.15;font-family:var(--display)}
-.act .t{font-weight:800;font-size:.92rem;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
-.act .sub{font-size:.75rem;color:var(--muted);line-height:1.3}
-.act .up{font-size:.8rem;font-weight:800;color:var(--muted)}
+.act .t{font-weight:800;font-size:1rem;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.act .sub{font-size:.85rem;color:var(--muted);line-height:1.3}
+.act .up{font-size:.85rem;font-weight:800;color:var(--muted)}
 .act[aria-pressed="true"]{border-color:var(--kick);background:var(--kick);color:var(--on)}
 .act[aria-pressed="true"] .sub,.act[aria-pressed="true"] .up{color:var(--on)}
 .act.done{border-color:var(--good);background:var(--soft);color:var(--good)}
@@ -189,9 +191,9 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .hp{height:16px;border-radius:999px;background:var(--chip);border:1px solid var(--rule);overflow:hidden}
 .hp i{display:block;height:100%;background:var(--kick);transition:width .6s ease}
 .arena{flex:none;min-height:250px;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center}
-.glyph{font-family:var(--display);font-size:5rem;line-height:1.1}
+.glyph{font-family:"Klee One",var(--display);font-size:5rem;line-height:1.1}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
-.choices button{font-family:var(--display);font-size:2.4rem;padding:14px 0;border-radius:16px;border:2px solid var(--rule);background:var(--chip)}
+.choices button{font-family:"Klee One",var(--display);font-size:2.4rem;padding:14px 0;border-radius:16px;border:2px solid var(--rule);background:var(--chip)}
 .choices.txt button{font-size:1.25rem;padding:18px 0}
 /* new games (2026-12-04) */
 .wpad{width:min(280px,78vw);aspect-ratio:1;border-radius:18px;border:2px solid var(--rule);background:var(--chip);touch-action:none;user-select:none;-webkit-user-select:none;display:block}
@@ -231,7 +233,7 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .drill small{font-size:.75rem;color:var(--muted);font-weight:700}
 .drill .pb{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;flex:none}
 .drill .pb b{font-family:var(--display);font-size:1.7rem;color:var(--leg)}
-.spark{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:96px;padding-top:18px}
+.spark{flex:none;display:flex;align-items:flex-end;justify-content:center;gap:4px;height:96px;padding-top:18px}
 .spark i{flex:1;max-width:28px;background:var(--chip);border:1px solid var(--rule);border-radius:6px 6px 2px 2px;position:relative}
 .spark i.top{background:var(--leg);border-color:var(--leg)}
 .spark span{position:absolute;bottom:100%;left:-6px;right:-6px;font-size:.72rem;font-weight:800;color:var(--muted);font-style:normal;line-height:1.5}
@@ -268,6 +270,7 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .adm .snaps li .ghost{display:inline-block;flex:none;margin:0;padding:8px 12px;width:auto}
 .snaps li.gradask{flex-direction:column;align-items:stretch}.gradask .row{display:flex;gap:8px;flex-wrap:wrap}.gradask .row button{flex:1 1 9em;margin:0;width:auto}
 .unl li>span.gr{flex:none;white-space:nowrap}
+#savewarn button{display:block;margin:8px auto 0;padding:8px 14px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;font-weight:800;font-size:.95rem}
 #savewarn{position:fixed;left:0;right:0;top:0;z-index:30;background:#8f1d12;color:#fff;font-weight:700;text-align:center;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));line-height:1.5}
 #savewarn[hidden]{display:none}
 #savewarn b{display:block;font-size:1.05rem}
@@ -297,7 +300,8 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .sw.tx{width:auto;border-radius:999px;padding:0 14px;background:var(--chip);font-weight:800;font-size:.9rem}
 .sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 3px var(--accent)}
 .act.mis{border-color:var(--accent)}
-.act.mis::before{content:"ミッション";position:absolute;top:6px;left:8px;font-size:.66rem;font-weight:800;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:0 8px}
+.acts.one{grid-template-columns:1fr}.acts.one .act{min-height:132px}.acts.one .act .e{font-size:2.6rem}
+.act.mis::before{content:"ミッション";position:absolute;top:6px;left:8px;font-size:.8rem;font-weight:800;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:0 8px}
 .mission{border:2px solid var(--accent)}
 .mission .m{display:flex;gap:12px;align-items:center}
 .mission .m .e{font-size:2.2rem;line-height:1;font-family:var(--display)}
@@ -408,9 +412,35 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
   <button type="button" data-tab="dragon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3.9 0-7 6.2-7 10.5a7 7 0 0 0 14 0C19 9.2 15.9 3 12 3z"/><path d="M7.6 12.6l2.4 2 2-2 2 2 2.4-2"/></svg>ドラゴン<span class="dot" id="drdot" hidden></span></button>
   <button type="button" data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>カレンダー</button>
 </div></nav>
-<div id="savewarn" role="alert" hidden><b>きろくを ほぞん できて いません</b>おうちの ひとに みせてね。<small>端末の空き容量が足りないか、ブラウザーの設定で保存が止められています。</small></div>
+<div id="savewarn" role="alert" hidden><b>きろくを ほぞん できて いません</b>おうちの ひとに みせてね。<small>端末の空き容量が足りないか、ブラウザーの設定で保存が止められています。</small><button type="button" id="swOut">いまの データを ファイルに かきだす</button></div>
 <div id="ov"></div>
 
+<script>
+// おうちの ひとへの 復旧画面 (2026-12-19): if the app cannot draw its first screen (a bug, or saved data of the wrong shape), this shows instead of a
+// blank page. It uses no app code, only localStorage, so it works whatever went wrong. The automatic copies are only taken after a first screen was drawn.
+window.PN_BOOT=false;
+window.PN_RESCUE=function(err){
+  if(window.PN_BOOT||document.getElementById("rescue"))return;
+  var LS="power-note-v1", ks=[[LS+".bak","その日に最初に開いたときの控え"],[LS+".bak2","その前に開いた日の控え"],[LS+".wk1","1週間ほど前の控え"],[LS+".wk2","2週間ほど前の控え"],[LS+".undo","消す・戻す直前の控え"]];
+  function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function snap(k){try{var o=JSON.parse(get(k)); return o&&typeof o.day==="string"&&o.data&&typeof o.data==="object"&&!Array.isArray(o.data)?o:null;}catch(e){return null;}}
+  var B="display:block;width:100%;margin:10px 0;padding:14px;font-size:16px;border-radius:12px;border:2px solid #888;background:#f4f4f4;color:#222";
+  var d=document.createElement("div"); d.id="rescue"; d.setAttribute("role","alert");
+  d.style.cssText="position:fixed;top:0;right:0;bottom:0;left:0;z-index:99;overflow:auto;background:#fff;color:#222;padding:calc(24px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px));font:16px/1.7 sans-serif";
+  var h="<h2 style='margin:.2em 0'>おうちの ひとへ</h2><p>データを うまく 表示できませんでした。記録は まだ 消えていません。</p><button type='button' id='rsOut' style='"+B+"'>いまの データを ファイルに 書き出す</button><p>書き出してから、下の控えに戻すと 使えるように なることが あります。戻す前の データも 端末の中に 残します。</p>";
+  ks.forEach(function(x){var s=snap(x[0]); if(s)h+="<button type='button' data-rs='"+x[0]+"' style='"+B+"'>"+x[1]+" ("+String(s.day).replace(/[^0-9-]/g,"").replace(/-/g,"/")+") に戻す</button>";});
+  h+="<p style='font-size:13px;color:#666'>エラー: "+String(err&&err.message||err||"").replace(/[<>&"']/g,"").slice(0,200)+"</p>";
+  d.innerHTML=h; document.body.appendChild(d);
+  d.addEventListener("click",function(e){var b=e.target.closest("button"); if(!b)return;
+    if(b.id==="rsOut"){var raw=get(LS)||"", txt=raw; try{txt=JSON.stringify({app:"power-note",v:1,at:new Date().toISOString(),rescue:1,data:JSON.parse(raw)});}catch(x){}
+      var name="power-note-rescue.json", blob=new Blob([txt],{type:"application/json"}), f=null; try{f=new File([blob],name,{type:"application/json"});}catch(x){}
+      if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:name}).catch(function(){});
+      else{var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();} return;}
+    var k=b.getAttribute("data-rs"), s=k&&snap(k); if(!s)return;
+    try{var cur=get(LS); if(cur)localStorage.setItem(LS+".broken",cur); localStorage.setItem(LS,JSON.stringify(s.data)); location.reload();}catch(x){b.textContent="戻せませんでした。端末の空きを たしかめて ください";}});
+};
+window.addEventListener("error",function(e){window.PN_RESCUE(e.error||e.message);});
+</script>
 <script>
 (function(){
 "use strict";
@@ -509,6 +539,12 @@ const NEW_RULES="2026-11-24", COIN_FADE_AT=500, GIFT_P=.35, WEEK_DAYS=3;
 // A "1 coin after 40 days" step was added on 2026-12-05 and taken out the same day, before it ever applied: COIN_FADE_AT already thins the coins out,
 // and a step the app takes by itself went against "a grown-up decides, never the app".
 const GS_P=.35;
+// よるは バトルを おやすみ (2026-12-19): from NIGHT_FROM (a grown-up can pick 19-21 or turn it off: st.night, 0 = off) until 6 in the morning the app
+// offers no battle, so the night records end the day instead of starting a game. Screens close to bedtime delay children's sleep (Hale & Guan 2015).
+// Tickets wait for the morning; nothing is lost.
+const NIGHT_FROM=20, NIGHT_TO=6, NIGHT_OPTS=[19,20,21,0];
+const nightFrom=()=>st.night===0?null:Number.isInteger(st.night)&&st.night>=17&&st.night<=23?st.night:NIGHT_FROM;
+const nightNow=()=>{const f=nightFrom(); if(f===null)return false; const h=new Date().getHours(); return h>=f||h<NIGHT_TO;};
 // A question for the grown-up to ask at bedtime (talk together; no coins).
 // [question, what the grown-up can ask next]: open questions about what happened and how it felt (Van Bergen et al. 2009).
 const TALKS=[["きょう いちばん たのしかった ことは なに?","どうして たのしかったの?"],["きょう むずかしかった ことは あった?","その とき どう したの?"],["きょう だれに やさしく できた?","あいては どんな かお してた?"],["あした やって みたい ことは なに?","どう やったら できそう?"],["きょう がんばった ことは なに?","どんな ふうに がんばったの?"],["きょう わらった ことは なに?","だれと いっしょ だった?"],["「ありがとう」って おもった ことは?","その とき どんな きもち だった?"],["きょう はじめて した ことは ある?","やって みて どう だった?"],["いま いちばん すきな ものは なに?","どんな ところが すき?"],["きょう くやしかった ことは あった?","そうか、くやしかったね。つぎは どう したい?"]];
@@ -790,7 +826,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", BUILD="2026-12-13 20:32";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-19 22:48";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -803,6 +839,15 @@ let loadRaw=lsGet(LS), loadNote=null;
   if(loadRaw&&!d){lsSet(LS_BROKEN,loadRaw); const b=snapOf(LS_BAK)||snapOf(LS_BAK2); loadNote={day:b?b.day:null}; d=b?b.data:null; loadRaw=null;}
   if(d){st=Object.assign(st,d);if(!st.days||typeof st.days!=="object")st.days={};if(!st.equip||typeof st.equip!=="object")st.equip={};if(!st.stamps||typeof st.stamps!=="object")st.stamps={};if(!st.moods||typeof st.moods!=="object")st.moods={};if(!st.miss||typeof st.miss!=="object")st.miss={};if(!Array.isArray(st.badges))st.badges=[];}}
 ["calm","peace","talk","skill","kw","cprac"].forEach(k=>{if(!st[k]||typeof st[k]!=="object")st[k]={};});
+// Saved data of the wrong shape (a future bug, or a file from another app) used to blank the screen (2026-12-19): a day keeps only a list of record names,
+// counters become whole numbers in a sane range, a stamp is one of the three stamps, and a feeling is a word.
+{const okK=k=>/^\d{4}-\d\d-\d\d$/.test(k), D=st.days; st.days={};
+  Object.keys(D).forEach(k=>{const v=D[k], a=Array.isArray(v)?v.filter(x=>typeof x==="string"):typeof v==="string"?[v]:[]; if(okK(k)&&a.length)st.days[k]=a;});
+  ["used","stage","bonus","won","mcount","coopN","xt","gifts","train"].forEach(f=>{if(st[f]===undefined||st[f]===null)return; const n=Math.floor(+st[f]); st[f]=Number.isFinite(n)?clamp(n,0,1e7):0;});
+  const SK=STAMPS.map(x=>x[0]); Object.keys(st.stamps).forEach(k=>{if(!okK(k)||!SK.includes(st.stamps[k]))delete st.stamps[k];});
+  Object.keys(st.moods).forEach(k=>{if(typeof st.moods[k]!=="string")delete st.moods[k];});
+  if(Array.isArray(st.bought))st.bought=st.bought.filter(i=>Number.isInteger(i)&&i>=0&&i<1e4);
+  if(st.mission!==null&&(typeof st.mission!=="object"||Array.isArray(st.mission)))st.mission=null;}
 // Each drill keeps [day, count] in the order they were done.
 function dlog(id){if(!st.soccer||typeof st.soccer!=="object"||Array.isArray(st.soccer))st.soccer={}; if(!Array.isArray(st.soccer[id]))st.soccer[id]=[]; return st.soccer[id];}
 DRILLS.forEach(d=>{const L=dlog(d.id); st.soccer[d.id]=L.filter(x=>Array.isArray(x)&&typeof x[0]==="string");});
@@ -817,19 +862,24 @@ if(!Array.isArray(st.bought)){st.bought=[];for(let i=0;i<Math.min(st.stage||0,12
 function look(){const l=st.look&&typeof st.look==="object"?st.look:{}, ok=(v,a)=>Number.isInteger(v)&&v>=0&&v<a.length;
   return {hair:ok(l.hair,HAIRS)?l.hair:0,style:ok(l.style,STYLES)?l.style:0,skin:ok(l.skin,SKINS)?l.skin:0,shirt:ok(l.shirt,SHIRTS)?l.shirt:null,eyes:ok(l.eyes,EYES)?l.eyes:0,mouth:ok(l.mouth,MOUTHS)?l.mouth:0,cheek:ok(l.cheek,CHEEKS)?l.cheek:0};}
 let saveBad=false;
-const save=()=>{const ok=lsSet(LS,JSON.stringify(st)); if(ok===saveBad){saveBad=!ok; const w=document.getElementById("savewarn"); if(w)w.hidden=ok;} return ok;};
+const save=()=>{const ok=lsSet(LS,JSON.stringify(st)); if(ok===saveBad){saveBad=!ok; const w=document.getElementById("savewarn"); if(w){w.hidden=ok; document.body.style.paddingTop=ok?"":w.offsetHeight+"px";}} return ok;}; // the banner pushes the page down so せってい stays reachable
 const pad=n=>String(n).padStart(2,"0");
 const dkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today=()=>dkey(new Date());
 // Once a day, before anything new is saved: the last copy moves to .bak2 and the data as it is now becomes .bak. Data with no records is not worth a copy.
 function dailyCopy(d){const b=snapOf(LS_BAK), t=today();
-  if(d&&d.days&&typeof d.days==="object"&&Object.keys(d.days).length&&(!b||b.day!==t)){const prev=lsGet(LS_BAK); if(b&&prev)lsSet(LS_BAK2,prev); lsSet(LS_BAK,JSON.stringify({day:t,at:Date.now(),data:d}));}}
-dailyCopy(asState(loadRaw));
+  if(d&&d.days&&typeof d.days==="object"&&Object.keys(d.days).length&&(!b||b.day!==t)){const prev=lsGet(LS_BAK); if(b&&prev)lsSet(LS_BAK2,prev); lsSet(LS_BAK,JSON.stringify({day:t,at:Date.now(),data:d}));
+    // and once a week a copy that stays 1-2 weeks (.wk1) and one that stays 2-3 weeks (.wk2), so a slow problem does not reach every copy
+    const w=snapOf(LS_WK1); if(!w||dShift(w.day,7)<=t){const p=lsGet(LS_WK1); if(w&&p)lsSet(LS_WK2,p); lsSet(LS_WK1,JSON.stringify({day:t,at:Date.now(),data:d}));}}}
 const keepUndo=why=>lsSet(LS_UNDO,JSON.stringify({day:today(),at:Date.now(),why,data:st}));
 const doneToday=()=>(st.days[today()]||[]).filter(id=>ACT[id]);
-function mission(){const t=today(), m=st.mission;
-  if(!m||m.day!==t||(m.id&&!ACT[m.id])||(!m.id&&!(Array.isArray(m.opts)&&m.opts.length))){const done=doneToday(), pool=MISSIONS.filter(id=>ACT[id]&&!gradOn(id)&&!done.includes(id)&&!(m&&m.id===id));
-    st.mission={day:t,opts:shuffle(pool.length>=3?pool:MISSIONS).slice(0,3),id:null,done:false}; save();} return st.mission;}
+// A mission is something not done yet today: things done for others and loved things are not missions (they pay no coins), and a choice already
+// done today is swapped for a fresh one, so a mission is always a plan for later in the day, never a record after the fact (2026-12-19).
+const misOK=id=>!!ACT[id]&&!ACT[id].kind&&!ACT[id].love;
+function mission(){const t=today(), m=st.mission, done=doneToday(), free=id=>misOK(id)&&!gradOn(id)&&!done.includes(id);
+  if(m&&m.day===t&&!m.id&&Array.isArray(m.opts)){const f=m.opts.filter(free); if(f.length<m.opts.length){m.opts=f.concat(shuffle(MISSIONS.filter(id=>free(id)&&!f.includes(id)))).slice(0,3); save();}}
+  if(!m||m.day!==t||(m.id&&!ACT[m.id])||(!m.id&&!(Array.isArray(m.opts)&&m.opts.length))){const pool=MISSIONS.filter(id=>free(id)&&!(m&&m.id===id));
+    st.mission={day:t,opts:shuffle(pool.length>=3?pool:MISSIONS.filter(free)).slice(0,3),id:null,done:false}; save();} return st.mission;}
 
 function calc(){
   const s={brain:0,leg:0,arm:0,body:0,heart:0}; let xp=st.bonus||0, earned=0, n=0, rc=0, stamps=0, ndays=0;
@@ -962,7 +1012,7 @@ function renderCard(g){
   $("#lv").textContent=g.lv; $("#xpfill").style.width=Math.round(g.left/g.need*100)+"%";
   const nx=UNLOCKS.find(u=>u[0]>g.lv);
   $("#xptext").innerHTML=`つぎの レベルまで あと ${g.need-g.left}`+(nx?`<br>Lv.${nx[0]} で <b>${nx[1]}</b>`:"");
-  const dot=$("#tkdot"); dot.hidden=!g.tickets; dot.textContent=g.tickets;
+  const dot=$("#tkdot"); dot.hidden=!g.tickets||nightNow(); // no ticket count at night dot.textContent=g.tickets;
   // the dragon tab: "!" for an egg to find or to hatch, otherwise the food waiting
   {const dd=$("#drdot"), D=st.dragon, f=drFood(), egg=!D||(!D.hatched&&drFoodEarned()>0), sk=!!D&&!!D.hatched&&snkLeft()>0; dd.hidden=!egg&&!f&&!sk; dd.textContent=egg||!f?"!":f>99?"99+":f;}
 }
@@ -970,11 +1020,11 @@ const ticketBox=(g,btn)=>`<div class="ticket"><div><span class="label">${TICKET}
 const ups=a=>Object.keys(a.s).map(k=>`${SNAME[k]} +${a.s[k]}`).join(" ");
 
 function missionPanel(){const m=mission(), a=ACT[m.id];
-  if(!a)return `<section class="panel mission"><div class="row2"><h2>きょうの ミッションを えらぼう</h2><span class="muted">${coinSVG} +${MISSION_COIN}コイン</span>${spk(`きょうの ミッションを えらぼう。${m.opts.filter(id=>ACT[id]).map(id=>ACT[id].t).join("、")}。じぶんで きめた ことを やってみよう。`)}</div>
+  if(!a)return `<section class="panel mission"><div class="row2"><h2>きょうの ミッションを えらぼう</h2>${spk(`きょうの ミッションを えらぼう。${m.opts.filter(id=>ACT[id]).map(id=>ACT[id].t).join("、")}。じぶんで きめた ことを やってみよう。`)}</div>
     ${st.dragon&&st.dragon.hatched?`<p style="margin:.2em 0 .5em"><b>${snkIm()} クリアすると ドラゴンに ${SNACK_NM}!</b></p>`:""}
     <div class="picks">${m.opts.filter(id=>ACT[id]).map(id=>`<button type="button" data-mis="${id}"><span class="e" aria-hidden="true">${ACT[id].e}</span><span>${ACT[id].t}</span></button>`).join("")}</div>
     <p class="muted">じぶんで きめた ことを やってみよう。</p></section>`;
-  return `<section class="panel mission"><div class="row2"><h2>きょうの ミッション</h2><span class="muted">${coinSVG} +${MISSION_COIN}コイン</span>${spk(`きょうの ミッション。${a.t}。${a.sub||""} ${m.done?"ミッション クリア! じぶんで きめて できたね!":"できたら きろくしよう。"}`)}</div>
+  return `<section class="panel mission"><div class="row2"><h2>きょうの ミッション</h2>${spk(`きょうの ミッション。${a.t}。${a.sub||""} ${m.done?"ミッション クリア! じぶんで きめて できたね!":"できたら きろくしよう。"}`)}</div>
     <div class="m"><span class="e" aria-hidden="true">${a.e}</span><span><b>${a.t}</b>${a.sub?`<br><span class="muted">${a.sub}</span>`:""}</span></div>
     ${m.done?`<p><b style="color:var(--good)">ミッション クリア! じぶんで きめて できたね!</b></p>${snkHint()}`:`${st.dragon&&st.dragon.hatched?`<p class="muted" style="margin:.2em 0 .5em">${snkIm()} クリアすると ドラゴンに ${SNACK_NM}!</p>`:""}<button class="ghost" data-go="rec" type="button">できたら きろくしよう</button>`}</section>`;}
 // After a mission: a way to the dragon while a treat is waiting (sh: inside a sheet, which closes first).
@@ -1017,7 +1067,7 @@ function niiJoy(){const n=drStage(), im=$("#niiDr"); if(!im)return; if(!n)return
 function niiSheet(){const D=st.dragon, n=drStage();
   const pic=D?`<div class="drpic" style="margin:10px auto;cursor:default" aria-hidden="true">${n?`<img class="px" id="niiDr" alt="" src="${drURL(n,0)}" style="width:${DR_ANI[n].w*DR_DOT}px;height:${DR_ANI[n].h*DR_DOT}px">`:`<img class="px" id="niiDr" alt="" src="data:image/png;base64,${DR_EGG}" style="height:${DR_EGGH*DR_DOT}px">`}</div>`
     :`<div style="max-width:150px;margin:0 auto;width:100%">${heroSVG(calc().lv)}</div>`;
-  sheet(`${shead("おしえて もらったね!",`おしえて もらったね! ${D?`${n?(D.name||"ドラゴン"):"たまご"}も うれしそう! `:""}おにいちゃんが やって みせて くれた ことを、じぶんでも やって みたね。`)}${pic}
+  sheet(`${shead("おしえて もらったね!",`おしえて もらったね! ${D?`${n?(esc(D.name)||"ドラゴン"):"たまご"}も うれしそう! `:""}おにいちゃんが やって みせて くれた ことを、じぶんでも やって みたね。`)}${pic}
     <p>${D?`${n?drNm():"たまご"}も うれしそう! `:""}おにいちゃんが やって みせて くれた ことを、じぶんでも やって みたね。</p>
     <p class="muted" style="margin:0">こころ +${NII_HEART}</p><p class="muted kp" style="margin:.3em 0 0">おうちの ひとへ: おにいちゃんにも「おしえて くれて ありがとう」と つたえて あげてください。</p>
     <button class="primary" type="button" data-close="">やったー!</button>`); niiJoy();}
@@ -1118,16 +1168,18 @@ function viewRec(g){
     :`<button type="button" class="act${mis===a.id?" mis":""}" data-act="${a.id}" aria-pressed="${picked.has(a.id)}"><span class="e" aria-hidden="true">${a.e}</span><span class="t">${a.t}</span>${a.sub?`<span class="sub">${a.sub}</span>`:""}<span class="up">${ups(a)}</span></button>`;
   const cur=recSlot||slotNow(), sl=SLOTS_DAY.find(x=>x.k===cur), usual=usualToday();
   const first=sl.core.concat(sl.more.filter(id=>usual.has(id)||picked.has(id)||done.has(id))).filter(id=>ACT[id]);
-  if(mis&&!first.includes(mis))first.unshift(mis);
-  const shown=new Set(first), rest=GROUPS.map(gr=>[gr[0],gr[1].filter(a=>!shown.has(a.id))]).filter(gr=>gr[1].length), restLeft=rest.reduce((n,gr)=>n+gr[1].filter(a=>!done.has(a.id)).length,0);
+  if(mis){const i=first.indexOf(mis); if(i>=0)first.splice(i,1);}
+  // the mission comes first, big, on its own (or the three choices when none is picked yet)
+  const misTop=mis?`<section class="panel mission"><h2>🎯 きょうの ミッション</h2><div class="acts one">${chip(ACT[mis])}</div></section>`:!m.id&&!m.done?missionPanel():"";
+  const shown=new Set(mis?first.concat([mis]):first), rest=GROUPS.map(gr=>[gr[0],gr[1].filter(a=>!shown.has(a.id))]).filter(gr=>gr[1].length), restLeft=rest.reduce((n,gr)=>n+gr[1].filter(a=>!done.has(a.id)).length,0);
   const hid=[...picked].filter(id=>!shown.has(id)).length;
-  return `<section class="panel"><h2>いま できたことを えらぼう</h2>
+  return `${misTop}<section class="panel"><h2>いま できたことを えらぼう</h2>
     <div class="seg">${SLOTS_DAY.map(x=>`<button type="button" data-slot="${x.k}" aria-pressed="${x.k===cur}"><span class="e" aria-hidden="true">${x.e}</span>${x.n}</button>`).join("")}</div>
     <p class="muted">できたことを タップして、したの「きろくする!」を おしてね。</p></section>
   <section class="panel"><h3>${sl.e} ${sl.n}の こと</h3><div class="acts">${first.map(id=>chip(ACT[id])).join("")}</div></section>
   ${rest.length?`<button class="ghost" id="recMore" type="button" aria-expanded="${recMore}">${recMore?"ほかを とじる":`ほかも みる (あと ${restLeft}こ)`}${hid&&!recMore?` ・ ${hid}こ えらんでいる`:""}</button>`:""}
   ${recMore?rest.map(gr=>`<section class="panel"><h3>${gr[0]}</h3><div class="acts">${gr[1].map(chip).join("")}</div></section>`).join(""):""}
-  <div class="sticky">${left?`<button class="primary" id="saveRec" type="button" ${picked.size?"":"disabled"}>${picked.size?`${picked.size}こ きろくする!`:"できたことを えらんでね"}</button>`:`<div class="panel" style="text-align:center"><b>きょうは ぜんぶ できた! すごい!</b></div>`}</div>`;
+  ${left?(picked.size?`<div class="sticky"><button class="primary" id="saveRec" type="button">${picked.size}こ きろくする!</button></div>`:""):`<div class="panel" style="text-align:center"><b>きょうは ぜんぶ できた!</b></div>`}`;
 }
 const powerPanel=(g,b)=>{const dn=drStage(); return `<section class="panel"><h2>バトルの ちから</h2>
     ${BSTATS.map(x=>`<div class="stat"><span class="ico" aria-hidden="true">${x[2]}</span><span class="nm">${x[1]} <span class="muted">${x[4]} ${g.s[x[3]]}${b.gear[x[0]]?` + そうび ${b.gear[x[0]]}`:""}</span></span><span class="v">${b[x[0]]}</span></div>`).join("")}
@@ -1147,18 +1199,22 @@ function bossPanel(g,b){
   const need=Math.max(0,Math.ceil((f.hp/est-1)/BOSS_X)-n), free=st.bossTry!==today();
   const pw=`<p class="weak">こんしゅうの きろく <b>${n}こ</b> → ボスへの こうげき <b>${mul.toFixed(1)}ばい</b></p>`;
   if(won)return `<section class="panel boss"><div class="row2"><h2>しゅうまつボス</h2><span class="muted">こんしゅう</span></div><div class="foe"><div class="em" aria-hidden="true">🏆</div><div><div class="big">${f.n}を たおした!</div><div class="muted">モンスターずかんに のこったよ! らいしゅうの どようびに あたらしい ボスが くるよ。</div></div></div></section>`;
-  if(!isWeekend())return `<section class="panel boss"><div class="row2"><h2>しゅうまつボス</h2><span class="muted">ど・にち に くる</span></div><div class="foe"><div class="em shade" aria-hidden="true">${f.e}</div><div><div class="big">??? が ちかづいている…</div><div class="muted">たいりょく ${f.hp}</div></div></div>${pw}<p class="muted" style="margin:0">${need>cap()?"まいにち きろくして ちからを ためよう!":need?`あと <b>${need}こ</b> きろくすると かてそう!`:"この ちょうしなら かてそう! どようびを まとう"}</p></section>`;
+  if(!isWeekend())return `<section class="panel boss"><div class="row2"><h2>しゅうまつボス</h2><span class="muted">ど・にち に くる</span></div><div class="foe"><div class="em shade" aria-hidden="true">${f.e}</div><div><div class="big">??? が ちかづいている…</div><div class="muted">たいりょく ${f.hp}</div></div></div>${pw}<p class="muted" style="margin:0">${need?"どようびに あえるよ。たのしみに まとう!":"この ちょうしなら かてそう! どようびを まとう"}</p></section>`;
   return `<section class="panel boss"><div class="row2"><h2>しゅうまつボス</h2><span class="muted">きょう あらわれた!</span></div><div class="foe"><div class="em" aria-hidden="true">${f.e}</div><div><div class="big">${f.n}</div><div class="muted">たいりょく ${f.hp}</div></div></div>
     <p class="weak">よわい ところ: <b>${WK[f.w][0]} ${WK[f.w][1]}</b></p>${pw}
-    <p class="muted">${need?`あと ${need}こ きろくすると かてそう!`:"いまの ちからなら かてそう!"}</p>
+    <p class="muted">${need?"つよい ボス! ミニゲームを がんばろう":"いまの ちからなら かてそう!"}</p>
     <p><b>かつと ${coinSVG} ${coinWin(st.stage)*3}コイン と ${TICKET} チケット ${BOSS_TIX}まい!</b></p>
     ${free||g.tickets?`<button class="primary" id="bossfight" type="button">ボスに ちょうせん!${free?"":" (チケット 1まい)"}</button>`:`<button class="primary" data-go="rec" type="button">きろくして もういちど ちょうせん</button>`}
     <p class="muted" style="margin:.6em 0 0">1にち 1かいは チケットなしで たたかえるよ。</p></section>`;
 }
 const cap=()=>BOSS_CAP-weekCount();
 function viewBattle(g){
+  if(nightNow()){const say=`バトルは おやすみ。よるは モンスターも ねむって いるよ。チケットは なくならないから、あしたの あさ ${NIGHT_TO}じから また たたかえるよ。`;
+    return `<section class="panel" style="text-align:center"><div class="row2"><h2>🌙 バトルは おやすみ</h2>${spk(say)}</div><p>よるは モンスターも ねむって いるよ。<br>チケットは なくならないから、あしたの あさ ${NIGHT_TO}じから また たたかえるよ。</p>${st.dragon&&st.dragon.hatched?`<p><b>${drNm()}「おやすみ、また あした!」</b></p>`:""}${ticketBox(g,"")}<button class="primary" type="button" data-go="home">きょうは おしまい</button></section>`;}
   const n=tgt(), prac=n<st.stage, b=bstats(g), f=foeOf(n), dn=drStage(), mine=WEAK.reduce((a,k)=>{const d=Math.round(dmgOf(b[k],1)*(k===f.w?WEAK_X:1)); return a+d+drDmg(d,dn);},0), prize=prac?pracCoin(n):coinWin(n);
-  const tip=mine>=f.hp*1.15?"いまの つよさなら かてそう!":mine>=f.hp*.85?"いい しょうぶ! ミニゲームを がんばろう":"つよい あいて! きろくして つよくなろう";
+  // the tip counts on an everyday score (.6), not a perfect one: "いい しょうぶ" only when a perfect score can still win (2026-12-19)
+  const avg=WEAK.reduce((a,k)=>{const d=Math.round(dmgOf(b[k],.6)*(k===f.w?WEAK_X:1)); return a+d+drDmg(d,dn);},0);
+  const tip=avg>=f.hp?"いまの つよさなら かてそう!":mine>=f.hp?"いい しょうぶ! ミニゲームを がんばろう":st.stage?"いまは まだ つよい あいて。れんしゅうの あいてと たたかうのも いいよ":"つよい あいて! ミニゲームを がんばろう";
   return `${bossPanel(g,b)}<section class="panel"><div class="row2"><h2>${prac?"れんしゅうの あいて":"つぎの あいて"}</h2>${st.stage?`<button class="ghost" id="choose" type="button" style="width:auto;padding:6px 12px">あいてを えらぶ</button>`:""}</div>
     <div class="foe"><div class="em" aria-hidden="true">${f.e}</div><div><div class="big">${f.n}</div><div class="muted">たいりょく ${f.hp} ・ ${n+1}ばんめ</div></div></div>
     <p class="weak">よわい ところ: <b>${WK[f.w][0]} ${WK[f.w][1]}</b> <span class="muted">(${WK[f.w][2]}を そだてると ${WEAK_X}ばい きく)</span></p>
@@ -1340,22 +1396,24 @@ function saveRecord(){
     STATS.filter(s=>gain[s[0]]).map(s=>`${s[1]} ${gain[s[0]]} アップ`).join("、")+"。",cleared?`ミッション クリア! ${MISSION_COIN}コイン。${SNACK_NM}も 1こ もらったよ。`:"",...firsts.slice(0,3).map(id=>`はじめて ${ACT[id].t}が できた!`),
     add.some(id=>ACT[id].kind)?"だれかの ために できたね。やさしい こころが そだったよ。":"",add.some(id=>ACT[id].love)?"たのしかった? すきな ことを すると ヒーローも うれしいよ!":"",
     gift?`ヒーローから おくりもの! ${gift}コイン。`:"",gs?`${gsWho}が びっくり! ${gradNm(gs)}、もう ひとりで できるんだね!`:"",after.coins-before.coins-gift>0?`${after.coins-before.coins-gift}コイン もらったよ。`:"",`いま ${after.coins}コイン。`,
-    tk>0?`バトルチケットを ${tk}まい もらったよ。`:nextTicket(had+add.length)?`あと ${nextTicket(had+add.length)-had-add.length}こ できたら チケットが もう 1まい。`:""].filter(Boolean).join(" ");
+    tk>0?`バトルチケットを ${tk}まい もらったよ。`:""].filter(Boolean).join(" ");
+  // The buttons sit near the top: the save button was at the bottom, so a quick second tap there lands on a plain line, not on a button.
   sheet(`${shead("きろく できた!",say)}
+    <div class="row" style="justify-content:center">${after.tickets&&!nightNow()?`<button class="ghost" type="button" data-close="battle">バトルに いく</button>`:""}<button class="primary" type="button" data-close="" style="flex:1;width:auto">やったね!</button></div>
+    ${cleared?`<div class="lvup" style="font-size:1.1rem">ミッション クリア! +${MISSION_COIN}コイン</div><div><b>${snkIm(28)} ${SNACK_NM}を 1こ ゲット!</b></div>${snkHint(1)}`:""}
     ${after.lv>before.lv?`<div class="lvup">レベルアップ! Lv.${after.lv}</div>`:""}
     ${newGear.map(n=>`<div><b>${n}</b> を ゲット!</div>`).join("")}${bd}
     <div style="max-width:150px;margin:0 auto;width:100%">${heroSVG(after.lv)}</div>
     <ul class="unl">${STATS.filter(s=>gain[s[0]]).map(s=>`<li class="got"><span>${s[2]} ${s[1]}</span><span>+${gain[s[0]]}</span></li>`).join("")}</ul>
-    ${cleared?`<div class="lvup" style="font-size:1.1rem">ミッション クリア! +${MISSION_COIN}コイン</div><div><b>${snkIm(28)} ${SNACK_NM}を 1こ ゲット!</b></div>${snkHint(1)}`:""}
     ${firsts.slice(0,3).map(id=>`<div><b style="color:var(--good)">はじめて「${ACT[id].t}」が できた!</b></div>`).join("")}
     ${add.some(id=>ACT[id].kind)?`<div><b style="color:var(--heart)">だれかの ために できたね。やさしい こころが そだったよ。</b></div>`:""}
     ${add.some(id=>ACT[id].love)?`<div><b>たのしかった? すきな ことを すると ヒーローも うれしいよ!</b></div>`:""}
     ${gift?`<div class="lvup" style="font-size:1.1rem">🎁 ヒーローから おくりもの! ${coinSVG} +${gift}コイン</div>`:""}
     ${gs?`${dsArt()}<p class="drglad gsurp">♥ ${gsWho}が びっくり!「${gradNm(gs)}、もう ひとりで できるんだね!」</p>`:""}
     ${after.coins-before.coins-gift>0?`<div><b>${coinSVG} +${after.coins-before.coins-gift}コイン</b> <span class="muted">(いま ${after.coins}コイン)</span></div>`:`<div class="muted">いま ${after.coins}コイン</div>`}
-    ${tk>0?`<div><b>バトルチケット +${tk}</b> <span class="muted">(いま ${after.tickets}まい)</span></div>`:(nextTicket(had+add.length)?`<div class="muted">あと ${nextTicket(had+add.length)-had-add.length}こ できたら チケットが もう 1まい</div>`:"")}
+    ${tk>0?`<div><b>バトルチケット +${tk}</b> <span class="muted">(いま ${after.tickets}まい)</span></div>`:""}
     ${(add.includes("soccer")||add.includes("btouch"))?`<button class="ghost" type="button" data-drills="">⚽ じこベストも きろくする</button>`:""}
-    <div class="row" style="justify-content:center">${after.tickets?`<button class="ghost" type="button" data-close="battle">バトルに いく</button>`:""}<button class="primary" type="button" data-close="" style="flex:1;width:auto">やったね!</button></div>`);
+    `);
 }
 
 function openSettings(){
@@ -1378,7 +1436,12 @@ let adultUntil=0;
 const adult=()=>Date.now()<adultUntil;
 const mdhm=ms=>{const d=new Date(+ms); return isNaN(d)?"":`${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;};
 const dataInfo=d=>{const days=d&&d.days&&typeof d.days==="object"?d.days:{}, ks=Object.keys(days).filter(k=>(days[k]||[]).length).sort(); return {n:ks.length,last:ks[ks.length-1]||"-",stage:+(d&&d.stage)||0};};
-const SNAPS=[[LS_UNDO,s=>(s.why==="reset"?"ぜんぶ消す":s.why==="today"?"きょうの記録を消す":"データを戻す")+"直前のデータ"],[LS_BAK,()=>"その日に最初に開いたときのデータ"],[LS_BAK2,()=>"その前に開いた日の、最初のデータ"]];
+const SNAPS=[[LS_UNDO,s=>(s.why==="reset"?"ぜんぶ消す":s.why==="today"?"きょうの記録を消す":s.why==="soccer"?"サッカーの きろくを けす":"データを戻す")+"直前のデータ"],[LS_BAK,()=>"その日に最初に開いたときのデータ"],[LS_BAK2,()=>"その前に開いた日の、最初のデータ"],[LS_WK1,()=>"1週間ごとの控え (新しいほう)"],[LS_WK2,()=>"1週間ごとの控え (古いほう)"]];
+const nightTxt=()=>{const f=nightFrom(); return f===null?"よるの バトル おやすみ: オフ":`よるの バトル おやすみ: ${f}じ から あさ ${NIGHT_TO}じ まで`;};
+// サッカーの きろくを 1つずつ けす (a typo such as 100 could only be taken back while it was the last one)
+function soccerAdult(){const rows=DRILLS.map(d=>{const L=dlog(d.id); if(!L.length)return ""; const from=Math.max(0,L.length-10);
+    return `<p style="margin:.5em 0 .2em">${d.e} ${d.n}</p><ul class="snaps">${L.slice(from).map((x,j)=>`<li><span>${esc(x[0]).replace(/-/g,"/")} ・ ${+x[1]||0}${d.u}</span><button class="ghost" type="button" data-sdel="${d.id}:${from+j}">けす</button></li>`).reverse().join("")}</ul>`;}).join("");
+  return rows?`<div id="socAdult"><h3>サッカーの じこベスト</h3><p class="muted" style="margin:.3em 0">うちまちがえた きろくを けせます (さいきんの 10こ)。</p>${rows}</div>`:"";}
 function openAdult(msg){
   if(!adult())return openStamp("","adult");
   const pts=SNAPS.map(([k,f])=>{const s=snapOf(k); if(!s)return ""; const i=dataInfo(s.data);
@@ -1389,6 +1452,9 @@ function openAdult(msg){
     ${gradAdult()}
     <div id="ttsAdult"><h3>よみあげ</h3>${ttsV?`<button class="ghost" type="button" id="ttsQuiz" aria-pressed="${!st.ttsQuizOff}">クイズを じどうで よむ: ${st.ttsQuizOff?"オフ":"オン"}</button>`:`<p class="muted" style="margin:.3em 0">この たんまつでは 日本語の よみあげが つかえないため、🔊 ボタンは 出ません。</p>`}
       <p class="muted" style="margin:.3em 0 .5em">よみあげが きこえない ときは、iPhone の おんりょうと マナースイッチを たしかめて ください</p></div>
+    <div id="nightAdult"><h3>よるの バトル</h3><button class="ghost" type="button" id="nightG">${nightTxt()}</button>
+      <p class="muted" style="margin:.3em 0 .5em">よるの きろくの あとは バトルを 出さず、「おやすみ」で おわります。チケットは あさまで のこります。おすたびに 19じ・20じ・21じ・オフ と かわります。</p></div>
+    ${soccerAdult()}
     <div id="newAdult"><h3>あたらしい ゲーム</h3><button class="ghost" type="button" id="newG" aria-pressed="${!st.newOff}">あたらしい ゲームを だす: ${st.newOff?"オフ":"オン"}</button>
       <p class="muted" style="margin:.3em 0 .5em">じを かく・かたち パズル・かずの みち・ルール チェンジ・もじの かず・つぎは なに? が、バトルで まえからの ゲームと かわりばんこに 出ます。ひらがなの かきじゅんは KanjiVG (CC BY-SA 3.0) の データです。</p></div>
     <h3>きょうの記録をやりなおす</h3><p>きょうの記録・スタンプ・きもちを消して、もう一度つけられるようにします。</p>
@@ -1517,7 +1583,10 @@ WORD_ART.forEach((d,i)=>{if(WORDS[i])WORDS[i][0]=`<img class="ej" alt="" src="da
 // a few emoji that are still written straight into the page borrow drawn pictures too (making up, try-at-home, the counting quiz)
 Object.assign(EMO,{"🍰":SNACK_ART,"🤝":BADGE_ART.peace1,"🏡":BADGE_ART.real5,"🍎":WORD_ART[0],"🐟":WORD_ART[6],"⭐":EMO["🌟"]}); EMO_RE=emoRe();
 const pick=a=>a[Math.floor(Math.random()*a.length)], rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const near=(n,lo,hi)=>shuffle([n-3,n-2,n-1,n+1,n+2,n+3].filter(x=>x>=lo&&x<=hi)).slice(0,2);
+// Two wrong numbers next to the answer, chosen so the answer is the smallest, the middle or the largest of the three equally often
+// (it used to be the middle one 6 times in 10, so "pick the one in between" worked without counting).
+const near=(n,lo,hi)=>{const sets=[[n+1,n+rint(2,3)],[n-1,n+1],[n-1,n-rint(2,3)]].filter(a=>a.every(x=>x>=lo&&x<=hi));
+  return sets.length?shuffle(pick(sets)):shuffle([n-3,n-2,n-1,n+1,n+2,n+3].filter(x=>x>=lo&&x<=hi)).slice(0,2);};
 function clockSVG(h,half){const ha=(h%12+(half?.5:0))*30, ma=half?180:0, pt=(deg,r)=>{const t=(deg-90)*Math.PI/180;return (50+r*Math.cos(t)).toFixed(1)+" "+(50+r*Math.sin(t)).toFixed(1);};
   let ticks=""; for(let i=1;i<=12;i++)ticks+=`<text x="${pt(i*30,37).split(" ")[0]}" y="${(+pt(i*30,37).split(" ")[1]+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">${i}</text>`;
   return `<svg class="clock" viewBox="0 0 100 100" role="img" aria-label="とけい"><circle cx="50" cy="50" r="47" fill="var(--chip)" stroke="currentColor" stroke-width="3"/>${ticks}<path d="M50 50L${pt(ha,22)}" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M50 50L${pt(ma,31)}" stroke="var(--kick)" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="3" fill="currentColor"/></svg>`;}
@@ -1560,8 +1629,9 @@ function question0(k,lv,p){
     return {p:{h,half:half?1:0},note:half?`みじかい はりが ${h}と ${h%12+1}の あいだ、ながい はりが 6 だから ${h}じはん`:`みじかい はりが ${h}、ながい はりが 12 だから ${h}じ`,show:clockSVG(h,half),ask:"なんじ かな?",txt:1,opts:[nm(h)].concat(shuffle([1,2,3,4,5,6,7,8,9,10,11,12].filter(x=>x!==h)).slice(0,2).map(nm))};}
   if(k==="seq"){const x=num(p.x,1,16,rint(1,lv>=5?16:6)), hole=num(p.hole,0,3,rint(0,3)), ans=x+hole;
     return {p:{x,hole},note:`${[0,1,2,3].map(j=>x+j).join("、")}。1つずつ ふえるから □は ${ans}`,show:`<div class="sum">${[0,1,2,3].map(j=>j===hole?"□":x+j).join(" ")}</div>`,ask:"□ に はいる かずは?",opts:[ans].concat(near(ans,0,20))};}
-  if(k==="head"){const wi=num(p.w,0,WORDS.length-1,rint(0,WORDS.length-1)), w=WORDS[wi], c=w[1][0];
-    return {p:{w:wi},always:1,note:`「${w[1]}」の さいしょの おとは「${c}」`,show:`<div class="glyph">${w[0]}</div>`,ask:"さいしょの おとは どれ?",opts:[c].concat(shuffle(HIRA.split("").filter(x=>x!==c)).slice(0,2))};}
+  // the word is read aloud (a picture can have more than one name); one wrong choice is another sound of the same word, never を or ん
+  if(k==="head"){const wi=num(p.w,0,WORDS.length-1,rint(0,WORDS.length-1)), w=WORDS[wi], c=w[1][0], c2=w[1].split("").find((x,i)=>i>0&&x!==c&&HIRA.includes(x)&&!"をん".includes(x)), oth=shuffle(HIRA.split("").filter(x=>x!==c&&x!==c2&&!"をん".includes(x)));
+    return {p:{w:wi},always:1,word:w[1],note:`「${w[1]}」の さいしょの おとは「${c}」`,show:`<div class="glyph">${w[0]}</div>`,ask:"さいしょの おとは どれ?",opts:[c].concat(c2?[c2,oth[0]]:oth.slice(0,2))};}
   // おとの かず: how many sounds a word has (す・い・か = 3). Splitting words into sounds is what reading and writing kana build on.
   if(k==="oto"){const wi=num(p.w,0,WORDS.length-1,rint(0,WORDS.length-1)), w=WORDS[wi], n=w[1].length;
     return {p:{w:wi},word:w[1],note:`「${w[1].split("").join("・")}」 かぞえると ${n}もじ`,show:`<div class="glyph">${w[0]}</div>`,ask:"なんもじ かな?",opts:[n].concat(near(n,1,6))};}
@@ -1569,14 +1639,16 @@ function question0(k,lv,p){
   if(k==="pat"){const sk=skillOf("brain"), ids=shuffle([0,1,2,3]), unit=sk>=6?[ids[0],ids[1],ids[2]]:sk>=3?pick([[ids[0],ids[0],ids[1]],[ids[0],ids[1],ids[1]]]):[ids[0],ids[1]], n=unit.length*2+rint(0,unit.length-1);
     const row=[]; for(let i=0;i<n;i++)row.push(unit[i%unit.length]); const ans=unit[n%unit.length], oth=shuffle([0,1,2,3].filter(x=>x!==ans)).slice(0,2);
     return {pic:1,note:`${unit.map(i=>PADS[i][0]).join("、")} の くりかえし。つぎは ${PADS[ans][0]}`,show:`<div class="pat">${row.map(patPic).join("")}<span class="q"></span></div>`,ask:"つぎは なに?",opts:[ans].concat(oth).map(patPic)};}
-  if(k==="add"){const top=lv>=12?20:10, x=num(p.x,1,19,rint(1,top-1)), y=num(p.y,1,19,rint(1,Math.max(1,top-x))), a=x+y;
+  // the answer is drawn first (every answer equally likely); past 10 it is 10 + a number or two one-digit numbers that carry, as in grade 1
+  if(k==="add"){const top=lv>=12?20:10, aa=rint(2,top), x0=aa<=10?rint(1,aa-1):aa>18||Math.random()<.3?10:rint(aa-9,9), y0=aa-x0, sw=Math.random()<.5, x=num(p.x,1,19,sw?y0:x0), y=num(p.y,1,19,sw?x0:y0), a=x+y;
     return {p:{x,y},note:a<=10?`${dots(x)} と ${dots(y)} を あわせると ${a}`:`${x} から ${y} かい かぞえて すすむと ${a}`,show:`<div class="sum">${x} + ${y}</div>`,ask:"こたえは どれ?",opts:[a].concat(near(a,0,20))};}
-  const x=num(p.x,2,10,rint(2,10)), y=num(p.y,1,x-1,rint(1,x-1));
+  const ans0=rint(1,9), y0=rint(1,10-ans0), x=num(p.x,2,10,ans0+y0), y=num(p.y,1,x-1,y0);
   return {p:{x,y},note:`${dots(x-y,y)} ${x}こ から ${y}こ とると、のこりは ${x-y}こ`,show:`<div class="sum">${x} − ${y}</div>`,ask:"こたえは どれ?",opts:[x-y].concat(near(x-y,0,10))};
 }
 // What the quiz reads: the question and the answers in the order shown. For the letter questions only the question is read: hearing the letters would give the answer away.
 function quizSay(Q,opts){const o=opts.map(x=>x.t).join("、"), p=Q.p||{}, pre=Q.again?"もういちど ちょうせん! ":"";
-  if(Q.k==="kana"||Q.k==="head"||Q.k==="pat")return pre+Q.ask;
+  if(Q.k==="head")return `${pre}${Q.word}。${Q.ask}`;
+  if(Q.k==="kana"||Q.k==="pat")return pre+Q.ask;
   if(Q.k==="oto")return `${pre}${Q.word}。${Q.ask} ${o}`;
   if(Q.k==="seq")return `${pre}${[0,1,2,3].map(j=>j===p.hole?"しかく":p.x+j).join("、")}。しかくに はいる かずは? ${o}`;
   if(Q.k==="add")return `${pre}${p.x} たす ${p.y} は? ${o}`;
@@ -1784,6 +1856,7 @@ async function drStrike(n,hit){const w=$("#bdrw"), im=$("#bdr"), em=$("#fem"), F
   if(!q)await wait(250); hit(); again(em,"shake"); again(em,"flash");
   await wait(500); drFace(n,0); F.querySelectorAll(".bfire").forEach(x=>x.remove());}
 async function battle(boss){
+  if(nightNow())return render();
   boss=boss===true; const g=calc(), free=boss&&st.bossTry!==today(); if(fighting||(boss&&(!isWeekend()||st.bossWon===weekKey()))||(!free&&g.tickets<1))return; fighting=true; if(!free)st.used=(st.used||0)+1; if(boss)st.bossTry=today(); st.fight={d:today(),t:free?0:1,b:boss?1:0}; save();
   const n=boss?st.stage:tgt(), prac=!boss&&n<st.stage, f=boss?bossOf():foeOf(n), mul=boss?bossMul():1; let hp=f.hp;
   const dn=drStage(), dnm=drNm(), lg=dn===4?" lg":""; let dsum=0, dlast=false;
@@ -1820,24 +1893,27 @@ async function battle(boss){
   else if(win&&prac){st.train=(st.train||0)+1; st.bonus=(st.bonus||0)+PRAC_XP;}
   else if(win){st.stage++; st.bonus=(st.bonus||0)+XP_WIN; if(lucky)st.used=Math.max(0,(st.used||0)-1);} delete st.fight; save(); const after=calc(), bd=earnBadges(); fighting=false; render();
   A.innerHTML=win?`<div class="glyph">🏆</div><div class="big">${f.n}を たおした!</div>${dsum?`<p class="drhit${lg}" id="drwin">${dlast?`${dnm}の ${DR_FIRE[dn]}で とどめ!`:`${dnm}と ちからを あわせて かった!`}</p>`:""}${bd}${after.lv>before.lv?`<div class="lvup">レベルアップ! Lv.${after.lv}</div>`:""}<div><b>${coinSVG} +${prize}コイン</b> <span class="muted">(いま ${after.coins}コイン)</span></div>${prac?`<div class="lvup" style="font-size:1.1rem">しゅぎょうパワー +1! <span style="font-size:.85rem">(いま +${st.train})</span></div>`:""}${boss?`<div class="lvup" style="font-size:1.1rem">${TICKET} チケット ${BOSS_TIX}まい ゲット!</div><p class="muted" style="margin:.2em 0">モンスターずかんに のこったよ!</p>`:""}${lucky?`<div class="lvup" style="font-size:1.1rem">ラッキー! ${TICKET} チケットが もどってきた!</div>`:""}<div class="row" style="justify-content:center"><button class="ghost" type="button" data-close="gear">そうびを かう</button></div><button class="primary" type="button" data-close="battle">やったー!</button>`
-    :`<div class="glyph">${f.e}</div><div class="big">あと ${hp}! にげられた…</div><div><b>${coinSVG} +${prize}コイン</b></div><p class="muted">${boss?"きろくを ふやすと ボスへの こうげきが つよくなるよ。もういちど ちょうせん しよう!":`きろくして つよくなって、もういちど ちょうせん しよう! ${WK[f.w][2]}を そだてると よく きくよ。`}${dn&&dn<4?` ${dnm}が そだつと、ほのおも つよく なるよ。`:""}</p><button class="primary" type="button" data-close="battle">つぎは かつ!</button>`;
+    :`<div class="glyph">${f.e}</div><div class="big">あと ${hp}! にげられた…</div><div><b>${coinSVG} +${prize}コイン</b></div><p class="muted">${boss?"つよい ボスだったね。また ちょうせん しよう!":`つよい あいてだったね。${WK[f.w][2]}を そだてると よく きくよ。`}${dn&&dn<4?` ${dnm}が そだつと、ほのおも つよく なるよ。`:""}</p><div class="row" style="justify-content:center"><button class="ghost" type="button" data-close="battle">${st.stage?"れんしゅうの あいてを みる":"バトルの がめんへ"}</button><button class="primary" type="button" data-close="home" style="flex:1;width:auto">きょうは おしまい</button></div>`;
 }
 
 /* ---------- events ---------- */
 // Backup: the whole saved state goes into one JSON file (shared to Files on a phone, downloaded elsewhere) and can be read back on any device.
 let bkPending=null;
 function exportData(){
-  st.lastBackup=today(); save();
-  const name=`power-note-${today()}.json`, txt=JSON.stringify({app:"power-note",v:1,at:new Date().toISOString(),data:st}), blob=new Blob([txt],{type:"application/json"});
+  const name=`power-note-${today()}.json`, txt=JSON.stringify({app:"power-note",v:1,at:new Date().toISOString(),data:Object.assign({},st,{lastBackup:today()})}), blob=new Blob([txt],{type:"application/json"});
   const dl=()=>{const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000);};
   let file=null; try{file=new File([blob],name,{type:"application/json"});}catch(err){}
-  if(file&&matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:name}).catch(err=>{if(err&&err.name!=="AbortError")dl();});
-  else dl();
+  if(file&&matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:name}).then(mark,err=>{if(err&&err.name!=="AbortError"){dl(); mark();}});
+  else{dl(); mark();}
+}
+// The last export is noted only once the file was really shared or saved (closing the share sheet is not an export).
+function mark(){st.lastBackup=today(); save();
   const p=document.querySelector(".bk .muted"); if(p)p.textContent=p.textContent.replace(/(さいごの かきだし: .*|まだ かきだして いません。)$/,`さいごの かきだし: ${st.lastBackup.replace(/-/g,"/")}`);
 }
 function importData(f){
   if(!f)return; const r=new FileReader();
-  r.onload=()=>{let d=null; try{const o=JSON.parse(r.result); d=o&&o.data&&typeof o.data==="object"?o.data:o;}catch(err){}
+  r.onload=()=>{let d=null; try{const o=JSON.parse(r.result); d=o&&o.data&&typeof o.data==="object"?o.data:o;
+      if(o&&o.app!==undefined?o.app!=="power-note":!(d&&Array.isArray(d.bought)))d=null;}catch(err){}
     if(!adult())return openStamp("","adult");
     if(!d||typeof d!=="object"||Array.isArray(d)||!d.days||typeof d.days!=="object"){sheet(`<div class="big">よみこめませんでした</div><p class="muted">パワーノートで かきだした ファイルを えらんで ください。</p><button class="primary" type="button" id="adultOpen">もどる</button>`); return;}
     confirmData(d,"えらんだ ファイル");};
@@ -1870,8 +1946,8 @@ document.addEventListener("click",e=>{
   if(t.dataset.cpend)return cpEnd(t.dataset.cpend);
   if(t.id==="brStop"){clearTimeout(brT); brT=0; closeOv(); return;}
   if(t.id==="brDone"){closeOv(); if(tab==="dragon"){const y=window.scrollY; render(); window.scrollTo(0,y);} return;}
-  if(t.id==="drNameOk"){const v=($("#drName").value||"").trim().slice(0,10); if(st.dragon){st.dragon.name=v; save(); drSay=v?`${v}って よんでね!`:""; const y=window.scrollY; render(); window.scrollTo(0,y);} return;}
-  if(t.dataset.act){const id=t.dataset.act; if(picked.has(id))picked.delete(id);else picked.add(id); const y=window.scrollY; render(); window.scrollTo(0,y); return;}
+  if(t.id==="drNameOk"){const v=($("#drName").value||"").trim().slice(0,10); if(st.dragon){st.dragon.name=v; save(); drSay=v?`${esc(v)}って よんでね!`:""; const y=window.scrollY; render(); window.scrollTo(0,y);} return;}
+  if(t.dataset.act){const id=t.dataset.act, on=!picked.has(id); if(on)picked.add(id);else picked.delete(id); const y=window.scrollY; render(); window.scrollTo(0,y); if(on&&ACT[id])ttsSay(ACT[id].t); else ttsStop(); return;} // choosing a record says its words
   if(t.dataset.equip){const i=+t.dataset.equip, x=GEAR[i]; if(!x||!owned(i))return; st.equip=Object.assign({},st.equip,{[x.k]:(st.equip||{})[x.k]===i?null:i}); save(); const y=window.scrollY; render(); window.scrollTo(0,y); return;}
   if(t.dataset.buy){const i=+t.dataset.buy, x=GEAR[i], g=calc(); if(!x||owned(i)||g.coins<priceOf(i))return; st.bought.push(i); st.equip=Object.assign({},st.equip,{[x.k]:i}); save(); render();
     const bd=earnBadges(); render(); sheet(`<div class="big">「${x.n}」を かった!</div>${bd}<div style="max-width:150px;margin:0 auto;width:100%">${heroSVG(g.lv)}</div><ul class="unl"><li class="got"><span>${x.n}</span><span>${gearUp(x)}</span></li></ul><button class="primary" type="button" data-close="">そうび した!</button>`); return;}
@@ -1913,9 +1989,8 @@ document.addEventListener("click",e=>{
     return sheet(`<div class="glyph">🏡</div><div class="big">やって みたね!</div><p>${esc(txt)}</p><p>ほんものを つかうと よく わかるね。あたま +2</p>${bd}<button class="primary" type="button" data-close="">やったー!</button>`);}
   if(t.id==="customAdd"){const v=(($("#customIn")||{}).value||"").trim().slice(0,40); if(v&&!st.real.custom.includes(v)){st.real.custom.push(v); save();} return openParent();}
   if(t.dataset.cdel!=null){st.real.custom.splice(+t.dataset.cdel,1); save(); return openParent();}
-  if(t.dataset.mis){const m=mission(), id=t.dataset.mis; if(m.id||!ACT[id]||!m.opts.includes(id))return; m.id=id;
-    if(doneToday().includes(id)){m.done=true; st.won=(st.won||0)+MISSION_COIN; st.mcount=(st.mcount||0)+1;} save(); const y=window.scrollY; render(); window.scrollTo(0,y);
-    if(m.done)sheet(`<div class="big">ミッション クリア!</div><p>きょう もう できて いたね! +${MISSION_COIN}コイン</p><div><b>${snkIm(28)} ${SNACK_NM}を 1こ ゲット!</b></div>${snkHint(1)}<button class="ghost" type="button" data-close="">とじる</button>`); return;}
+  if(t.dataset.mis){const m=mission(), id=t.dataset.mis; if(m.id||!ACT[id]||!m.opts.includes(id)||doneToday().includes(id))return; m.id=id; save(); const y=window.scrollY; render(); window.scrollTo(0,y); return;}
+  if(t.id==="swOut")return exportData();
   if(t.id==="parentOpen")return openParent();
   if(t.id==="stampOpen")return openStamp("","stamp");
   if(t.id==="stampCheck"){if(+($("#stampIn").value||"").trim()!==stampAns)return openStamp("こたえが ちがいます。もういちど どうぞ。");
@@ -1941,8 +2016,11 @@ document.addEventListener("click",e=>{
     const sh=document.querySelector(".sheet"), y=sh?sh.scrollTop:0; render(); openSettings(); const s2=document.querySelector(".sheet"); if(s2)s2.scrollTop=y; return;}
   if(t.id==="setOk"){st.name=($("#nameIn").value||"").trim().slice(0,12); save(); closeOv(); return render();}
   if(t.id==="adultOpen"){const ni=$("#nameIn"); if(ni){st.name=(ni.value||"").trim().slice(0,12); save(); render();} return openAdult();}
-  if(["bkOut","bkIn","bkApply","undoToday","resetAll","ttsQuiz"].includes(t.id)||t.dataset.snap||t.dataset.grad||t.dataset.gradwait||t.dataset.gradundo){
+  if(["bkOut","bkIn","bkApply","undoToday","resetAll","ttsQuiz","nightG"].includes(t.id)||t.dataset.snap||t.dataset.grad||t.dataset.gradwait||t.dataset.gradundo||t.dataset.sdel){
     if(!adult())return openStamp("","adult");
+    if(t.id==="nightG"){const cur=st.night===undefined?NIGHT_FROM:st.night, i=NIGHT_OPTS.indexOf(cur); st.night=NIGHT_OPTS[(i+1)%NIGHT_OPTS.length]; save(); t.textContent=nightTxt(); render(); return;}
+    if(t.dataset.sdel){const a=t.dataset.sdel.split(":"), L=DRILLS.some(d=>d.id===a[0])?dlog(a[0]):[], i=+a[1]; if(!L[i])return openAdult();
+      if(!t.dataset.sure){t.dataset.sure="1"; t.textContent="もういちど おすと けす"; return;} keepUndo("soccer"); L.splice(i,1); save(); render(); return openAdult("サッカーの きろくを 1つ けしました。まちがえた ときは、下の「自動の控え」から戻せます。");}
     if(t.dataset.grad){const id=t.dataset.grad; if(!gradOK(id)||gradOn(id)||gradInfo(id).left)return openAdult(); st.grad[id]=today(); delete st.gradWait[id]; if(!st.gradNew.includes(id))st.gradNew.push(id); const m=st.mission; if(m&&!m.id&&Array.isArray(m.opts)&&m.opts.includes(id))st.mission=null; save(); render(); return gradSheet([id]);}
     if(t.dataset.gradwait){const id=t.dataset.gradwait; if(!gradOK(id))return openAdult(); st.gradWait[id]=dShift(today(),GRAD_WAIT); save(); render(); return openAdult(`「${ACT[id].t}」は もう少し つづけます。${GRAD_WAIT}日後に また ここに 出ます。`);}
     if(t.dataset.gradundo){const id=t.dataset.gradundo; if(!gradOn(id))return openAdult(); if(!t.dataset.sure){t.dataset.sure="1"; t.textContent="もういちど おすと もどします"; return;}
@@ -1992,7 +2070,9 @@ try{const S=navigator.storage, inst=matchMedia("(display-mode: standalone)").mat
 if(TTS_OK){ttsV=ttsPick(); const vc=()=>{const had=!!ttsV; ttsV=ttsPick(); if(!ttsV)ttsStop(); if(!!ttsV!==had&&!fighting)render();};
   try{if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",vc); else speechSynthesis.onvoiceschanged=vc;}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)ttsStop();});
-render();
+render(); window.PN_BOOT=true;
+// The day's copies are taken only after the first screen was drawn, so data that cannot be shown never replaces a good copy.
+dailyCopy(asState(loadRaw));
 {const t=today(), ks=Object.keys(st.days).filter(k=>k<t&&(st.days[k]||[]).some(id=>ACT[id])).sort(), last=ks[ks.length-1];
   if(last&&!(st.days[t]||[]).length&&st.hello!==t&&(new Date(t+"T12:00:00")-new Date(last+"T12:00:00"))/864e5>=3){st.hello=t; save();
     sheet(`<div style="max-width:150px;margin:0 auto;width:100%">${heroSVG(calc().lv)}</div><div class="big">おかえり! まってたよ</div><p>また いっしょに がんばろう!</p><button class="primary" type="button" data-close="">ただいま!</button>`);}}
