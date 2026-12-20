@@ -826,7 +826,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-19 22:48";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-20 23:37";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -1595,7 +1595,7 @@ function clockSVG(h,half){const ha=(h%12+(half?.5:0))*30, ma=half?180:0, pt=(deg
 function question(lv){
   const due=missQ().filter(m=>m.d<today());
   if(due.length&&Math.random()<.5){const m=pick(due), Q=question0(m.k,lv,m.p); Q.k=m.k; Q.again=1; return Q;}
-  const sk=skillOf("brain"), kinds=["kana","kana","count","clock","seq","head"]; if(newOn())kinds.push("oto","pat"); if(lv>=5||sk>=4)kinds.push("add","add"); if(lv>=12||sk>=7)kinds.push("sub");
+  const sk=skillOf("brain"), kinds=["kana","kana","count","clock","seq","head"]; if(newOn())kinds.push("oto","pat"); if(lv>=8||sk>=5)kinds.push("add","add"); if(lv>=15||sk>=8)kinds.push("sub");
   const k=pick(kinds), Q=question0(k,lv); Q.k=k; return Q;}
 // Missed questions wait here with the day they were missed: {k, p, d}. Kana keep their own list (st.miss).
 const MISSQ_MAX=12;
@@ -1623,7 +1623,7 @@ function question0(k,lv,p){
   p=p&&typeof p==="object"?p:{}; const num=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
   if(k==="kana"){const toKata=Math.random()<.5, from=toKata?HIRA:KATA, to=toKata?KATA:HIRA, weak=Object.keys(st.miss).filter(x=>+x<HIRA.length), i=weak.length&&Math.random()<.5?+pick(weak):rint(0,HIRA.length-1); // letters that were missed come back more often
     return {kana:i,note:`「${HIRA[i]}」と「${KATA[i]}」は おなじ よみかた`,show:`<div class="glyph">${from[i]}</div>`,ask:"おなじ よみかたは どれ?",opts:[to[i]].concat(shuffle([...Array(HIRA.length).keys()].filter(x=>x!==i)).slice(0,2).map(x=>to[x]))};}
-  if(k==="count"){const n=num(p.n,1,15,rint(lv>=5?4:1,lv>=5?12:8)), e=COUNT_E.includes(p.e)?p.e:pick(COUNT_E);
+  if(k==="count"){const n=num(p.n,1,15,rint(lv>=8?3:1,lv>=8?10:6)), e=COUNT_E.includes(p.e)?p.e:pick(COUNT_E);
     return {p:{n,e},note:`ゆびで さして かぞえよう。${[...Array(n)].map((_,i)=>i+1).join(" ")}。ぜんぶで ${n}こ`,show:`<div class="items">${e.repeat(n)}</div>`,ask:"いくつ ある?",opts:[n].concat(near(n,1,15))};}
   if(k==="clock"){const h=num(p.h,1,12,rint(1,12)), half=Number.isInteger(p.h)?!!p.half:lv>=12&&Math.random()<.5, nm=x=>x+"じ"+(half?"はん":"");
     return {p:{h,half:half?1:0},note:half?`みじかい はりが ${h}と ${h%12+1}の あいだ、ながい はりが 6 だから ${h}じはん`:`みじかい はりが ${h}、ながい はりが 12 だから ${h}じ`,show:clockSVG(h,half),ask:"なんじ かな?",txt:1,opts:[nm(h)].concat(shuffle([1,2,3,4,5,6,7,8,9,10,11,12].filter(x=>x!==h)).slice(0,2).map(nm))};}
@@ -1631,7 +1631,7 @@ function question0(k,lv,p){
     return {p:{x,hole},note:`${[0,1,2,3].map(j=>x+j).join("、")}。1つずつ ふえるから □は ${ans}`,show:`<div class="sum">${[0,1,2,3].map(j=>j===hole?"□":x+j).join(" ")}</div>`,ask:"□ に はいる かずは?",opts:[ans].concat(near(ans,0,20))};}
   // the word is read aloud (a picture can have more than one name); one wrong choice is another sound of the same word, never を or ん
   if(k==="head"){const wi=num(p.w,0,WORDS.length-1,rint(0,WORDS.length-1)), w=WORDS[wi], c=w[1][0], c2=w[1].split("").find((x,i)=>i>0&&x!==c&&HIRA.includes(x)&&!"をん".includes(x)), oth=shuffle(HIRA.split("").filter(x=>x!==c&&x!==c2&&!"をん".includes(x)));
-    return {p:{w:wi},always:1,word:w[1],note:`「${w[1]}」の さいしょの おとは「${c}」`,show:`<div class="glyph">${w[0]}</div>`,ask:"さいしょの おとは どれ?",opts:[c].concat(c2?[c2,oth[0]]:oth.slice(0,2))};}
+    return {p:{w:wi},always:1,word:w[1],note:`「${w[1]}」の さいしょの おとは「${c}」`,show:`<div class="glyph">${w[0]}</div>`,ask:"さいしょの おとは どれ?",opts:[c].concat(oth.slice(0,2))};}
   // おとの かず: how many sounds a word has (す・い・か = 3). Splitting words into sounds is what reading and writing kana build on.
   if(k==="oto"){const wi=num(p.w,0,WORDS.length-1,rint(0,WORDS.length-1)), w=WORDS[wi], n=w[1].length;
     return {p:{w:wi},word:w[1],note:`「${w[1].split("").join("・")}」 かぞえると ${n}もじ`,show:`<div class="glyph">${w[0]}</div>`,ask:"なんもじ かな?",opts:[n].concat(near(n,1,6))};}
@@ -1640,7 +1640,7 @@ function question0(k,lv,p){
     const row=[]; for(let i=0;i<n;i++)row.push(unit[i%unit.length]); const ans=unit[n%unit.length], oth=shuffle([0,1,2,3].filter(x=>x!==ans)).slice(0,2);
     return {pic:1,note:`${unit.map(i=>PADS[i][0]).join("、")} の くりかえし。つぎは ${PADS[ans][0]}`,show:`<div class="pat">${row.map(patPic).join("")}<span class="q"></span></div>`,ask:"つぎは なに?",opts:[ans].concat(oth).map(patPic)};}
   // the answer is drawn first (every answer equally likely); past 10 it is 10 + a number or two one-digit numbers that carry, as in grade 1
-  if(k==="add"){const top=lv>=12?20:10, aa=rint(2,top), x0=aa<=10?rint(1,aa-1):aa>18||Math.random()<.3?10:rint(aa-9,9), y0=aa-x0, sw=Math.random()<.5, x=num(p.x,1,19,sw?y0:x0), y=num(p.y,1,19,sw?x0:y0), a=x+y;
+  if(k==="add"){const top=lv>=15&&skillOf("brain")>=6?20:10, aa=rint(2,top), x0=aa<=10?rint(1,aa-1):aa>18||Math.random()<.3?10:rint(aa-9,9), y0=aa-x0, sw=Math.random()<.5, x=num(p.x,1,19,sw?y0:x0), y=num(p.y,1,19,sw?x0:y0), a=x+y;
     return {p:{x,y},note:a<=10?`${dots(x)} と ${dots(y)} を あわせると ${a}`:`${x} から ${y} かい かぞえて すすむと ${a}`,show:`<div class="sum">${x} + ${y}</div>`,ask:"こたえは どれ?",opts:[a].concat(near(a,0,20))};}
   const ans0=rint(1,9), y0=rint(1,10-ans0), x=num(p.x,2,10,ans0+y0), y=num(p.y,1,x-1,y0);
   return {p:{x,y},note:`${dots(x-y,y)} ${x}こ から ${y}こ とると、のこりは ${x-y}こ`,show:`<div class="sum">${x} − ${y}</div>`,ask:"こたえは どれ?",opts:[x-y].concat(near(x-y,0,10))};
@@ -1675,12 +1675,14 @@ async function gameQuiz(A,lv){
   return ok/3;
 }
 // Each mini game keeps its own skill (0-10): a strong round makes the next one a little harder, a weak one a little easier.
-const skillOf=k=>{const v=st.skill[k]; return Number.isInteger(v)?v:clamp(Math.floor(calc().lv/4),0,4);};
-function skillAfter(k,score){const v=skillOf(k); st.skill[k]=clamp(v+(score>=.85?1:score<.5?-1:0),0,10);}
+// ゲームを すこし やさしく (2026-12-20 take さん「難易度が高いと言われた」): a new game starts at a lower step, a step goes up only after a near-perfect
+// round (90%) and down after a round under 60%, so the child succeeds most of the time.
+const skillOf=k=>{const v=st.skill[k]; return Number.isInteger(v)?v:clamp(Math.floor(calc().lv/6),0,2);};
+function skillAfter(k,score){const v=skillOf(k); st.skill[k]=clamp(v+(score>=.9?1:score<.6?-1:0),0,10);}
 // Each pad has a shape as well as a colour, so the game works for children who mix up colours (about 5% of boys).
 const PADS=[["まる",'<circle cx="20" cy="20" r="14"/>'],["さんかく",'<path d="M20 5 36 34H4Z"/>'],["しかく",'<rect x="6" y="6" width="28" height="28" rx="3"/>'],["ほし",'<path d="M20 3l5 10.6 11.6 1.5-8.5 8 2.2 11.5L20 29l-10.3 5.6 2.2-11.5-8.5-8L15 13.6Z"/>']];
 async function gameMemory(A,lv){
-  const len=3+Math.floor(skillOf("heart")/3), cols=["var(--brain)","var(--leg)","var(--arm)","var(--body)"], seq=[]; for(let i=0;i<len;i++)seq.push(rint(0,3));
+  const len=3+Math.floor(skillOf("heart")/4), cols=["var(--brain)","var(--leg)","var(--arm)","var(--body)"], seq=[]; for(let i=0;i<len;i++)seq.push(rint(0,3));
   A.innerHTML=`<p id="mt" class="ttsl"><b>ひかる じゅんばんを おぼえてね</b>${spk("ひかる じゅんばんを おぼえてね")}</p><div class="pads">${cols.map((c,i)=>`<button type="button" class="pad" data-p="${i}" style="background:${c}" aria-label="${["むらさき","あお","オレンジ","みどり"][i]}の ${PADS[i][0]}" disabled><svg viewBox="0 0 40 40" aria-hidden="true">${PADS[i][1]}</svg></button>`).join("")}</div>`;
   const pads=[...A.querySelectorAll(".pad")]; await wait(900);
   for(const i of seq){pads[i].classList.add("lit"); await wait(620); pads[i].classList.remove("lit"); await wait(260);}
@@ -1693,7 +1695,7 @@ async function gameMemory(A,lv){
 }
 // すばやさ: the monster pops up in one of nine squares; touch it before it hides. A friend sometimes pops up instead and must be left alone.
 async function gameDash(A,lv,foe){
-  const stay=1150-skillOf("spd")*45, order=shuffle([1,1,1,1,1,1,1,1,0,0]), foes=order.filter(Boolean).length; let hits=0, slips=0;
+  const stay=1450-skillOf("spd")*45, order=shuffle([1,1,1,1,1,1,1,1,0,0]), foes=order.filter(Boolean).length; let hits=0, slips=0;
   A.innerHTML=`<p class="ttsl"><b>${foe} を すばやく タッチ!</b>${spk("モンスターを すばやく タッチ! いぬは なかま だから さわらないでね")}</p><p class="muted">${DOG} は なかまだから さわらないでね</p><div class="holes">${[0,1,2,3,4,5,6,7,8].map(i=>`<button type="button" class="hole" data-h="${i}" aria-label="ます ${i+1}"></button>`).join("")}</div><div class="count" id="ct">0 / ${foes}</div>`;
   const hs=[...A.querySelectorAll(".hole")], ct=A.querySelector("#ct"); await wait(900); let last=-1;
   for(const isFoe of order){
@@ -1709,7 +1711,7 @@ async function gameDash(A,lv,foe){
 async function gamePunch(A){
   A.innerHTML=`<p class="ttsl"><b>まんなかの あかで とめろ!</b>${spk("まんなかの あかで とめろ!")}</p><div class="gauge"><i id="gi" style="left:0%"></i></div><button type="button" class="tap" id="tp">${worn("sword")?"きる!":"パンチ!"}</button>`;
   const gi=A.querySelector("#gi"), b=A.querySelector("#tp"); let pos=0, live=true; const t0=performance.now();
-  const per=1150-skillOf("atk")*45; (function loop(t){if(!live)return; const p=((t-t0)/per)%2; pos=p<1?p:2-p; gi.style.left=(pos*100)+"%"; requestAnimationFrame(loop);})(t0);
+  const per=1450-skillOf("atk")*45; (function loop(t){if(!live)return; const p=((t-t0)/per)%2; pos=p<1?p:2-p; gi.style.left=(pos*100)+"%"; requestAnimationFrame(loop);})(t0);
   await new Promise(r=>{b.onpointerdown=e=>{e.preventDefault();r();};}); live=false; b.disabled=true;
   const d=Math.abs(pos-.5); b.textContent=d<=.08?"ぴったり!":d<=.2?"いいね!":"おしい!"; await wait(800);
   return d<=.08?1:d<=.2?.7:clamp(1-d*2.2,.1,.5);
@@ -1719,13 +1721,13 @@ async function gameGuard(A){
   const b=A.querySelector("#tp");
   for(let tries=0;tries<2;tries++){
     b.className="tap wait"; b.textContent="まって…";
-    const fake=skillOf("def")>=3&&Math.random()<.4; // later on a yellow "not yet" shows first: wait for green
+    const fake=skillOf("def")>=5&&Math.random()<.3; // later on a yellow "not yet" shows first: wait for green
     const r=await new Promise(res=>{let t0=0; const at=1400+Math.random()*2200, tm=setTimeout(()=>{t0=performance.now();b.className="tap go";b.textContent="いまだ!";},at), fk=fake?setTimeout(()=>{if(!t0){b.className="tap";b.style.background="var(--accent)";b.textContent="まだ!";setTimeout(()=>{b.style.background="";if(!t0){b.className="tap wait";b.textContent="まって…";}},500);}},at-900):0;
       if(fake)b.addEventListener("pointerdown",()=>clearTimeout(fk),{once:true});
       b.onpointerdown=e=>{e.preventDefault();b.onpointerdown=null;if(!t0){clearTimeout(tm);res(-1);}else res(performance.now()-t0);};});
     if(r<0){b.textContent="はやすぎ!";await wait(900);continue;}
     b.disabled=true; b.textContent=r<450?"かんぺき!":r<800?"いいね!":"セーフ!"; await wait(800);
-    return clamp(1-(r-400)/1200,.2,1);
+    return clamp(1-(r-500)/1400,.2,1);
   }
   return .2;
 }
@@ -1779,7 +1781,7 @@ const shSVG=(c,cls)=>{const u=cls?26:20, w=Math.max(...c.map(p=>p[0]))+1, h=Math
 // the outline of a shape: every side of a square that no other square shares
 const shEdge=(c,u)=>{const has=(x,y)=>c.some(p=>p[0]===x&&p[1]===y); let d=""; for(const [x,y] of c){if(!has(x,y-1))d+=`M${x*u} ${y*u}h${u}`; if(!has(x,y+1))d+=`M${x*u} ${y*u+u}h${u}`; if(!has(x-1,y))d+=`M${x*u} ${y*u}v${u}`; if(!has(x+1,y))d+=`M${x*u+u} ${y*u}v${u}`;} return d;};
 function shapeQ(sk){
-  const pool=sk>=3?SHAPES:SHAPES.slice(0,4), base=shNorm(pick(pool)), r0=rint(0,3), hole=shRot(base,r0);
+  const pool=sk>=5?SHAPES:SHAPES.slice(0,4), base=shNorm(pick(pool)), r0=rint(0,3), hole=shRot(base,r0);
   let right=hole; for(const n of shuffle([1,2,3])){const c=shRot(base,(r0+n)%4); if(shKey(c)!==shKey(hole)){right=c;break;}}
   const mine=shCanon(base), wrong=[], mir=shFlip(base);
   if(sk>=4&&shCanon(mir)!==mine)wrong.push(shRot(mir,rint(0,3)));
@@ -1796,7 +1798,7 @@ async function gameShape(A,lv){
 // かずの みち: where does the number live on a line from 0 to 10 (later 20)? After the answer the line is counted out step by step.
 // Playing with numbers laid out in a line improved young children's sense of how big numbers are (Siegler & Ramani 2008).
 async function gameLine(A,lv){
-  const sk=skillOf("line"), top=sk>=4?20:10, X0=22, X1=308, xo=n=>X0+(X1-X0)*n/top; let sum=0, lastN=-1;
+  const sk=skillOf("line"), top=sk>=6?20:10, X0=22, X1=308, xo=n=>X0+(X1-X0)*n/top; let sum=0, lastN=-1;
   for(let q=0;q<3;q++){let n; do{n=rint(1,top-1);}while(n===lastN||(sk<2&&n===top/2)); lastN=n; const say=`${n} は どこ?`;
     A.innerHTML=`<p class="muted ttsl">かずの みち ${q+1} / 3${spk(say)}</p><div class="glyph" style="font-size:3.4rem">${n}</div><p style="margin:0"><b>${n} は どこ? みちを タッチ!</b></p><svg class="nline" id="nl" viewBox="0 0 330 110" role="img" aria-label="0 から ${top} までの かずの みち"><g id="nt"></g><path class="ax" d="M${X0} 50H${X1}M${X0} 36v28M${X1} 36v28"/>${sk<2?`<path class="ax" d="M${xo(top/2)} 40v20"/><text x="${xo(top/2)}" y="88">${top/2}</text>`:""}<text x="${X0}" y="88">0</text><text x="${X1}" y="88">${top}</text></svg><p class="muted" id="nm" style="margin:0">&nbsp;</p>`;
     if(ttsAutoQ())ttsSay(say);
@@ -1814,7 +1816,7 @@ async function gameLine(A,lv){
 const SW_COL=["var(--arm)","var(--leg)"], SW_ICON={col:`<svg viewBox="0 0 40 40" width="26" height="26" aria-hidden="true"><circle cx="13" cy="20" r="11" fill="${SW_COL[0]}"/><circle cx="27" cy="20" r="11" fill="${SW_COL[1]}"/></svg>`,shp:`<svg viewBox="0 0 40 40" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3"><circle cx="11" cy="22" r="8"/><path d="M29 12l9 17H20z"/></svg>`};
 const swPic=(col,shp)=>`<svg viewBox="0 0 40 40" aria-hidden="true" fill="${SW_COL[col]}">${PADS[shp?1:0][1]}</svg>`;
 async function gameSwitch(A,lv){
-  const sk=skillOf("switch"), N=10, stay=Math.max(1800,4200-sk*240), run=sk>=6?2:sk>=3?3:5, RN={col:"いろ",shp:"かたち"}; let rule=pick(["col","shp"]), ok=0, left=0;
+  const sk=skillOf("switch"), N=10, stay=Math.max(2400,5000-sk*240), run=sk>=7?2:sk>=4?3:5, RN={col:"いろ",shp:"かたち"}; let rule=pick(["col","shp"]), ok=0, left=0;
   A.innerHTML=`<p class="rule" id="sr"></p><div class="scard" id="sc"></div><div class="bins"><button type="button" data-b="0" aria-label="オレンジの まるの はこ">${swPic(0,0)}</button><button type="button" data-b="1" aria-label="あおい さんかくの はこ">${swPic(1,1)}</button></div><div class="count" id="ct">0 / ${N}</div>`;
   const R=A.querySelector("#sr"), C=A.querySelector("#sc"), B=[...A.querySelectorAll("[data-b]")], ct=A.querySelector("#ct");
   const setRule=async first=>{const say=`${first?"":"ルール チェンジ! "}${RN[rule]}で わけよう`; R.className="rule"+(rule==="shp"?" b":""); R.innerHTML=`${SW_ICON[rule]}<span>${first?"":"チェンジ! "}${RN[rule]}で わけよう</span>${spk(say)}`; C.innerHTML=""; if(ttsAutoQ())ttsSay(say); if(!first)sfx("go"); await wait(first?1500:1700);};
@@ -2062,6 +2064,8 @@ if(st.snk!==undefined){const S=st.snk; if(!S||typeof S!=="object"||!Number.isInt
   const N=st.nii; st.nii={}; if(obj(N))Object.keys(N).forEach(k=>{if(okK(k)&&N[k])st.nii[k]=1;});
   ["grad","gradWait"].forEach(f=>{const G=st[f]; st[f]={}; if(obj(G))Object.keys(G).forEach(id=>{if(gradOK(id)&&okK(G[id]))st[f][id]=G[id];});});
   const W=st.gradNew; st.gradNew=Array.isArray(W)?[...new Set(W)].filter(id=>typeof id==="string"&&st.grad[id]):[];}
+// 2026-12-20: once, every game's difficulty step goes down by 2 (the games felt too hard); after that it moves with the child's rounds as before
+if(!st.ease1){Object.keys(st.skill).forEach(k=>{const v=st.skill[k]; if(Number.isInteger(v))st.skill[k]=Math.max(0,v-2);}); st.ease1=1; save();}
 // Ask the browser to keep this app's data (WebKit grants it by itself, mainly to Home Screen apps, with no prompt). Only asked when opened as an installed app,
 // so no browser shows a prompt. The answer shows in the grown-up menu; the JSON file stays the main safety net.
 let keepOK=null;
