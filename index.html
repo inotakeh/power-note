@@ -339,6 +339,10 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .bfield .em{font-size:3.1rem;line-height:1;width:76px;height:76px;border-radius:20px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none;position:relative}
 .bparty{display:flex;align-items:flex-end;min-width:0}.bparty .bhero{position:relative;z-index:1}
 .bdr{margin-left:-4px;line-height:0;flex:none}.bdr .px{display:block;vertical-align:0;transform:scaleX(-1)}
+/* the dragon's own battle: who fights is chosen at the top of the battle tab; in that battle the hero stands small behind the dragon */
+.seg.fsel{grid-template-columns:repeat(2,1fr)}.seg.fsel button{min-width:0;padding:8px 4px 6px;word-break:keep-all;overflow-wrap:anywhere}
+.fsel .wpic{height:46px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:3px}.fsel .wpic svg{display:block;width:34px;height:auto}.fsel .wpic .px{display:block;vertical-align:0}
+.bfield.drm .bhero{width:38px}
 .binfo{min-width:0}.bname{font-weight:800;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
 .bhp{display:flex;align-items:center;gap:8px;margin-top:3px}.bhp .hp{flex:1;min-width:0}
 .bhp .muted{flex:none;text-align:right;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
@@ -740,6 +744,16 @@ const drStage=()=>{const D=st.dragon; if(!D||!D.hatched)return 0; let n=1, g=drG
 // of that hit (DR_HIT by stage, at least 1). The share comes only from how far it has grown: the ⭐ it learned pay nothing here either, and it always joins,
 // whatever the child did that day. The monster never hits back, so the dragon cannot be hurt. D.bt counts the battles fought together.
 const DR_HIT=[0,.1,.2,.3,.4], DR_FIRE=["","ちいさな ほのお","ひのたま","おおきな ほのお","でんせつの ほのお"];
+// The dragon's own battle (2026-12-21, take さん「育てたドラゴンもバトルできるようにして。モンスターとかと戦う感じで、同じようなバトルで」).
+// The hatched dragon can also fight the monsters itself, in the same kind of battle: the five mini games, one fire after each. The child plays the games
+// (they "charge" the fire) and the dragon breathes it. Its power comes only from what it has eaten (DR_P0 + food and treats eaten, the same number that
+// makes it grow); the ⭐ it learned still pay nothing. It meets the same monsters in the same order as the hero, from the first one, on its own count
+// (st.dragon.bw = monsters the dragon has beaten). A battle costs one ticket like the hero's, so a day holds no more battles than before, and a win pays
+// the same coins. There is no practice and no boss here. The monster never hits back, so the dragon cannot be hurt in this battle either.
+const DR_P0=10, DR_K=.5, drPow=()=>DR_P0+drGrow(), drWins=()=>{const D=st.dragon; return D&&Number.isInteger(D.bw)&&D.bw>0?D.bw:0;};
+const drHit=(score,weak)=>Math.max(1,Math.round(dmgOf(drPow()*DR_K,score)*(weak?WEAK_X:1)));
+// who fights on the battle tab: "me" (the hero) or "dr" (the dragon). Kept only while the app is open; without a hatched dragon it is always the hero.
+let btWho="me"; const whoNow=()=>btWho==="dr"&&drStage()?"dr":"me";
 const drDmg=(d,n)=>n?Math.max(1,Math.round(d*DR_HIT[n])):0, drNm=()=>st.dragon&&st.dragon.name?esc(st.dragon.name):"ドラゴン";
 // In battle the dragon is drawn DR_BS times its dots and turned to face the monster. DR_MOUTH = where the fire leaves its mouth, in dots from the top left of
 // the turned picture; DR_FS = the size of one fire dot in px. The fireball is a dot picture drawn by hand (tools/sprites/fire/mkfire.py): orange, blue for the legend.
@@ -826,7 +840,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-20 23:37";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-21 22:33";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -1211,11 +1225,12 @@ const cap=()=>BOSS_CAP-weekCount();
 function viewBattle(g){
   if(nightNow()){const say=`バトルは おやすみ。よるは モンスターも ねむって いるよ。チケットは なくならないから、あしたの あさ ${NIGHT_TO}じから また たたかえるよ。`;
     return `<section class="panel" style="text-align:center"><div class="row2"><h2>🌙 バトルは おやすみ</h2>${spk(say)}</div><p>よるは モンスターも ねむって いるよ。<br>チケットは なくならないから、あしたの あさ ${NIGHT_TO}じから また たたかえるよ。</p>${st.dragon&&st.dragon.hatched?`<p><b>${drNm()}「おやすみ、また あした!」</b></p>`:""}${ticketBox(g,"")}<button class="primary" type="button" data-go="home">きょうは おしまい</button></section>`;}
+  const who=whoNow(), seg=drStage()?whoSeg(g,who):""; if(who==="dr")return seg+drFoePanel(g);
   const n=tgt(), prac=n<st.stage, b=bstats(g), f=foeOf(n), dn=drStage(), mine=WEAK.reduce((a,k)=>{const d=Math.round(dmgOf(b[k],1)*(k===f.w?WEAK_X:1)); return a+d+drDmg(d,dn);},0), prize=prac?pracCoin(n):coinWin(n);
   // the tip counts on an everyday score (.6), not a perfect one: "いい しょうぶ" only when a perfect score can still win (2026-12-19)
   const avg=WEAK.reduce((a,k)=>{const d=Math.round(dmgOf(b[k],.6)*(k===f.w?WEAK_X:1)); return a+d+drDmg(d,dn);},0);
   const tip=avg>=f.hp?"いまの つよさなら かてそう!":mine>=f.hp?"いい しょうぶ! ミニゲームを がんばろう":st.stage?"いまは まだ つよい あいて。れんしゅうの あいてと たたかうのも いいよ":"つよい あいて! ミニゲームを がんばろう";
-  return `${bossPanel(g,b)}<section class="panel"><div class="row2"><h2>${prac?"れんしゅうの あいて":"つぎの あいて"}</h2>${st.stage?`<button class="ghost" id="choose" type="button" style="width:auto;padding:6px 12px">あいてを えらぶ</button>`:""}</div>
+  return `${seg}${bossPanel(g,b)}<section class="panel"><div class="row2"><h2>${prac?"れんしゅうの あいて":"つぎの あいて"}</h2>${st.stage?`<button class="ghost" id="choose" type="button" style="width:auto;padding:6px 12px">あいてを えらぶ</button>`:""}</div>
     <div class="foe"><div class="em" aria-hidden="true">${f.e}</div><div><div class="big">${f.n}</div><div class="muted">たいりょく ${f.hp} ・ ${n+1}ばんめ</div></div></div>
     <p class="weak">よわい ところ: <b>${WK[f.w][0]} ${WK[f.w][1]}</b> <span class="muted">(${WK[f.w][2]}を そだてると ${WEAK_X}ばい きく)</span></p>
     <p class="muted">${tip}</p>
@@ -1226,12 +1241,31 @@ function viewBattle(g){
     <p class="muted" style="margin:.6em 0 0">チケットは きろく 1こ・3こ・5こ・8こめ、ミッション クリア、おうちの ひとの スタンプ、1しゅうかんに 3にち きろくすると もらえるよ。バトルに かつと、ときどき チケットが もどってくるよ。</p>
   </section>
   ${powerPanel(g,b)}
-  <section class="panel"><h2>バトルの しかた</h2><p class="muted">5つの ミニゲームで こうげき! ちからが たかいほど ダメージが おおきいよ。モンスターには よわい ところが あって、その ちからは ${WEAK_X}ばい きくよ。どようびと にちようびには ボスが きて、その しゅうに きろくした ぶんだけ こうげきが つよくなる。コインで そうびを かうと もっと つよくなる。ミニゲームは うまく なると すこしずつ むずかしく なるよ。うまれた ドラゴンは、こうげきの たびに ほのおで てつだって くれるよ。</p>
+  <section class="panel"><h2>バトルの しかた</h2><p class="muted">5つの ミニゲームで こうげき! ちからが たかいほど ダメージが おおきいよ。モンスターには よわい ところが あって、その ちからは ${WEAK_X}ばい きくよ。どようびと にちようびには ボスが きて、その しゅうに きろくした ぶんだけ こうげきが つよくなる。コインで そうびを かうと もっと つよくなる。ミニゲームは うまく なると すこしずつ むずかしく なるよ。うまれた ドラゴンは、こうげきの たびに ほのおで てつだって くれるよ。いちばん うえで ドラゴンを えらぶと、ドラゴンが モンスターと たたかうよ。</p>
     <ul class="unl"><li><span>🧠 まほうの ちから</span><span>あたまクイズ</span></li><li><span>💨 すばやさ</span><span>すばやく タッチ</span></li><li><span>⚔️ こうげきりょく</span><span>ぴったり こうげき</span></li><li><span>🛡️ しゅびりょく</span><span>いまだ! ガード</span></li><li><span>❤️ ゆうきの ちから</span><span>おぼえて タップ</span></li></ul><p class="muted">あたまクイズは もじ・ことばの おと・かず・とけい。レベルが あがると たしざんも でるよ。</p></section>
   <section class="panel"><div class="row2"><h2>モンスターずかん</h2><span class="muted">${Math.min(st.stage,FOES.length*LAPS.length)} / ${FOES.length*(Math.min(Math.floor(st.stage/FOES.length),LAPS.length-1)+1)}</span></div>
     ${LAPS.map((L,l)=>l*FOES.length>st.stage?"":`${l?`<h3 style="margin:1em 0 .5em">${L[0]} モンスター (いろちがい)</h3>`:""}<div class="zukan">${FOES.map((x,i)=>{const k=l*FOES.length+i, y=foeOf(k);return k<st.stage?`<button type="button" class="got${prac&&n===k?" sel":""}" data-pick="${k}" aria-label="${y.n}と れんしゅう">${y.e}</button>`:`<div title="?">?</div>`;}).join("")}</div>`).join("")}
     ${st.stage?`<p class="muted" style="margin:.8em 0 0">たおした モンスターを おすと、れんしゅう あいてに えらべるよ。${st.stage>=FOES.length?`ぜんぶ たおすと、いろちがいの モンスターが でてくるよ。(ぜんぶで ${st.stage}ひき たおした)`:""}</p>`:""}${bossZukan()}</section>`;
 }
+// The two buttons at the top of the battle tab (only once the dragon has hatched): the hero or the dragon fights.
+const whoSeg=(g,who)=>`<div class="seg fsel" role="group" aria-label="だれが たたかう?"><button type="button" data-who="me" aria-pressed="${who==="me"}"><span class="wpic" aria-hidden="true">${heroSVG(g.lv)}</span>${st.name?esc(st.name):"ヒーロー"}</button><button type="button" data-who="dr" aria-pressed="${who==="dr"}"><span class="wpic" aria-hidden="true">${drArt(drStage(),0,"path")}</span>${drNm()}</button></div>`;
+// The dragon's side of the battle tab: its next monster, whether it looks beatable (an everyday score of .6, as on the hero's side), the start button,
+// and its power with where that comes from. The tip never counts food: it only says that feeding makes the dragon stronger.
+function drFoePanel(g){const dn=drStage(), nm=drNm(), n=drWins(), f=foeOf(n), pw=drPow(), sum=sc=>WEAK.reduce((a,k)=>a+drHit(sc,k===f.w),0);
+  const tip=sum(.6)>=f.hp?`いまの ${nm}なら かてそう!`:sum(1)>=f.hp?"いい しょうぶ! ミニゲームを がんばろう":`いまは まだ つよい あいて。エサを あげて ${nm}を そだてよう`;
+  return `<section class="panel" id="drFoe"><div class="row2"><h2 class="kp">${nm}の あいて</h2><span class="muted">${n+1}ばんめ</span></div>
+    <div class="foe"><div class="em" aria-hidden="true">${f.e}</div><div><div class="big">${f.n}</div><div class="muted">たいりょく ${f.hp}</div></div></div>
+    <p class="weak kp">よわい ところ: <b>${WK[f.w][0]} ${WK[f.w][1]}</b> <span class="muted">(${WK[f.w][1]}の ゲームの ほのおが ${WEAK_X}ばい きく)</span></p>
+    <p class="muted kp">${tip}</p>
+    <p><b>かつと ${coinSVG} ${coinWin(n)}コイン!</b></p>
+    ${ticketBox(g,`<span class="muted">きろくすると もらえる</span>`)}
+    ${g.tickets?`<button class="primary kp" id="drfight" type="button">${nm}で バトル スタート!</button>`:`<button class="primary" data-go="rec" type="button">きろくして チケットを もらう</button>`}</section>
+  <section class="panel" id="drPow"><h2 class="kp">${nm}の ちから</h2>
+    <div class="stat"><span class="ico" aria-hidden="true"><img class="fi" alt="" src="${drFireURL(dn)}"></span><span class="nm">${DR_FIRE[dn]} <span class="muted">${DR_SHORT[dn]}</span></span><span class="v">${pw}</span></div>
+    <p class="muted kp" style="margin:0">エサを 1こ たべると、ちからが 1 あがるよ。${SNACK_NM}は ${SNACK_GROW}こ ぶん。</p>
+    <div class="row2"><span>たおした モンスター</span><b class="total">${n}<small style="font-size:.9rem"> ひき</small></b></div>
+    <button class="ghost kp" type="button" data-go="dragon">${nm}を そだてに いく</button></section>
+  <section class="panel"><h2 class="kp">${nm}の バトルの しかた</h2><p class="muted kp">5つの ミニゲームで ほのおを ためて こうげき! ゲームが うまく いくほど、ほのおが つよく なるよ。モンスターの よわい ところの ゲームは、ほのおが ${WEAK_X}ばい きくよ。${nm}は エサを たべるほど つよく なるよ。バトル 1かいで チケットを 1まい つかうよ。</p></section>`;}
 // The weekend bosses beaten so far stay in the monster book, each with the day it was beaten (×n when beaten again in a later round of bosses).
 function bossZukan(){const L=bossLog(), n=bossWins(), kinds=new Set(L.map(x=>x[1])).size;
   return `<h3 style="margin:1em 0 .5em">しゅうまつボス <small class="muted">${kinds} / ${BOSSES.length}</small></h3>
@@ -1260,7 +1294,7 @@ function viewDragon(g){
   <section class="panel"><h2>そだちかた</h2><div class="drpath">${DR_SHORT.map((x,i)=>`<div class="${i===n?"now":i===n+1?"shade":""}">${i>n+1?"<b>?</b>":drArt(i,0,"path")}<span>${x}</span></div>`).join("")}</div>
     <p class="muted" style="margin:.8em 0 0">エサを ${DR_AT[2]}こ たべると こども、${DR_AT[3]}こで おとな、${DR_AT[4]}こで でんせつの ドラゴンに なるよ。</p></section>
   <section class="panel"><h2>ドラゴンの そだてかた</h2><ul class="unl"><li><span>きろく 1こで エサ 1こ</span></li><li><span>やさしい ことと すきな ことは エサは ないけど、ドラゴンが よろこぶよ</span></li><li><span>ミッションを クリアすると ${SNACK_NM}が もらえるよ。エサ ${SNACK_GROW}こ ぶん そだつよ</span></li><li><span>エサを あげない ひが あっても、ドラゴンは げんきで まってるよ</span></li>
-    <li><span>おなじ ことを ${DR_LV.join("・")}かい やって みせると、ドラゴンが おぼえて ⭐が ふえるよ</span></li><li><span>きもちが ざわざわ したら、ドラゴンと いっしょに しんこきゅう しよう</span></li><li><span class="kp">ドラゴンが うまれると、バトルで いっしょに たたかうよ。そだつほど ほのおが つよく なるよ</span></li></ul>
+    <li><span>おなじ ことを ${DR_LV.join("・")}かい やって みせると、ドラゴンが おぼえて ⭐が ふえるよ</span></li><li><span>きもちが ざわざわ したら、ドラゴンと いっしょに しんこきゅう しよう</span></li><li><span class="kp">ドラゴンが うまれると、バトルで いっしょに たたかうよ。そだつほど ほのおが つよく なるよ</span></li><li><span class="kp">ドラゴンだけで モンスターと たたかう ことも できるよ。エサを たべるほど つよく なるよ</span></li></ul>
     <p class="muted kp" style="margin:0">おうちの ひとへ: 「ドラゴンに みせて あげよう」と さそって、できたら 「〇〇 したね」と やった ことを そのまま ことばに して あげてください。</p></section>`;
 }
 // The treat panel: how many there are, the button to give one, and where the next ones come from (with a way to the mission on the home tab).
@@ -1287,11 +1321,13 @@ function drLearnPanel(){const c=drCounts(), L=drLearned(c), S=drSoon(c,3);
       :L.length?"":`<p style="margin:0">なにか きろく すると、ここに でて くるよ。</p>`}</section>`;}
 // The dragon's part in battle, shown on its own tab: the name of its fire, what it adds (said with a plain example), and how often they have fought together.
 function drBattlePanel(){const D=st.dragon, n=drStage(); if(!n)return ""; const nm=drNm();
-  return `<section class="panel" id="drBt"><h2>いっしょに バトル</h2>
-    <div class="drbt"><img alt="" src="${drFireURL(n)}" style="width:${FIRE_W*DR_FS[n]}px;height:${FIRE_H*DR_FS[n]}px"><div><b>${DR_FIRE[n]}</b><div class="muted kp">きみの こうげきの あとに、${nm}も ほのおで こうげき するよ。きみが 10 ダメージなら、${nm}は +${Math.round(DR_HIT[n]*10)} ダメージ!</div></div></div>
+  return `<section class="panel" id="drBt"><h2 class="kp">${nm}の バトル</h2>
+    <div class="drbt"><img alt="" src="${drFireURL(n)}" style="width:${FIRE_W*DR_FS[n]}px;height:${FIRE_H*DR_FS[n]}px"><div><b>${DR_FIRE[n]}</b> <span class="muted" id="drPw" style="white-space:nowrap">ちから ${drPow()}</span><div class="muted kp">${nm}も モンスターと たたかえるよ。エサを たべるほど つよく なるよ。</div></div></div>
+    <button class="primary kp" type="button" id="drGoBt" data-who="dr" data-go="battle">${nm}で バトル!</button>
+    <h3 class="drh">いっしょに バトル</h3>
+    <p class="muted kp" style="margin:0">きみの こうげきの あとに、${nm}も ほのおで こうげき するよ。きみが 10 ダメージなら、${nm}は +${Math.round(DR_HIT[n]*10)} ダメージ!</p>
     ${D.bt?`<div class="row2"><span>いっしょに たたかった</span><b class="total">${D.bt}<small style="font-size:.9rem"> かい</small></b></div>`:""}
-    <p class="muted kp" style="margin:0">${n<4?`${DR_SHORT[n+1]}に そだつと、ほのおが もっと つよく なるよ。`:"いちばん つよい ほのおに なったよ!"}</p>
-    <button class="ghost" type="button" data-go="battle">バトルに いく</button></section>`;}
+    <p class="muted kp" style="margin:0">${n<4?`${DR_SHORT[n+1]}に そだつと、ほのおが もっと つよく なるよ。`:"いちばん つよい ほのおに なったよ!"}</p></section>`;}
 // What the dragon says by itself once hatched: a hard feeling first (name it, then a way through it), then what it saw today, said exactly, then what it would like to see again.
 function drIdle(food,ids){const m=MOOD[st.moods[today()]];
   if(m&&HARD.includes(m[0])&&brDay!==today())return `${m[2]} きもち なんだね。いっしょに しんこきゅう する?`;
@@ -1857,13 +1893,15 @@ async function drStrike(n,hit){const w=$("#bdrw"), im=$("#bdr"), em=$("#fem"), F
   F.insertAdjacentHTML("beforeend",`<img class="bfire" alt="" src="${drFireURL(n)}" style="width:${fw}px;height:${fh}px;--x0:${r(x0)}px;--y0:${r(y0)}px;--x1:${r(x1)}px;--y1:${r(y1)}px">`);
   if(!q)await wait(250); hit(); again(em,"shake"); again(em,"flash");
   await wait(500); drFace(n,0); F.querySelectorAll(".bfire").forEach(x=>x.remove());}
-async function battle(boss){
+async function battle(boss,asDr){
   if(nightNow())return render();
-  boss=boss===true; const g=calc(), free=boss&&st.bossTry!==today(); if(fighting||(boss&&(!isWeekend()||st.bossWon===weekKey()))||(!free&&g.tickets<1))return; fighting=true; if(!free)st.used=(st.used||0)+1; if(boss)st.bossTry=today(); st.fight={d:today(),t:free?0:1,b:boss?1:0}; save();
-  const n=boss?st.stage:tgt(), prac=!boss&&n<st.stage, f=boss?bossOf():foeOf(n), mul=boss?bossMul():1; let hp=f.hp;
-  const dn=drStage(), dnm=drNm(), lg=dn===4?" lg":""; let dsum=0, dlast=false;
+  boss=boss===true; const g=calc(), free=boss&&st.bossTry!==today(); if(fighting||(boss&&(!isWeekend()||st.bossWon===weekKey()))||(!free&&g.tickets<1))return;
+  const dn=drStage(), dr=!boss&&asDr===true; if(dr&&!dn)return; // dr: the dragon's own battle
+  fighting=true; if(!free)st.used=(st.used||0)+1; if(boss)st.bossTry=today(); st.fight={d:today(),t:free?0:1,b:boss?1:0}; save();
+  const n=boss?st.stage:dr?drWins():tgt(), prac=!boss&&!dr&&n<st.stage, f=boss?bossOf():foeOf(n), mul=boss?bossMul():1; let hp=f.hp;
+  const dnm=drNm(), lg=dn===4?" lg":"", pw=dr?drPow():0; let dsum=0, dlast=false;
   const hpShow=()=>{const a=$("#fhp"), t=$("#fhpt"); if(a)a.style.width=(hp/f.hp*100)+"%"; if(t)t.textContent=`${hp} / ${f.hp}`;};
-  sheet(`<div class="bhead"><div class="bfield" id="bfield"><div class="bparty"><div class="bhero" id="bhero" aria-hidden="true">${heroSVG(g.lv)}</div>${dn?`<div class="bdr" id="bdrw" aria-hidden="true">${drBattleArt(dn)}</div>`:""}</div><div class="em" id="fem" aria-hidden="true">${f.e}</div></div>
+  sheet(`<div class="bhead"><div class="bfield${dr?" drm":""}" id="bfield"><div class="bparty"><div class="bhero" id="bhero" aria-hidden="true">${heroSVG(g.lv)}</div>${dn?`<div class="bdr" id="bdrw" aria-hidden="true">${drBattleArt(dn)}</div>`:""}</div><div class="em" id="fem" aria-hidden="true">${f.e}</div></div>
     <div class="binfo"><div class="bname">${f.n}</div><div class="bhp"><div class="hp"><i id="fhp" style="width:100%"></i></div><span class="muted" style="min-width:${String(f.hp).length*2+3}ch"><span class="bhpl">たいりょく </span><span id="fhpt">${hp} / ${f.hp}</span></span></div></div>
     <button class="sndb" id="sndb" type="button" aria-label="おと">${st.mute?"🔇":"🔊"}</button></div><div class="arena" id="arena"></div>`);
   $("#sndb").onclick=e=>{st.mute=!st.mute; save(); e.currentTarget.textContent=st.mute?"🔇":"🔊";}; sfx("go"); ttsPrime();
@@ -1875,8 +1913,16 @@ async function battle(boss){
   const fit=new MutationObserver(()=>{const sh=A.closest(".sheet"); if(sh&&fighting)sh.scrollTop=sh.scrollHeight;}); fit.observe(A,{childList:true});
   for(let i=0;i<GAMES.length&&hp>0;i++){
     const key=GAMES[i][0], s=[key,GAMES[i][3],GAMES[i][2]];
-    ttsStop(); A.innerHTML=`<p class="muted">こうげき ${i+1} / ${GAMES.length}</p><div class="glyph">${s[2]}</div><div class="big">${s[1]} で こうげき!</div><p><b>ちから ${b[key]}</b>${key===f.w?` <span class="weakhit">よわい ところ! ×${WEAK_X}</span>`:""}</p>${boss?`<p class="muted">こんしゅうの きろくパワー ×${mul.toFixed(1)}</p>`:""}`; sfx("go"); await wait(1300);
-    const score=await GAMES[i][1](A,g.lv,f.e); skillAfter(GAMES[i][4]||key,score); save(); const wk=key===f.w, d=Math.max(1,Math.round(dmgOf(b[key],score)*(wk?WEAK_X:1)*mul)); hp=Math.max(0,hp-d);
+    ttsStop(); A.innerHTML=`<p class="muted">こうげき ${i+1} / ${GAMES.length}</p><div class="glyph">${s[2]}</div><div class="big${dr?" kp":""}">${dr?`${WK[key][1]}で ほのおを ためよう!`:`${s[1]} で こうげき!`}</div><p><b>${dr?`${dnm}の ちから ${pw}`:`ちから ${b[key]}`}</b>${key===f.w?` <span class="weakhit">よわい ところ! ×${WEAK_X}</span>`:""}</p>${boss?`<p class="muted">こんしゅうの きろくパワー ×${mul.toFixed(1)}</p>`:""}`; sfx("go"); await wait(1300);
+    const score=await GAMES[i][1](A,g.lv,f.e); skillAfter(GAMES[i][4]||key,score); save(); const wk=key===f.w;
+    // The dragon's own battle: the game has charged the fire, now the dragon breathes it. Its name shows first; the number and how it was made up are
+    // on the screen from the start (hidden) and show when the fire lands, so nothing jumps.
+    if(dr){const d=drHit(score,wk), em=$("#fem");
+      A.innerHTML=`<p class="drhit${lg}" id="drhit">${dnm}の ${DR_FIRE[dn]}!</p><div class="big drw" style="visibility:hidden">${d} ダメージ!</div><p class="drw" style="visibility:hidden"><b>ちから ${pw}</b> <span class="muted">× ミニゲーム ${Math.round((.4+.6*score)*100)}%</span>${wk?` <span class="weakhit">× よわい ところ ${WEAK_X}</span>`:""}</p><p class="muted drw" style="visibility:hidden">${score>=.85?"すごい ほのお!":score>=.5?"いい ほのお!":"つぎは もっと いける!"}</p>`;
+      await wait(300);
+      await drStrike(dn,()=>{hp=Math.max(0,hp-d); hpShow(); if(em){em.querySelectorAll(".pop").forEach(x=>x.remove()); em.insertAdjacentHTML("beforeend",`<span class="pop dr${lg}">-${d}</span>`);} A.querySelectorAll(".drw").forEach(x=>x.style.visibility="");});
+      await wait(900); continue;}
+    const d=Math.max(1,Math.round(dmgOf(b[key],score)*(wk?WEAK_X:1)*mul)); hp=Math.max(0,hp-d);
     hpShow();
     const em=$("#fem"); again($("#bhero"),"lunge"); await wait(180); again(em,"shake"); again(em,"flash"); sfx(score>=.85||wk?"big":"hit");
     em.querySelectorAll(".pop").forEach(x=>x.remove()); em.insertAdjacentHTML("beforeend",`<span class="pop">-${d}</span>`);
@@ -1887,15 +1933,16 @@ async function battle(boss){
     await drStrike(dn,()=>{hp=Math.max(0,hp-dd); dsum+=dd; dlast=hp<=0; hpShow(); em.querySelectorAll(".pop").forEach(x=>x.remove()); em.insertAdjacentHTML("beforeend",`<span class="pop dr${lg}">-${dd}</span>`); const l=$("#drhit"); if(l)l.style.visibility="";});
     await wait(650);
   }
-  fit.disconnect(); ttsStop(); const win=hp<=0, before=calc(); sfx(win?"win":"lose"); if(dn&&st.dragon){st.dragon.bt=(st.dragon.bt||0)+1; if(win)drCheer(dn);}
+  fit.disconnect(); ttsStop(); const win=hp<=0, before=calc(); sfx(win?"win":"lose"); if(dn&&st.dragon){if(!dr)st.dragon.bt=(st.dragon.bt||0)+1; if(win)drCheer(dn);}
   const prize=win?(boss?coinWin(n)*3:prac?pracCoin(n):coinWin(n)):COIN_LOSE; st.won=(st.won||0)+prize;
   const lucky=win&&!prac&&!boss&&Math.random()<LUCKY;
   if(win&&boss){st.bossWon=weekKey(); st.bossN=(st.bossN||0)+1; bossLog().push([weekKey(),bossIdx(),today()]); st.xt=(st.xt||0)+BOSS_TIX; st.bonus=(st.bonus||0)+BOSS_XP;}
   else if(boss){}
+  else if(dr){if(win){st.dragon.bw=drWins()+1; if(lucky)st.used=Math.max(0,(st.used||0)-1);}} // the dragon's own count goes on; the hero's story does not move
   else if(win&&prac){st.train=(st.train||0)+1; st.bonus=(st.bonus||0)+PRAC_XP;}
   else if(win){st.stage++; st.bonus=(st.bonus||0)+XP_WIN; if(lucky)st.used=Math.max(0,(st.used||0)-1);} delete st.fight; save(); const after=calc(), bd=earnBadges(); fighting=false; render();
-  A.innerHTML=win?`<div class="glyph">🏆</div><div class="big">${f.n}を たおした!</div>${dsum?`<p class="drhit${lg}" id="drwin">${dlast?`${dnm}の ${DR_FIRE[dn]}で とどめ!`:`${dnm}と ちからを あわせて かった!`}</p>`:""}${bd}${after.lv>before.lv?`<div class="lvup">レベルアップ! Lv.${after.lv}</div>`:""}<div><b>${coinSVG} +${prize}コイン</b> <span class="muted">(いま ${after.coins}コイン)</span></div>${prac?`<div class="lvup" style="font-size:1.1rem">しゅぎょうパワー +1! <span style="font-size:.85rem">(いま +${st.train})</span></div>`:""}${boss?`<div class="lvup" style="font-size:1.1rem">${TICKET} チケット ${BOSS_TIX}まい ゲット!</div><p class="muted" style="margin:.2em 0">モンスターずかんに のこったよ!</p>`:""}${lucky?`<div class="lvup" style="font-size:1.1rem">ラッキー! ${TICKET} チケットが もどってきた!</div>`:""}<div class="row" style="justify-content:center"><button class="ghost" type="button" data-close="gear">そうびを かう</button></div><button class="primary" type="button" data-close="battle">やったー!</button>`
-    :`<div class="glyph">${f.e}</div><div class="big">あと ${hp}! にげられた…</div><div><b>${coinSVG} +${prize}コイン</b></div><p class="muted">${boss?"つよい ボスだったね。また ちょうせん しよう!":`つよい あいてだったね。${WK[f.w][2]}を そだてると よく きくよ。`}${dn&&dn<4?` ${dnm}が そだつと、ほのおも つよく なるよ。`:""}</p><div class="row" style="justify-content:center"><button class="ghost" type="button" data-close="battle">${st.stage?"れんしゅうの あいてを みる":"バトルの がめんへ"}</button><button class="primary" type="button" data-close="home" style="flex:1;width:auto">きょうは おしまい</button></div>`;
+  A.innerHTML=win?`<div class="glyph">🏆</div><div class="big">${f.n}を たおした!</div>${dr?`<p class="drhit${lg}" id="drwin">${dnm}の ${DR_FIRE[dn]}で かった!</p>`:dsum?`<p class="drhit${lg}" id="drwin">${dlast?`${dnm}の ${DR_FIRE[dn]}で とどめ!`:`${dnm}と ちからを あわせて かった!`}</p>`:""}${bd}${after.lv>before.lv?`<div class="lvup">レベルアップ! Lv.${after.lv}</div>`:""}<div><b>${coinSVG} +${prize}コイン</b> <span class="muted">(いま ${after.coins}コイン)</span></div>${prac?`<div class="lvup" style="font-size:1.1rem">しゅぎょうパワー +1! <span style="font-size:.85rem">(いま +${st.train})</span></div>`:""}${boss?`<div class="lvup" style="font-size:1.1rem">${TICKET} チケット ${BOSS_TIX}まい ゲット!</div><p class="muted" style="margin:.2em 0">モンスターずかんに のこったよ!</p>`:""}${lucky?`<div class="lvup" style="font-size:1.1rem">ラッキー! ${TICKET} チケットが もどってきた!</div>`:""}<div class="row" style="justify-content:center"><button class="ghost" type="button" data-close="gear">そうびを かう</button></div><button class="primary" type="button" data-close="battle">やったー!</button>`
+    :`<div class="glyph">${f.e}</div><div class="big">あと ${hp}! にげられた…</div><div><b>${coinSVG} +${prize}コイン</b></div><p class="muted${dr?" kp":""}">${dr?`つよい あいてだったね。${dnm}は エサを たべると、もっと つよく なるよ。`:(boss?"つよい ボスだったね。また ちょうせん しよう!":`つよい あいてだったね。${WK[f.w][2]}を そだてると よく きくよ。`)+(dn&&dn<4?` ${dnm}が そだつと、ほのおも つよく なるよ。`:"")}</p><div class="row" style="justify-content:center">${dr?`<button class="ghost kp" type="button" data-close="dragon">${dnm}を そだてる</button>`:`<button class="ghost" type="button" data-close="battle">${st.stage?"れんしゅうの あいてを みる":"バトルの がめんへ"}</button>`}<button class="primary" type="button" data-close="home" style="flex:1;width:auto;white-space:nowrap">きょうは おしまい</button></div>`;
 }
 
 /* ---------- events ---------- */
@@ -1927,6 +1974,8 @@ document.addEventListener("click",e=>{
   if(t.classList.contains("tts"))return ttsTap(t);
   if(fighting)return;
   if(t.dataset.cal){calOff=Math.max(0,Math.min(calMax(),calOff+(+t.dataset.cal||0))); render(); return;}
+  // who fights: the two buttons at the top of the battle tab, and the dragon tab's button (which also goes to the battle tab)
+  if(t.dataset.who){btWho=t.dataset.who==="dr"&&drStage()?"dr":"me"; if(!t.dataset.go){const y=window.scrollY; render(); window.scrollTo(0,y); return;}}
   if(t.dataset.tab)return go(t.dataset.tab);
   if(t.dataset.go)return go(t.dataset.go);
   if(t.id==="drStart"){st.dragon={from:today(),fed:0,name:"",hatched:null,seen:today(),learn:{}}; save(); drSay="よろしくね!"; render(); return;}
@@ -2007,6 +2056,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.fold){const k=t.dataset.fold; if(!(k in homeFold))return; homeFold[k]=!homeFold[k]; const y=window.scrollY; render(); window.scrollTo(0,y); return;}
   if(t.id==="saveRec")return saveRecord();
   if(t.id==="fight")return battle();
+  if(t.id==="drfight")return battle(false,true);
   if(t.id==="bossfight")return battle(true);
   if(t.id==="choose"){const lo=Math.max(0,st.stage-FOES.length*LAPS.length), L=[]; for(let i=st.stage;i>=lo;i--)L.push(i);
     sheet(`<div class="big">あいてを えらぶ</div><p class="muted">きいろが つぎの あいて。ほかは れんしゅう (かつと しゅぎょうパワー +1)。</p><div class="pickg">${L.map(i=>{const x=foeOf(i);return `<button type="button" class="${i===st.stage?"nx":""}" data-pick="${i}" aria-label="${x.n}">${x.e}<small>${i===st.stage?"つぎ":"れんしゅう"} ・ ${x.hp}</small></button>`;}).join("")}</div><button class="ghost" type="button" data-close="">やめる</button>`); return;}
@@ -2056,6 +2106,7 @@ if(st.dragon!==undefined){const D=st.dragon, okK=k=>typeof k==="string"&&/^\d{4}
   if(!D||typeof D!=="object"||Array.isArray(D)||!okK(D.from))delete st.dragon;
   else{D.fed=Math.max(0,Math.floor(+D.fed||0)); D.name=typeof D.name==="string"?D.name.slice(0,10):""; if(!okK(D.hatched))D.hatched=null; if(!okK(D.seen))D.seen=null;
     if(D.bt!==undefined){const v=Math.floor(+D.bt); if(v>0)D.bt=v; else delete D.bt;}
+    if(D.bw!==undefined){const v=Math.floor(+D.bw); if(v>0)D.bw=v; else delete D.bw;}
     const L=D.learn, okL=!!L&&typeof L==="object"&&!Array.isArray(L); D.learn={}; if(okL)Object.keys(L).forEach(id=>{const v=L[id]; if(LIVE.includes(id)&&Number.isInteger(v)&&v>=1&&v<=DR_LV.length)D.learn[id]=v;});}}
 // とくべつな おやつ: two whole numbers or nothing (then it starts again with one welcome treat)
 if(st.snk!==undefined){const S=st.snk; if(!S||typeof S!=="object"||!Number.isInteger(S.b)||!Number.isInteger(S.n)||S.n<0)delete st.snk; else st.snk={b:S.b,n:S.n};}
