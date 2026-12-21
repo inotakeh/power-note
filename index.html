@@ -343,6 +343,28 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .seg.fsel{grid-template-columns:repeat(2,1fr)}.seg.fsel button{min-width:0;padding:8px 4px 6px;word-break:keep-all;overflow-wrap:anywhere}
 .fsel .wpic{height:46px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:3px}.fsel .wpic svg{display:block;width:34px;height:auto}.fsel .wpic .px{display:block;vertical-align:0}
 .bfield.drm .bhero{width:38px}
+/* the dragon's own games: numbers to touch in order, apples to catch in three lanes, a fire to grow into a ring, a sleeping monster, hiding places */
+.dord .hole{font-family:var(--display);font-size:2rem;font-variant-numeric:tabular-nums;color:var(--ink)}.dord .hole.hit{color:var(--paper)}
+.hole.off{opacity:.35}.hole.next{outline:4px solid var(--accent);outline-offset:1px}
+.dgi{width:1.15em;height:1.15em;image-rendering:pixelated;vertical-align:-.2em}.ttsl.dg2{min-height:3.2em}
+.dcat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:300px;height:190px}
+.dcat button{position:relative;padding:0;border:2px solid var(--rule);border-radius:16px;background:var(--chip);overflow:hidden;user-select:none;-webkit-user-select:none}
+.dcat button.ok{background:var(--good);border-color:var(--good)}.dcat button.ng{background:var(--leg);border-color:var(--leg)}
+.dcat .it{position:absolute;left:50%;top:6px;width:38px;height:38px;margin-left:-19px;image-rendering:pixelated;pointer-events:none}
+.dcat .it.fall{transition:transform var(--t) linear;transform:translateY(96px)}
+.dcat .me{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;pointer-events:none}.dcat .me .px{height:52px;width:auto;display:block;vertical-align:0}
+.dblow{position:relative;box-sizing:content-box;width:160px;height:160px;flex:none;border-radius:22px;background:var(--chip);border:2px solid var(--rule);overflow:hidden}
+.dblow .orb{position:absolute;left:50%;top:50%;height:auto;max-width:none;transform:translate(-50%,-50%);image-rendering:pixelated;pointer-events:none}
+.dblow .ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:0 solid var(--ink);opacity:.3;pointer-events:none}
+.dhold{width:100%;max-width:260px;height:84px;border:0;border-radius:22px;background:var(--kick);color:var(--on);font-family:var(--display);font-size:1.4rem;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dhold.on{filter:brightness(.88)}
+.dsn{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dsn .mon{position:relative;width:84px;height:84px;border-radius:20px;border:3px solid var(--rule);background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:3rem;line-height:1}
+.dsn .dz{position:absolute;right:-14px;top:-14px;font-size:1.6rem;line-height:1}.dsn.st .dz,.dsn.up .dz{display:none}
+.dsn.zz .mon .px{filter:brightness(.6)}.dsn.st .mon{animation:wobble .5s}.dsn.up .mon{border-color:var(--kick);background:var(--paper)}.dsn.up>b{color:var(--kick)}
+.dbar{width:100%;max-width:260px;height:20px;flex:none;border-radius:10px;background:var(--chip);border:2px solid var(--rule);overflow:hidden}.dbar i{display:block;height:100%;width:0;background:var(--kick);transition:width .12s}
+.tap.sm{width:150px;height:150px;font-size:1.5rem}
+@media (prefers-reduced-motion:reduce){.dcat .it.fall{transition:none;transform:none}.dsn.st .mon{animation:none}.dbar i{transition:none}}
 .binfo{min-width:0}.bname{font-weight:800;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
 .bhp{display:flex;align-items:center;gap:8px;margin-top:3px}.bhp .hp{flex:1;min-width:0}
 .bhp .muted{flex:none;text-align:right;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
@@ -840,7 +862,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-21 22:33";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-21 23:45";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -1265,7 +1287,7 @@ function drFoePanel(g){const dn=drStage(), nm=drNm(), n=drWins(), f=foeOf(n), pw
     <p class="muted kp" style="margin:0">エサを 1こ たべると、ちからが 1 あがるよ。${SNACK_NM}は ${SNACK_GROW}こ ぶん。</p>
     <div class="row2"><span>たおした モンスター</span><b class="total">${n}<small style="font-size:.9rem"> ひき</small></b></div>
     <button class="ghost kp" type="button" data-go="dragon">${nm}を そだてに いく</button></section>
-  <section class="panel"><h2 class="kp">${nm}の バトルの しかた</h2><p class="muted kp">5つの ミニゲームで ほのおを ためて こうげき! ゲームが うまく いくほど、ほのおが つよく なるよ。モンスターの よわい ところの ゲームは、ほのおが ${WEAK_X}ばい きくよ。${nm}は エサを たべるほど つよく なるよ。バトル 1かいで チケットを 1まい つかうよ。</p></section>`;}
+  <section class="panel"><h2 class="kp">${nm}の バトルの しかた</h2><p class="muted kp">${nm}だけの 5つの ゲームで ほのおを ためて こうげき! ゲームが うまく いくほど、ほのおが つよく なるよ。モンスターの よわい ところの ゲームは、ほのおが ${WEAK_X}ばい きくよ。${nm}は エサを たべるほど つよく なるよ。バトル 1かいで チケットを 1まい つかうよ。</p></section>`;}
 // The weekend bosses beaten so far stay in the monster book, each with the day it was beaten (×n when beaten again in a later round of bosses).
 function bossZukan(){const L=bossLog(), n=bossWins(), kinds=new Set(L.map(x=>x[1])).size;
   return `<h3 style="margin:1em 0 .5em">しゅうまつボス <small class="muted">${kinds} / ${BOSSES.length}</small></h3>
@@ -1870,6 +1892,106 @@ function gamesFor(turn){
   const base=[["brain",gameQuiz,"🧠","まほう"],["spd",gameDash,"💨","すばやさ"],["atk",gamePunch,"⚔️",worn("sword")?worn("sword").n:"パンチ"],["def",gameGuard,"🛡️",worn("shield")?worn("shield").n:"ガード"],["heart",gameMemory,"❤️","ゆうき"]];
   if(!newOn())return base; const alt=[[gameWrite,"write"],[gameSwitch,"switch"],[gameLine,"line"],[gameShape,"shape"]];
   return base.map((g,j)=>alt[j]&&(turn+j)%2===1?[g[0],alt[j][0],g[2],g[3],alt[j][1]]:g);}
+/* ---------- the dragon's own games (2026-12-21) ---------- */
+// take さん「ドラゴンの時は別のゲームにして同じような」: the dragon's battle has five games of its own, one for each power, so that it does not repeat
+// the hero's. They are the same kind of game (short, one screen, played with touches), with the dragon's own things in them:
+//   まほう   dgOrder  numbers in a grid, touched from the smallest up
+//   すばやさ dgCatch  apples fall in three lanes and the dragon moves under them (later a drop of water falls too, to keep away from)
+//   こうげき dgBlow   the fire grows while the button is held; let go when it fills the ring
+//   しゅび   dgSneak  touch only while the monster sleeps; it stirs before it wakes
+//   ゆうき   dgHide   the monster shows in a few squares and hides; touch where it was
+// Each keeps its own skill (st.skill.dorder …, 0-10) and starts from the easiest step whatever the hero's level is. The first time a game is played
+// its instruction is read aloud (where the quiz is), and the games that run on a clock wait longer before they start. Pictures: tools/sprites/drgame/mkdrgame.py.
+const DG_PX={apple:"iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAy0lEQVR42mNgoAfwkhD57yUh8p9szVUeKv8ZGBgY9Hpc/uv1uKAYxESsQXo9Lv8dbGQYHGxkGJANYUG3DZm/7cUbRhhbpucCw52eCwxPSgxQDGZE1jxDQgFFMuPFAwYGBgYGbOIwwxmRNcs6mDAwMDAwPD5whqCXYIZghkFNDUHNx178wB2Ij10CSIolFAOIcTpeA4gByM4nywCsLtj24g0jLMqIsX0Rwwt4NDLhcx4xcozYUmIcgwSGwkUML7CmUEZcGQhdDFkTMgAAPkhRpdWdSb8AAAAASUVORK5CYII=",drop:"iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAtElEQVR42mNgwAMEdCr+C+hU/MenhomBVkBAp+K/w7Rv/x2mfcPrCrwuCLPiJGgREy7bDbLq4HyDrDoGXK5gwmf7qmPfSXcBuu2EXMGETTMuv2MzBKcXMvWJiy0mbLZn6jMwOE7/TpQrsLoAl2YGBgaGR6cu4Q9EYkKe7KSMbjuKAR+udDBemNZEUPO7MxsYPlzpYISJM2JLBwwMDAxCJgEo4u/ObIBbhCzOiC8zIfPRNcIAANuNSjuLbeSuAAAAAElFTkSuQmCC",orb:["iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAArElEQVR42mNkwAKmKQj9xyae9eAdI7oYIy6NDjJsKAoPPPmF1SBGdM3IGjVdIPT1PZgGwQxhxKYZphEdwAxCNoQJ3cm4NCPLIbuSEdl2FM1hGqi6V91AcQnMFUzYAgyuWbEDgrEYCNPDhO48OIBpRGejqWVioBAwoYcwHNyvwM5GU8uEnkhQAux+BUIzUiAi64GnA2KiET0toKQDmIkYXsGTkKiXlKmSmcjNzgAj5mLfELYTXQAAAABJRU5ErkJggg==","iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAsklEQVR42mNkwAJEDPr/YxN/c6GQEV2MEZdGbn1HFIVfL+7HahAjumZkjQo2+gwMDAwMD45cxDAIZggjNs0wjegAZhCyIUzoTsalGVkO2ZWMyLYja05ADQKGBftRXQJzBRO2AINpTlCGYGwGwvQwoTsPbogydja6WiYGCgETegjD/XwXOxtdLRN6IkEOsAV3EZoXoCqB64GnA2KiET0toKQDmInoXsGXkKiXlKmSmcjNzgBh8WvqIQN8XQAAAABJRU5ErkJggg=="]}, dgURL=s=>"data:image/png;base64,"+s;
+const dgSkill=k=>{const v=st.skill[k]; return Number.isInteger(v)?clamp(v,0,10):0;}, dgNew=k=>!Number.isInteger(st.skill[k]);
+function dgAfter(k,score){st.skill[k]=clamp(dgSkill(k)+(score>=.9?1:score<.6?-1:0),0,10);}
+const dgRead=(k,say)=>{const first=dgNew(k); if(first&&ttsAutoQ())ttsSay(say); return first;}, dgLead=(k,say)=>wait(dgRead(k,say)?2600:900);
+const drGamesFor=()=>[["brain",dgOrder,"🧠","まほう","dorder"],["spd",dgCatch,"💨","すばやさ","dcatch"],["atk",dgBlow,"⚔️","こうげき","dblow"],["def",dgSneak,"🛡️","しゅび","dsneak"],["heart",dgHide,"❤️","ゆうき","dhide"]];
+// まほう: 4 to 7 numbers stand in a grid of nine; touch them from the smallest up. First 1, 2, 3 …, later a run that starts elsewhere, then numbers with gaps.
+// A wrong touch costs a little and shows which one comes next.
+async function dgOrder(A){
+  const sk=dgSkill("dorder"), N=sk<2?4:sk<4?5:sk<10?6:7, a0=sk<6?1:rint(2,9), say="ちいさい かずから じゅんばんに タッチ!";
+  const nums=sk<8?[...Array(N)].map((_,i)=>a0+i):shuffle([...Array(sk<10?20:30)].map((_,i)=>i+1)).slice(0,N).sort((a,b)=>a-b);
+  const cell=shuffle([0,1,2,3,4,5,6,7,8]).slice(0,N), at={}; cell.forEach((c,i)=>{at[c]=nums[i];});
+  A.innerHTML=`<p class="ttsl dg2 kp" id="dgt"><b>${say}</b>${spk(say)}</p><div class="holes dord">${[0,1,2,3,4,5,6,7,8].map(i=>at[i]?`<button type="button" class="hole" data-v="${at[i]}">${at[i]}</button>`:`<span class="hole off"></span>`).join("")}</div><div class="count" id="ct">0 / ${N}</div>`;
+  const hs=[...A.querySelectorAll("button.hole")], ct=A.querySelector("#ct"); let done=0, miss=0; dgRead("dorder",say);
+  await new Promise(res=>{const tm=setTimeout(res,25000);
+    hs.forEach(b=>b.onpointerdown=e=>{e.preventDefault(); if(b.classList.contains("hit"))return;
+      if(+b.dataset.v===nums[done]){b.classList.remove("next"); b.classList.add("hit"); done++; ct.textContent=`${done} / ${N}`; if(done===N){clearTimeout(tm); res();}}
+      else{miss++; again(b,"oops"); setTimeout(()=>b.classList.remove("oops"),350); const nx=hs.find(x=>+x.dataset.v===nums[done]); if(nx)nx.classList.add("next");}});});
+  hs.forEach(b=>b.onpointerdown=null); A.querySelector("#dgt").innerHTML=`<b>${done===N?(miss?"ぜんぶ できた!":"ぜんぶ ぴったり!"):done?done+"こ できた!":"おしい!"}</b>`; await wait(900);
+  return clamp(done/N-.15*miss,.1,1);
+}
+// すばやさ: five apples fall, one at a time, in one of three lanes; a touch on a lane moves the dragon there, and an apple that lands on the dragon is caught.
+// From skill 3 a drop of water falls now and then, onto the lane the dragon is in: the fire dragon moves away from it. Nothing here hurts the dragon.
+async function dgCatch(A){
+  const sk=dgSkill("dcatch"), dn=drStage()||1, fall=1900-sk*100, wet=sk<3?0:sk<7?1:2, N=5, title="リンゴの したへ うごいて キャッチ!", say=title+(wet?" みずは よけてね":"");
+  const order=[1].concat(shuffle([1,1,1,1].concat(Array(wet).fill(0)))); // an apple always comes first
+  A.innerHTML=`<p class="ttsl kp"><b>${title}</b>${spk(say)}</p><p class="muted kp" style="margin:0">${wet?`<img class="dgi" alt="" src="${dgURL(DG_PX.drop)}"> みずは よけてね`:"タッチした ところへ うごくよ"}</p><div class="dcat">${["ひだり","まんなか","みぎ"].map((l,i)=>`<button type="button" data-c="${i}" aria-label="${l}"></button>`).join("")}</div><div class="count" id="ct">0 / ${N}</div>`;
+  const cols=[...A.querySelectorAll("[data-c]")], ct=A.querySelector("#ct"), pic=`<span class="me"><img class="px" alt="" src="data:image/png;base64,${DR_ANI[dn].s}"></span>`; let me=1, got=0, slip=0, last=-1;
+  const put=()=>cols.forEach((c,i)=>{const m=c.querySelector(".me"); if(i===me){if(!m)c.insertAdjacentHTML("beforeend",pic);} else if(m)m.remove();});
+  put(); cols.forEach((c,i)=>c.onpointerdown=e=>{e.preventDefault(); me=i; put();});
+  await dgLead("dcatch",say);
+  for(const apple of order){let c; if(apple){do{c=rint(0,2);}while(c===last);} else c=me; last=c;
+    cols[c].insertAdjacentHTML("afterbegin",`<img class="it" alt="" data-k="${apple?"apple":"drop"}" src="${dgURL(apple?DG_PX.apple:DG_PX.drop)}" style="--t:${fall}ms">`); const it=cols[c].firstElementChild; void it.offsetWidth; it.classList.add("fall");
+    await wait(fall); const on=me===c; if(on&&apple)got++; if(on&&!apple)slip++;
+    it.remove(); if(on)cols[c].classList.add(apple?"ok":"ng"); ct.textContent=`${got} / ${N}${slip?` (みずに ${slip}かい)`:""}`; await wait(320); cols[c].classList.remove("ok","ng");}
+  cols.forEach(c=>c.onpointerdown=null); await wait(600);
+  return clamp((got-slip)/N,.1,1);
+}
+// こうげき: while the button is held the fire grows; let go when it fills the ring (the grey band). A short tap works too: the fire then grows by itself
+// and the next touch stops it. Two tries, the better one counts; a fire that fills the whole box has grown too far.
+async function dgBlow(A){
+  const sk=dgSkill("dblow"), dn=drStage()||1, per=2600-sk*130, tol=9-sk*.4, S=160, MIN=18, MAX=118, say="ボタンを ながく おして、ほのおを ふくらまそう。わっかの おおきさで ゆびを はなしてね"; let best=0;
+  dgRead("dblow",say);
+  for(let q=0;q<2&&best<1;q++){const T=rint(55,88), r1=v=>Math.round(v*10)/10;
+    A.innerHTML=`<p class="ttsl kp"><b>わっかの おおきさで ゆびを はなそう!</b>${spk(say)}</p><div class="dblow"><img class="orb" id="ob" alt="" src="${dgURL(DG_PX.orb[dn===4?1:0])}" style="width:${MIN}%"><i class="ring" data-t="${T}" style="width:${r1((T+tol)*S/100)}px;height:${r1((T+tol)*S/100)}px;border-width:${r1(tol*S/100)}px"></i></div><button type="button" class="dhold" id="hb">ながく おす</button><p class="muted" style="margin:0">${q?"もう 1かい!":"2かい できるよ"}</p>`;
+    const ob=A.querySelector("#ob"), hb=A.querySelector("#hb");
+    const d=await new Promise(res=>{let t0=0, auto=false, fin=false, raf=0;
+      const size=()=>MIN+(MAX-MIN)*Math.min(1,(performance.now()-t0)/per), end=()=>{if(fin)return; fin=true; cancelAnimationFrame(raf); const v=size(); ob.style.width=v+"%"; res(v);};
+      const grow=()=>{if(fin)return; const v=size(); ob.style.width=v+"%"; if(v>=MAX)return end(); raf=requestAnimationFrame(grow);};
+      hb.onpointerdown=e=>{e.preventDefault(); if(!t0){t0=performance.now(); hb.classList.add("on"); hb.textContent="ふくらむ…"; try{hb.setPointerCapture(e.pointerId);}catch(_){} grow();} else if(auto)end();};
+      hb.onpointerup=hb.onpointercancel=()=>{if(!t0||fin)return; if(!auto&&performance.now()-t0<220){auto=true; hb.textContent="タッチで とめる"; return;} if(!auto)end();};
+      hb.oncontextmenu=e=>e.preventDefault();});
+    hb.classList.remove("on"); // (the try has ended: its handlers do nothing more)
+    const err=Math.abs(d-T), sc=d>=MAX?.2:err<=tol?1:err<=tol*2?.7:clamp(1-err/45,.2,.5); best=Math.max(best,sc);
+    hb.textContent=d>=MAX?"ふくらみすぎ!":sc>=1?"ぴったり!":sc>=.7?"いいね!":d<T?"ちいさかった!":"おおきかった!"; await wait(900);}
+  return best;
+}
+// しゅび: the monster sleeps, stirs and wakes by turns. Each touch while it sleeps (or stirs) stores a little fire; a touch while it is awake is seen:
+// some of the fire is lost and the button rests for a moment. It ends when the bar is full or after 12 seconds.
+async function dgSneak(A,lv,foe){
+  const sk=dgSkill("dsneak"), need=10+sk, say="モンスターが ねて いる あいだだけ タッチ! おきたら ストップ!", SAY={zz:"ぐうぐう…",st:"むにゃ…?",up:"おきた! ストップ!"}; let g=0, seen=0, state="zz", over=false, fin;
+  A.innerHTML=`<p class="ttsl kp"><b>ねて いる あいだだけ タッチ!</b>${spk(say)}</p><div class="dsn zz" id="ds"><div class="mon" aria-hidden="true">${foe||""}<span class="dz">😴</span></div><b id="dm">${SAY.zz}</b></div><div class="dbar"><i id="db"></i></div><button type="button" class="tap sm" id="tp">ためる!</button>`;
+  const ds=A.querySelector("#ds"), dm=A.querySelector("#dm"), db=A.querySelector("#db"), b=A.querySelector("#tp"), set=x=>{state=x; ds.className="dsn "+x; dm.textContent=SAY[x];};
+  const done=new Promise(res=>{fin=()=>{if(!over){over=true; res();}};});
+  b.onpointerdown=e=>{e.preventDefault(); if(over||b.classList.contains("wait"))return;
+    if(state==="up"){seen++; g=Math.max(0,g-3); b.classList.add("wait"); b.textContent="みつかった!"; setTimeout(()=>{if(!over){b.classList.remove("wait"); b.textContent="ためる!";}},700);}
+    else g++;
+    db.style.width=(g/need*100)+"%"; if(g>=need)fin();};
+  await Promise.race([dgLead("dsneak",say),done]); // touches count from the start: a bar filled before the monster's first turn ends the game at once
+  if(!over){setTimeout(fin,12000);
+    (async()=>{while(!over){set("zz"); await wait(rint(2200,3400)-sk*100); if(over)break; set("st"); await wait(750-sk*40); if(over)break; if(sk>=6&&Math.random()<.3)continue; set("up"); await wait(rint(1300,1900));}})();}
+  await done; b.className="tap sm "+(g>=need?"go":"wait"); b.textContent=g>=need?(seen?"たまった!":"ばっちり!"):"そこまで!"; await wait(900);
+  return clamp(g/need-.15*seen,.1,1);
+}
+// ゆうき: the monster shows in 2 to 5 of nine squares for a moment and hides. Touch as many squares as there were monsters; each right one counts.
+// Two rounds. (A memory for places, with no order to keep: the hero's game is the one with an order.)
+async function dgHide(A,lv,foe){
+  const sk=dgSkill("dhide"), K=sk<3?2:sk<6?3:sk<9?4:5, show=1500-sk*50, t1="かくれる ばしょを おぼえてね", t2="かくれた ばしょを ぜんぶ タッチ!", say="モンスターが かくれる ばしょを おぼえてね。あとで、その ばしょを ぜんぶ タッチ!"; let sum=0;
+  for(let q=0;q<2;q++){const spots=shuffle([0,1,2,3,4,5,6,7,8]).slice(0,K);
+    A.innerHTML=`<p class="ttsl dg2 kp" id="dgt"><b>${t1}</b>${spk(say)}</p><div class="holes dhide">${[0,1,2,3,4,5,6,7,8].map(i=>`<button type="button" class="hole" data-h="${i}" aria-label="ます ${i+1}"></button>`).join("")}</div><div class="count" id="ct">0 / ${K}</div>`;
+    const hs=[...A.querySelectorAll(".hole")], ht=A.querySelector("#dgt"), ct=A.querySelector("#ct"); let ok=0, n=0;
+    await (q?wait(600):dgLead("dhide",say)); spots.forEach(i=>{hs[i].innerHTML=foe||"●"; hs[i].classList.add("peek");}); await wait(show); spots.forEach(i=>{hs[i].textContent=""; hs[i].classList.remove("peek");});
+    ht.innerHTML=`<b>${t2}</b>${spk(t2)}`;
+    await new Promise(res=>{const tm=setTimeout(res,15000);
+      hs.forEach(b=>b.onpointerdown=e=>{e.preventDefault(); if(b.dataset.on)return; b.dataset.on=1; n++;
+        if(spots.includes(+b.dataset.h)){ok++; b.innerHTML=foe||"●"; b.classList.add("hit");} else b.classList.add("oops");
+        ct.textContent=`${ok} / ${K}`; if(n>=K){clearTimeout(tm); res();}});});
+    hs.forEach(b=>b.onpointerdown=null); spots.forEach(i=>{if(!hs[i].classList.contains("hit")){hs[i].innerHTML=foe||"●"; hs[i].classList.add("next");}});
+    ht.innerHTML=`<b>${ok===K?"ぜんぶ みつけた!":ok?ok+"こ みつけた!":"おしい!"}</b>`; sum+=ok/K; await wait(ok===K?800:1500);}
+  return clamp(sum/2,.1,1);
+}
 // Small beeps made in the browser (no sound files). st.mute turns them off.
 let AC=null;
 function sfx(kind){ if(st.mute)return; try{AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended")AC.resume();
@@ -1906,15 +2028,15 @@ async function battle(boss,asDr){
     <button class="sndb" id="sndb" type="button" aria-label="おと">${st.mute?"🔇":"🔊"}</button></div><div class="arena" id="arena"></div>`);
   $("#sndb").onclick=e=>{st.mute=!st.mute; save(); e.currentTarget.textContent=st.mute?"🔇":"🔊";}; sfx("go"); ttsPrime();
   if(dn){if(!drPre[dn])drPre[dn]=DR_ANI[dn].f.map((_,i)=>{const im=new Image(); im.src=drURL(dn,i); return im;}); drCheer(dn,true);}
-  const gturn=Number.isInteger(st.gturn)?st.gturn:0; if(newOn()){st.gturn=gturn+1; save();}
-  const b=bstats(g), A=$("#arena"), GAMES=gamesFor(gturn);
+  const gturn=Number.isInteger(st.gturn)?st.gturn:0; if(newOn()&&!dr){st.gturn=gturn+1; save();} // the hero's games take turns; the dragon's battle does not move that turn
+  const b=bstats(g), A=$("#arena"), GAMES=dr?drGamesFor():gamesFor(gturn);
   // On a short screen a game can be taller than the room left under the top. The game area keeps its full height (it used to shrink and spill over the top),
   // and whenever a new screen is put into it the sheet scrolls down to it; the short screens between games bring the top back by themselves.
   const fit=new MutationObserver(()=>{const sh=A.closest(".sheet"); if(sh&&fighting)sh.scrollTop=sh.scrollHeight;}); fit.observe(A,{childList:true});
   for(let i=0;i<GAMES.length&&hp>0;i++){
     const key=GAMES[i][0], s=[key,GAMES[i][3],GAMES[i][2]];
     ttsStop(); A.innerHTML=`<p class="muted">こうげき ${i+1} / ${GAMES.length}</p><div class="glyph">${s[2]}</div><div class="big${dr?" kp":""}">${dr?`${WK[key][1]}で ほのおを ためよう!`:`${s[1]} で こうげき!`}</div><p><b>${dr?`${dnm}の ちから ${pw}`:`ちから ${b[key]}`}</b>${key===f.w?` <span class="weakhit">よわい ところ! ×${WEAK_X}</span>`:""}</p>${boss?`<p class="muted">こんしゅうの きろくパワー ×${mul.toFixed(1)}</p>`:""}`; sfx("go"); await wait(1300);
-    const score=await GAMES[i][1](A,g.lv,f.e); skillAfter(GAMES[i][4]||key,score); save(); const wk=key===f.w;
+    const score=await GAMES[i][1](A,g.lv,f.e); if(dr)dgAfter(GAMES[i][4],score); else skillAfter(GAMES[i][4]||key,score); save(); const wk=key===f.w;
     // The dragon's own battle: the game has charged the fire, now the dragon breathes it. Its name shows first; the number and how it was made up are
     // on the screen from the start (hidden) and show when the fire lands, so nothing jumps.
     if(dr){const d=drHit(score,wk), em=$("#fem");
