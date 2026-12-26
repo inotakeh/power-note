@@ -11,7 +11,7 @@ const within=(p,ms)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Erro
 self.addEventListener("fetch",e=>{
   const r=e.request; if(r.method!=="GET")return;
   const u=new URL(r.url);
-  if(u.origin===self.location.origin&&/\/movie\/\d+\.mp4$/.test(u.pathname))return;
+  if(u.origin===self.location.origin&&/\/movie\/[a-z0-9]+\.mp4$/.test(u.pathname))return;
   if(u.origin===self.location.origin){
     // The whole file has to arrive within 4 seconds and be a good answer (not a 404 or 503 page); otherwise the kept copy opens.
     // A slow download still finishes in the background and is kept for next time.
