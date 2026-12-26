@@ -151,9 +151,7 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .drpic .pop{color:var(--good);left:auto;right:12px;transform:none}
 .drsay{position:relative;background:var(--paper);border:2px solid var(--rule);border-radius:16px;padding:6px 14px;font-weight:800;max-width:100%}
 .drsay::after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;background:var(--paper);border-right:2px solid var(--rule);border-bottom:2px solid var(--rule);transform:translateX(-50%) rotate(45deg)}
-.snkpop{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);pointer-events:none;animation:snkup 1.4s forwards}.snkpop img{display:block}
-@keyframes snkup{0%{opacity:0;bottom:-10px}25%{opacity:1;bottom:40px}70%{opacity:1;bottom:60px}100%{opacity:0;bottom:70px}}
-@media (prefers-reduced-motion:reduce){.snkpop{animation:none;opacity:0}}
+.eatcv{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:none;pointer-events:none;image-rendering:pixelated}.drpic .drimg{transform-origin:50% 100%}
 .snk{border:2px solid var(--heart)}.snkbtn{background:var(--heart)}
 .drglad{color:var(--good);font-weight:800;margin:.6em 0 0}
 .munch{animation:munch .45s}@keyframes munch{30%{transform:scale(1.1,.9)}60%{transform:scale(.96,1.05)}}
@@ -887,6 +885,73 @@ function drStep(){drT=0; const img=$("#drPic .drimg"); if(!img||document.hidden)
     else{[f,ms]=A.idle[drBreath]; drBreath=(drBreath+1)%A.idle.length;}}
   drCur=[n,f]; if(img.getAttribute("src")!==drURL(n,f))img.src=drURL(n,f); drT=setTimeout(drStep,ms);}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!drT&&$("#drPic .drimg"))drKick();});
+// Meal scenes (2026-12-26): what flies, rolls, burns or falls around the dragon while it eats, drawn dot by dot on a canvas over its picture.
+// The dragon's own frames still come from the timer above (drSeq); a scene adds the food, the crumbs and the hearts, and lets the dragon hop and chew.
+// One piece of food takes turns by how much was eaten: 0 caught in the air, 1 rolls up and is held, 2 baked with its fire first. Everything given at once
+// flies in one after another; the treat is a cake that comes down from above. A scene is about 2 to 3 seconds and never blocks a button: the next tap starts the next one.
+// EAT[stage] = [jump frame, its mouth x,y, smile frame, its mouth x,y, hand x,y], in dots from the top left of the picture. All but the baby hold food on the left.
+const EAT=[null,[7,16,14,8,16,18,24,24],[9,10,14,7,10,19,8,23],[7,20,16,8,20,24,18,32],[9,18,18,7,18,23,16,34]];
+const EAT_CO={k:"#04044a",b:"#7a4a22",g:"#4caf50",R:"#ee2f45",r:"#b81f3a",W:"#ffffff",c:"#fff3d0",O:"#c9752f",o:"#96501f",Y:"#ffd34f",H:"#ff5d8f",S:"#c4cbd8"};
+const EAT_AP=["....b.gg.","....bggg.",".kkkbkkk.","kRRRbRRRk","kRWRRRRRk","kRWRRRRrk","kRRRRRRrk","kRRRRRrrk",".kRRRrrk.","..kkkkk.."], EAT_HT=[".H.H.","HHHHH",".HHH.","..H.."], EAT_ST=["..Y..","..W..","YWWWY","..W..","..Y.."];
+const eatIm=u=>{const im=new Image(); im.src=u; return im;}, eatPic={};
+function eatScene(kind,k){const n=drStage(), A=DR_ANI[n], box=$("#drPic"), img=$("#drPic .drimg"), E=EAT[n]; if(!A||!box||!img||!E)return;
+  if(drQuiet())return drPlay("eat");
+  const M=Math.floor((84-A.w)/2), W=A.w+2*M, H=66, top=H-A.h, cv=document.createElement("canvas"), g=cv.getContext("2d"); if(!g)return drPlay("eat");
+  cv.width=W; cv.height=H; cv.className="eatcv"; cv.setAttribute("aria-hidden","true"); cv.style.width=W*DR_DOT+"px"; box.appendChild(cv);
+  const cake=eatPic.cake||(eatPic.cake=eatIm("data:image/png;base64,"+SNACK_ART)), fire=eatPic["f"+n]||(eatPic["f"+n]=eatIm(drFireURL(n)));
+  const [J,jx,jy,L,lx,ly,hx,hy]=E, JM=[jx+M,jy+top], LM=[lx+M,ly+top], HD=[hx+M,hy+top];
+  // --- drawing
+  const R=Math.round, dot=(x,y,c,w=1,h=1)=>{g.fillStyle=EAT_CO[c]; g.fillRect(R(x),R(y),w,h);};
+  const spr=(S,x,y,map,skip)=>{const w=S[0].length, h=S.length, X=R(x-w/2), Y=R(y-h/2); S.forEach((r,j)=>{for(let i=0;i<w;i++){let c=r[i]; if(c==="."||(skip&&skip(i,j)))continue; dot(X+i,Y+j,(map&&map[c])||c);}});};
+  const BAKED={R:"O",r:"o",W:"Y",g:"b"};
+  const apple=(x,y,o={})=>{let S=EAT_AP; for(let q=((o.turn||0)%4+4)%4;q>0;q--)S=[...S[0]].map((_,i)=>S.map(r=>r[i]).reverse().join("")); // quarter turns
+    const bx=n===1?0:8, d=(i,j)=>Math.hypot(i-bx,j-2); spr(o.bite?S.map((r,j)=>[...r].map((c,i)=>c!=="."&&d(i,j)>=4&&d(i,j)<5?"c":c).join("")):S,x,y,o.baked?BAKED:null,o.bite?(i,j)=>d(i,j)<4:null);};
+  const star=(x,y,q)=>{if(q<0||q>=1)return; const r=3+q*7; for(let i=0;i<8;i++){const a=i*Math.PI/4+.3; dot(x+Math.cos(a)*r,y+Math.sin(a)*r,i%2?"Y":"W",q<.5?2:1,q<.5?2:1);}};
+  const crumbs=(x,y,t,cs)=>{if(t<0||t>520)return; const q=t/1000; for(let i=0;i<6;i++){const vx=(i-2.5)*9+(i%2?4:-4), vy=-26-(i*7)%16; dot(x+vx*q,y+vy*q+190*q*q,cs[i%cs.length]);}};
+  const hearts=(t,m=3)=>{for(let i=0;i<m;i++){const q=(t-i*130)/900; if(q<0||q>=1)continue; if(q>.8&&R(t/50)%2)continue; spr(EAT_HT,LM[0]+[-13,15,-2,-19,21][i]+Math.sin(q*6+i)*1.6,LM[1]-4-[2,0,14,-6,8][i]*.6-q*15);}};
+  const steam=(x,y,t)=>{if(t<0)return; for(let i=0;i<3;i++){const q=((t/700+i/3)%1); dot(x-3+i*3+Math.sin(q*6+i)*1.2,y-6-q*9,"S",1,q<.6?2:1);}};
+  const arc=(a,b,q,h)=>[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q-h*4*q*(1-q)];
+  // --- the scenes: seq = the dragon's frames, draw(t) = the rest, hop = [from,to] in the air, bites = when it chews, end = when it has swallowed
+  let seq, draw, hop=null, bites=[], end, ev=[], full=0;
+  const chew=(T,m)=>{const q=[]; for(let i=0;i<m;i++){bites.push(T+i*230); q.push([5,150],[4,80]);} return q;};
+  if(kind==="cake"){const at=[HD[0]-(n===1?0:1),HD[1]+1], T=700, st=[T+330,T+790,T+1250]; bites=st; end=T+1650; full=1;
+    seq=[[6,300],[J,210],[6,120],[L,400],[5,230],[L,230],[5,230],[L,230],[5,630],[L,900]];
+    draw=t=>{const q=Math.min(1,t/T), y=at[1]-(1-q)*(1-q)*(at[1]+9), eaten=st.filter(x=>t>=x).length; if(!cake.complete)return;
+      if(eaten<3){const X=R(at[0]-8), Y=R(y-7); for(let i=0;i<16;i++){const c=eaten?[0,4,9][eaten]+[1,0,0,1,1,0,-1,0][(i+eaten*3)%8]:0; g.drawImage(cake,i,c,1,15-c,X+i,Y+c,1,15-c);}}
+      if(t<T+300)for(let i=0;i<5;i++){const a=t/260+i*1.257; if((R(t/90)+i)%3)spr(i%2?EAT_ST:[".W.","WYW",".W."],at[0]+Math.cos(a)*13,y+Math.sin(a)*9);}
+      st.forEach(x=>crumbs(LM[0],LM[1]+3,t-x,["c","H","R","Y"])); hearts(t-end,5);};
+    ev=[...st.map(x=>[x,"bite"]),[end,"gulp"]];}
+  else if(kind==="all"){const m=Math.max(2,Math.min(6,k)), T=i=>420+i*240, last=T(m-1); end=last+700; full=1; bites=[]; seq=[[6,200],[L,220]];
+    for(let i=0;i<m;i++){bites.push(T(i)); seq.push([5,110],[i<m-1?L:5,130]);} seq.push(...chew(last+240,2)); seq.push([L,1000]);
+    draw=t=>{for(let i=0;i<m;i++){const q=(t-T(i)+420)/420; if(q>0&&q<1){const [x,y]=arc([i%2?W+4:-5,H-14],LM,q,18+i%3*4); apple(x,y,{turn:Math.floor(q*6)});} star(LM[0],LM[1],(t-T(i))/200); crumbs(LM[0],LM[1]+2,t-T(i),["R","c","R"]);}
+      const b=t-end-160; if(b>0&&b<420&&fire.complete){const z=b/420; g.save(); g.translate(R(LM[0]-3-z*13),R(LM[1]-z*5)); g.scale(-1,1); const w=R(5+z*6); g.globalAlpha=z>.75?.5:1; g.drawImage(fire,-w/2,-w/3,w,R(w*.7)); g.restore();} hearts(t-end-250,5);};
+    ev=[...Array(m).keys()].map(i=>[T(i),"bite"]); ev.push([end+140,"gulp"]);}
+  else if(kind===0){const T=560; hop=[T-190,T+190]; end=T+920; seq=[[0,110],[6,T-300],[J,380],[6,90],...chew(T+290,3),[L,900]];
+    draw=t=>{if(t<T){const q=t/T, [x,y]=arc([-5,H-12],[JM[0],JM[1]-4],q,16); apple(x,y,{turn:Math.floor(q*7)});} star(JM[0],JM[1]-4,(t-T)/260); bites.forEach(x=>crumbs(LM[0],LM[1]+2,t-x,["R","c","R"])); hearts(t-end);};
+    ev=[[T,"bite"],[T+520,"bite"],[end,"gulp"]];}
+  else{const bake=kind===2, sd=n===1&&!bake?1:-1, T=bake?1330:830, gx=bake?LM[0]-21:HD[0]+sd*13, gy=H-5, up=T-230; end=T+1100; bites=[T+230,T+620];
+    // (the last bit of the red apple is part of the dragon's own pictures, so the baked one is finished with an empty hand)
+    const F=A.eat.map(x=>x[0]), hold=(n<4?[[F[0],230],[F[1],190],[F[2],200],bake?[5,480]:[F[3],480]]:bake?[[F[0],230],[F[2],190],[F[0],200],[5,480]]:[[F[0],230],[F[1],190],[F[0],200],[F[1],190],[F[2],290]]).concat([[L,900]]);
+    seq=bake?[[0,260],[6,230],[L,560],[6,T-1050],...hold]:[[0,300],[6,T-300],...hold];
+    draw=t=>{const rl=bake?260:600;
+      if(t<rl){const q=t/rl, s0=sd<0?-6:W+6, e=1-(1-q)*(1-q); if(bake){const [x,y]=arc([-6,H-24],[gx,gy],q,8); apple(x,y,{turn:Math.floor(q*4)});} else apple(s0+(gx-s0)*e,gy,{turn:sd<0?Math.floor(e*8):-Math.floor(e*8)});}
+      else if(t<up)apple(gx,gy-(bake&&t<rl+140?Math.sin((t-rl)/140*Math.PI)*3:0),{baked:bake&&t>820});
+      else if(t<T){const [x,y]=arc([gx,gy],HD,(t-up)/230,7); apple(x,y,{baked:bake});}
+      else if(t<T+230)apple(HD[0],HD[1],{baked:bake}); else if(t<T+620)apple(HD[0],HD[1],{baked:bake,bite:1});
+      if(bake){if(t>490&&t<1050&&fire.complete)for(let i=0;i<4;i++){const q=(t-490-i*110)/230; if(q<=0||q>=1)continue; const w=R(8+q*10), x=LM[0]-3+(gx+3-LM[0])*q, y=LM[1]+(gy-1-LM[1])*q; g.save(); g.translate(R(x),R(y)); g.rotate(-Math.atan2(gy-LM[1],LM[0]-gx)); g.scale(-1,1); g.drawImage(fire,-w/2,-w*.35,w,w*.7); g.restore();}
+        if(t>820&&t<up)steam(gx,gy,t); else if(t>=T&&t<T+620)steam(HD[0],HD[1],t);}
+      bites.forEach(x=>crumbs(HD[0],HD[1]-6,t-x,bake?["O","c","Y"]:["R","c","R"])); hearts(t-end);};
+    ev=[...(bake?[[490,"fire"]]:[]),...bites.map(x=>[x,"bite"]),[end,"gulp"]];}
+  // --- run it. The frames and the canvas start together; a scene whose picture was drawn anew (another tap, another tab) stops by itself.
+  drSeq=seq; drI=0; drKick(); const t0=Date.now(), stop=end+1250; let ei=0;
+  const step=()=>{if(!cv.isConnected)return; const t=Date.now()-t0; if(t>=stop){cv.remove(); img.style.transform=""; return;}
+    while(ei<ev.length&&t>=ev[ei][0]){if(t-ev[ei][0]<300)sfx(ev[ei][1]); ei++;}
+    let dy=0, sy=1; if(hop&&t>hop[0]&&t<hop[1]){const q=(t-hop[0])/(hop[1]-hop[0]); dy=-16*4*q*(1-q);} // px
+    for(const b of bites){const q=(t-b)/220; if(q>0&&q<1)sy=1-Math.sin(q*Math.PI)*.055;}
+    const q=(t-end)/420; if(q>0&&q<1)sy=1-Math.sin(q*Math.PI*2)*(full?.09:.06);
+    img.style.transform=dy||sy!==1?`translateY(${R(dy)}px) scale(${(2-sy).toFixed(3)},${sy.toFixed(3)})`:"";
+    g.clearRect(0,0,W,H); g.imageSmoothingEnabled=false; draw(t); requestAnimationFrame(step);};
+  step();}
 // Gear is bought with coins (earned by records and battles), in any order. けん adds こうげき力, たて adds しゅび力, よろい adds しゅび力 and すばやさ.
 const GEAR=[
   {k:"sword",n:"きの けん",atk:4,c:"#b07a3e",c2:"#7d5226"},{k:"shield",n:"きの たて",def:4,c:"#b07a3e",c2:"#7d5226"},{k:"armor",n:"ぬのの ふく",def:3,spd:3,c:"#d9c59a",c2:"#a8925f"},
@@ -916,7 +981,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-26 17:33";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-26 18:04";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -1386,13 +1451,13 @@ function snkPanel(){const k=snkLeft(), m=mission(), c=coopNow(), nm=drNm();
     <ul class="unl" style="margin-top:.6em">${row("きょうの ミッション","まいにち 1こ",m.done,`<button class="ghost" type="button" data-go="home" style="width:auto;padding:4px 12px">ミッションへ</button>`)}
       ${row("きょうだいで ミッション","1しゅうかんに 1こ",c.done,`<button class="ghost" type="button" data-go="home" style="width:auto;padding:4px 12px">ミッションへ</button>`)}</ul>
     <p class="muted kp" style="margin:.4em 0 0">${SNACK_NM}は エサ ${SNACK_GROW}こ ぶん そだつよ。${nm}が とっても よろこぶよ!</p></section>`;}
-// Give one treat: the dragon eats, then jumps for joy; a cake and hearts rise from it. Growing up from a treat gets the same sheet as from food.
+// Give one treat: a cake comes down, the dragon eats it in three bites and hearts rise. Growing up from a treat gets the same sheet as from food.
 function snkGive(){const D=st.dragon; if(!D||!D.hatched||snkLeft()<1)return; const y=window.scrollY, before=drStage();
   snk().n++; save(); const after=drStage();
   drSay=pick(["とくべつな おやつだ! だいすき!","あまくて おいしい! ミッション ありがとう!","ほっぺが おちそう! ありがとう!","やったー! ごちそうさま!"]);
   render(); window.scrollTo(0,y); const el=$("#drPic"), A=DR_ANI[drStage()];
-  if(A){drSeq=drQuiet()?[[A.joy[A.joy.length-1][0],1200]]:A.eat.concat(A.joy); drI=0; drKick();}
-  if(el)el.insertAdjacentHTML("beforeend",`<span class="snkpop" aria-hidden="true">${snkIm(40)}</span><span class="pop">♥ +${SNACK_GROW}</span>`); sfx("win");
+  if(A){if(drQuiet())drPlay("joy"); else eatScene("cake");}
+  if(el)el.insertAdjacentHTML("beforeend",`<span class="pop">♥ +${SNACK_GROW}</span>`); sfx("win");
   if(after>before){sheet(`<div class="big">ドラゴンが そだった!</div>${movCard(after)}<p><b>${DR_NAME[after]}</b>に なったよ!<br>${after===4?"ずっと つづけて きた から だね!":"ミッションを がんばって くれた から だよ。"}</p><button class="primary" type="button" data-close="">やったー!</button>`); movPlay(after); movAhead();}}
 function drLearnPanel(){const c=drCounts(), L=drLearned(c), S=drSoon(c,3);
   return `<section class="panel"><div class="row2"><h2>ドラゴンが おぼえた こと</h2><span class="muted">${L.length}こ</span></div>
@@ -1437,7 +1502,7 @@ function drPoke(){const D=st.dragon; if(!D)return; const y=window.scrollY;
   const L=drLearned(); drSay=L.length&&Math.random()<.4?`${drDo(pick(L).id)} こと、おしえて くれて ありがとう!`:pick(["くすぐったい!","えへへ","だいすき!","あそぼう!"]); render(); window.scrollTo(0,y); drPlay("joy");}
 function drFeed(k){const D=st.dragon; if(!D||!D.hatched)return; k=Math.min(k,drFood()); if(k<1)return; const y=window.scrollY, before=drStage();
   D.fed+=k; save(); const after=drStage(); drSay=k>1?"おなか いっぱい! ありがとう!":pick(["おいしい!","もぐもぐ","パクッ!","ありがとう!"]);
-  render(); window.scrollTo(0,y); const el=$("#drPic"); drPlay("eat"); if(el)el.insertAdjacentHTML("beforeend",`<span class="pop">+${k}</span>`); sfx("go");
+  render(); window.scrollTo(0,y); const el=$("#drPic"); eatScene(k>1?"all":(D.fed-1)%3,k); if(el)el.insertAdjacentHTML("beforeend",`<span class="pop">+${k}</span>`); sfx("go");
   if(after>before){sheet(`<div class="big">ドラゴンが そだった!</div>${movCard(after)}<p><b>${DR_NAME[after]}</b>に なったよ!<br>${after===4?"ずっと つづけて きた から だね!":"きみが いろんな ことを やって みせて くれた から だよ。"}</p><button class="primary" type="button" data-close="">やったー!</button>`); movPlay(after); movAhead();}}
 // Breathing with the dragon (2026-11-30): a slow pace to follow, in through the nose while counting 3, out "like a dragon" while counting 4, three times (about 20 seconds).
 // Slow breathing helped children relax most at the moments they felt most worried (a micro-randomized trial with 171 children aged 9-13, PubMed 35704507), and the Kindness Curriculum,
@@ -2062,7 +2127,7 @@ async function dgHide(A,lv,foe){
 // Small beeps made in the browser (no sound files). st.mute turns them off.
 let AC=null;
 function sfx(kind){ if(st.mute)return; try{AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended")AC.resume();
-  const N={hit:[[196,.09,"square"],[131,.12,"square"]],big:[[262,.07,"square"],[392,.07,"square"],[196,.14,"sawtooth"]],go:[[523,.07,"triangle"],[659,.09,"triangle"]],win:[[523,.12,"square"],[659,.12,"square"],[784,.12,"square"],[1047,.3,"square"]],lose:[[330,.18,"triangle"],[262,.18,"triangle"],[196,.32,"triangle"]],fire:[[392,.05,"sawtooth"],[523,.06,"sawtooth"],[659,.07,"sawtooth"],[784,.07,"sawtooth"],[110,.22,"square"]]}[kind]||[];
+  const N={hit:[[196,.09,"square"],[131,.12,"square"]],bite:[[150,.04,"square"],[98,.05,"square"]],gulp:[[392,.05,"triangle"],[247,.06,"triangle"],[523,.1,"triangle"]],big:[[262,.07,"square"],[392,.07,"square"],[196,.14,"sawtooth"]],go:[[523,.07,"triangle"],[659,.09,"triangle"]],win:[[523,.12,"square"],[659,.12,"square"],[784,.12,"square"],[1047,.3,"square"]],lose:[[330,.18,"triangle"],[262,.18,"triangle"],[196,.32,"triangle"]],fire:[[392,.05,"sawtooth"],[523,.06,"sawtooth"],[659,.07,"sawtooth"],[784,.07,"sawtooth"],[110,.22,"square"]]}[kind]||[];
   let t=AC.currentTime; N.forEach(n=>{const o=AC.createOscillator(), g=AC.createGain(); o.type=n[2]; o.frequency.value=n[0]; g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+n[1]); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+n[1]); t+=n[1];});}catch(e){} }
 const again=(el,c)=>{if(!el)return; el.classList.remove(c); void el.offsetWidth; el.classList.add(c);};
 // The dragon in battle. drFace swaps its picture; drCheer is the little jump it does when the battle starts and when it is won.
