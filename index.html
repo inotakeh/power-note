@@ -166,6 +166,7 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .drpath>button{border:0;border-radius:12px;background:var(--chip);padding:6px 2px;font-size:.72rem;font-weight:800;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px;position:relative}
 .drpath>button::after{content:"";position:absolute;right:5px;top:6px;border-left:10px solid var(--good);border-top:6px solid transparent;border-bottom:6px solid transparent}
 .drmov{width:min(100%,300px,46vh);aspect-ratio:1;margin:4px auto;border-radius:22px;background:var(--soft);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;flex:none}
+#demoBox:empty{display:none}.drmov p{padding:0 14px}
 .drmov video{position:absolute;inset:0;width:100%;height:100%;opacity:0}.drmov.on video{opacity:1}
 .drlearn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .drlearn>div{border-radius:14px;background:var(--soft);padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
@@ -834,8 +835,16 @@ function movLoad(n){return movTry[n]||(movTry[n]=(async()=>{const u=`movie/${n}.
   try{box=await caches.open(MOV_BOX); r=await box.match(u);}catch(e){}
   if(!r){r=await fetch(u); if(r.status!==200)throw new Error("movie"); if(box)try{await box.put(u,r.clone());}catch(e){}}
   return movURL[n]=URL.createObjectURL(new Blob([await r.blob()],{type:"video/mp4"}));})().catch(()=>{movTry[n]=null; return "";}));}
-// the films already earned, and the next one, one after another
-async function movAhead(){if(!st.dragon)return; for(let n=1;n<=Math.min(4,drStage()+1);n++)if(!movURL[n])await movLoad(n);}
+// the films already earned, and the next one, one after another; then the ball drill's
+async function movAhead(){if(st.dragon)for(let n=1;n<=Math.min(4,drStage()+1);n++)if(!movURL[n])await movLoad(n); if(!movURL.touch)await movLoad("touch");}
+// おてほん: movie/touch.mp4 shows the ball drill, over and over without sound, only when asked for. It opens inside the drill's sheet,
+// so a number already typed and the running clock stay, and the child can move along with it.
+const DEMO={touch:"ボールの うえを、あしの うらの まえの ほうで みぎ ひだり こうごに タッチする どうが"};
+function demoTap(t){const id=t.dataset.demo, box=$("#demoBox"); if(!box||!DEMO[id])return; const show=!box.firstChild; box.innerHTML=""; t.textContent=show?"おてほんを とじる":"おてほんを みる"; t.setAttribute("aria-expanded",String(show)); if(!show)return;
+  box.innerHTML=`<div class="drmov"><p class="muted" aria-live="polite">よみこんで いるよ…</p></div>`; const el=box.firstChild, msg=el.firstChild, no=()=>{msg.textContent="いまは みられないよ。インターネットに つながる ところで、また みてね。";};
+  const play=u=>{if(!el.isConnected)return; if(!u)return no(); const v=document.createElement("video"), bad=()=>{v.remove(); no();}; v.muted=true; v.loop=true; v.playsInline=true; ["muted","playsinline","loop"].forEach(k=>v.setAttribute(k,"")); v.setAttribute("aria-label",DEMO[id]);
+    v.addEventListener("playing",()=>{msg.textContent=""; el.classList.add("on");}); v.addEventListener("error",bad); v.src=u; el.appendChild(v); const q=v.play(); if(q)q.catch(()=>{if(v.isConnected)bad();});};
+  if(movURL[id])play(movURL[id]); else movLoad(id).then(play);}
 const movCard=n=>movURL[n]&&!drQuiet()?`<div class="drmov" id="drMov" aria-hidden="true">${drArt(n)}</div>`:`<div class="drpic" style="margin:10px auto" aria-hidden="true">${drArt(n)}</div>`;
 // Call right after sheet(), inside the tap. The fanfare waits for the new shape; without a film it plays at once.
 function movPlay(n){const el=$("#drMov"); if(!el||!movURL[n])return sfx("win");
@@ -895,7 +904,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-26 16:18";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-26 16:28";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -1170,7 +1179,7 @@ function soccerPanel(){return `<section class="panel soc"><div class="row2"><h2>
 function openDrills(){sheet(`<div class="big">サッカー じこベスト</div><p class="muted" style="margin:0">どれを きろく する?</p>${drillPicks()}<button class="ghost" type="button" data-close="">とじる</button>`);}
 function openDrill(id,msg,extra){const d=DRILLS.find(x=>x.id===id); if(!d)return; const L=dlog(id), b=pbOf(id), rec=L.slice(-10), mx=Math.max(1,...rec.map(x=>+x[1]||0)), last=L[L.length-1];
   sheet(`<div class="big kp">${d.e} ${d.n}</div>${msg?`<p style="margin:0"><b style="color:var(--leg)">${msg}</b></p>`:""}${extra||""}
-    <p class="kp" style="margin:0">${d.how}</p>
+    <p class="kp" style="margin:0">${d.how}</p>${DEMO[id]?`<button class="ghost" type="button" data-demo="${id}" aria-expanded="false" aria-controls="demoBox">おてほんを みる</button><div id="demoBox"></div>`:""}
     ${howPick(id)}
     <div class="row2"><span>じこベスト</span>${L.length?`<b class="total">${b}<small style="font-size:.9rem"> ${d.u}</small></b>`:`<span class="muted">まだ なし</span>`}</div>
     ${(()=>{const nx=(d.goals||[]).find(x=>b<x[0]); return `<p class="muted kp" style="margin:0">こうしんで ${gainTxt(d)}</p>`+(L.length||nx?`<p class="muted kp" style="margin:0">${L.length?`つぎの めあて: <b>${b+1}${d.u}</b>`:""}${L.length&&nx?" ・ ":""}${nx?`${nx[0]}${d.u}で バッジ!`:""}</p>`:"");})()}
@@ -2191,6 +2200,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.drill)return openDrill(t.dataset.drill);
   if(t.dataset.drills!==undefined)return openDrills();
   if(t.dataset.dn){const inp=$("#drillIn"); if(!inp)return; inp.value=String(Math.max(0,Math.min(DRILL_MAX,(numIn(inp.value)||0)+(+t.dataset.dn||0)))); return;}
+  if(t.dataset.demo)return demoTap(t);
   if(t.id==="drillGo")return drillGo(t);
   if(t.dataset.dhow){const [id,i]=t.dataset.dhow.split(":"); if(!HOW[id]||!HOW[id][+i])return; if(!st.dhow||typeof st.dhow!=="object")st.dhow={};
     const same=howNow(id)===+i; if(same)delete st.dhow[id]; else st.dhow[id]={d:today(),i:+i}; save();
