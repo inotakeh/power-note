@@ -844,11 +844,12 @@ function movLoad(n){return movTry[n]||(movTry[n]=(async()=>{const u=`movie/${n}.
   try{box=await caches.open(MOV_BOX); r=await box.match(u);}catch(e){}
   if(!r){r=await fetch(u); if(r.status!==200)throw new Error("movie"); if(box)try{await box.put(u,r.clone());}catch(e){}}
   return movURL[n]=URL.createObjectURL(new Blob([await r.blob()],{type:"video/mp4"}));})().catch(()=>{movTry[n]=null; return "";}));}
-// the films already earned, and the next one, one after another; then the ball drill's
-async function movAhead(){if(st.dragon)for(let n=1;n<=Math.min(4,drStage()+1);n++)if(!movURL[n])await movLoad(n); if(!movURL.touch)await movLoad("touch");}
-// おてほん: movie/touch.mp4 shows the ball drill, over and over without sound, only when asked for. It opens inside the drill's sheet,
+// the films already earned, and the next one, one after another; then the ball drills'
+async function movAhead(){if(st.dragon)for(let n=1;n<=Math.min(4,drStage()+1);n++)if(!movURL[n])await movLoad(n); for(const id in DEMO)if(!movURL[id])await movLoad(id);}
+// おてほん: movie/<drill id>.mp4 shows a ball drill, over and over without sound, only when asked for. It opens inside the drill's sheet,
 // so a number already typed and the running clock stay, and the child can move along with it.
-const DEMO={touch:"ボールの うえを、あしの うらの まえの ほうで みぎ ひだり こうごに タッチする どうが"};
+const DEMO={touch:"ボールの うえを、あしの うらの まえの ほうで みぎ ひだり こうごに タッチする どうが",
+  yoko:"あしの うらで ボールを よこに ころがして、よこに ついていく どうが",kao:"ボールタッチを しながら かおを あげて、ゆびの かずを こたえる どうが",mamori:"からだを あいだに いれて、あしの うらで ボールを ひいて まもる どうが"};
 function demoTap(t){const id=t.dataset.demo, box=$("#demoBox"); if(!box||!DEMO[id])return; const show=!box.firstChild; box.innerHTML=""; t.textContent=show?"おてほんを とじる":"おてほんを みる"; t.setAttribute("aria-expanded",String(show)); if(!show)return;
   box.innerHTML=`<div class="drmov"><p class="muted" aria-live="polite">よみこんで いるよ…</p></div>`; const el=box.firstChild, msg=el.firstChild, no=()=>{msg.textContent="いまは みられないよ。インターネットに つながる ところで、また みてね。";};
   const play=u=>{if(!el.isConnected)return; if(!u)return no(); const v=document.createElement("video"), bad=()=>{v.remove(); no();}; v.muted=true; v.loop=true; v.playsInline=true; ["muted","playsinline","loop"].forEach(k=>v.setAttribute(k,"")); v.setAttribute("aria-label",DEMO[id]);
@@ -913,7 +914,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-26 16:59";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-26 17:26";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
