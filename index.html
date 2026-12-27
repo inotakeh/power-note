@@ -204,6 +204,8 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .wpad .wd{fill:none;stroke:var(--good);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
 .wpad .wc{fill:none;stroke:var(--brain);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
 .wpad .wn{fill:var(--kick)}.wpad .wt{fill:var(--on);font:800 9px var(--display);text-anchor:middle}
+.wpad .wx{fill:none;stroke:var(--kick);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.wbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wdemo{min-height:44px;padding:0 16px;border-radius:22px}
 .wpad.mem .wg{opacity:.04}.wpad.off .wn{animation:wno .3s}
 @keyframes wno{50%{transform:scale(1.5)}}.wpad .wn{transform-box:fill-box;transform-origin:center}
 .gsh{display:block}.gsh rect{fill:var(--leg);stroke:var(--paper);stroke-width:1.5}
@@ -286,6 +288,8 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:280px}
 .pad{aspect-ratio:1.25;border-radius:20px;border:4px solid transparent;opacity:.45;transition:opacity .1s,transform .1s}
 .pad.lit{opacity:1;transform:scale(1.06);border-color:var(--ink)}
+.pad.hint{box-shadow:0 0 0 5px var(--kick);animation:padhint .45s 2}
+@keyframes padhint{50%{transform:scale(1.14)}}
 .pad:not(:disabled){opacity:.8}
 .pad:not(:disabled):active{opacity:1;transform:scale(.96)}
 .picks{display:flex;flex-direction:column;gap:8px}
@@ -336,6 +340,8 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .panel.boss{border:3px solid #d12}.panel.boss .em .px{height:1.5em}.em.shade .px{filter:brightness(0) opacity(.75)!important}
 .pop{position:absolute;left:50%;top:0;transform:translateX(-50%);font-family:var(--display);font-size:1.7rem;color:#ff3b3b;-webkit-text-stroke:1px #fff;pointer-events:none;animation:pop 1s forwards}
 @keyframes pop{0%{opacity:0;top:20px}20%{opacity:1}100%{opacity:0;top:-34px}}
+@keyframes popq{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pad.hint{animation:none}.pop{animation:popq 1.2s forwards}}
 .sndb{border:1px solid var(--rule);background:var(--chip);border-radius:999px;font-size:1.1rem;width:40px;height:40px;flex:none}
 /* the top of the battle sheet: the hero and the dragon stand on the left, the monster on the right; its name and たいりょく go below */
 .bhead{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center;text-align:left;margin-bottom:-6px}
@@ -981,7 +987,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-26 18:04";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-28 08:35";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -1879,7 +1885,10 @@ async function gameMemory(A,lv){
   A.querySelector("#mt").innerHTML="<b>おなじ じゅんばんで タップ!</b>"+spk("おなじ じゅんばんで タップ!"); pads.forEach(b=>b.disabled=false);
   let ok=0;
   for(const want of seq){const hit=await new Promise(res=>{pads.forEach(b=>b.onclick=()=>res(+b.dataset.p));});
-    pads[hit].classList.add("lit"); setTimeout(()=>pads[hit].classList.remove("lit"),200); if(hit!==want)break; ok++;}
+    pads[hit].classList.add("lit"); setTimeout(()=>pads[hit].classList.remove("lit"),200);
+    // after a slip, the pad that was right lights up once, slowly, so the child sees what the order was (2026-12-27)
+    if(hit!==want){pads.forEach(b=>{b.disabled=true;b.onclick=null;}); await wait(300); A.querySelector("#mt").innerHTML="<b>ここ だったよ</b>"; pads[want].classList.add("lit","hint"); await wait(1000); pads[want].classList.remove("lit","hint"); break;}
+    ok++;}
   pads.forEach(b=>{b.disabled=true;b.onclick=null;}); A.querySelector("#mt").innerHTML=`<b>${ok===len?"ぜんぶ おぼえた!":ok?ok+"こ できた!":"おしい!"}</b>`; await wait(900);
   return clamp(ok/len,.2,1);
 }
@@ -1935,12 +1944,22 @@ function writePick(n){const sk=skillOf("write"), open=W_ORDER.slice(0,clamp(10+s
 const writeSay=c=>{const w=WORDS.find(x=>x[1][0]===c); return w?`${c}。${w[1]}の ${c}。1から じゅんばんに なぞろう`:`${c}。1から じゅんばんに なぞろう`;};
 function writeLetter(A,c,mem,head){return new Promise(done=>{
   const say=writeSay(c), D=KV[c], NS="http://www.w3.org/2000/svg";
-  A.innerHTML=`<p class="muted ttsl">${head}${spk(say)}</p><p style="margin:0"><b>「${c}」を なぞろう</b></p><svg class="wpad${mem?" mem":""}" id="wpad" viewBox="0 0 109 109" role="img" aria-label="${c} を なぞる ところ">${D.map(d=>`<path class="wg" d="${d}"/>`).join("")}${D.map((d,i)=>`<path class="wd" id="wd${i}" d="${d}" style="display:none"/>`).join("")}<path class="wc" id="wc" d=""/><circle class="wn" id="wn" r="7"/><text class="wt" id="wt"></text></svg><p class="muted" id="wmsg" style="margin:0">${mem?"おもいだして かいて みよう":"あかい まるから はじめるよ"}</p>`;
+  A.innerHTML=`<p class="muted ttsl">${head}${spk(say)}</p><p style="margin:0"><b>「${c}」を なぞろう</b></p><svg class="wpad${mem?" mem":""}" id="wpad" viewBox="0 0 109 109" role="img" aria-label="${c} を なぞる ところ">${D.map(d=>`<path class="wg" d="${d}"/>`).join("")}${D.map((d,i)=>`<path class="wd" id="wd${i}" d="${d}" style="display:none"/>`).join("")}<path class="wc" id="wc" d=""/><circle class="wn" id="wn" r="7"/><text class="wt" id="wt"></text><path class="wx" id="wx" d=""/></svg><div class="wbar"><p class="muted" id="wmsg" style="margin:0">${mem?"おもいだして かいて みよう":"あかい まるから はじめるよ"}</p><button type="button" class="ghost wdemo" id="wdemo">おてほん</button></div>`;
   if(ttsAutoQ())ttsSay(say);
   const S=A.querySelector("#wpad"), cur=S.querySelector("#wc"), dot=S.querySelector("#wn"), num=S.querySelector("#wt"), msg=A.querySelector("#wmsg");
   let si=0, pts=[], k=0, len=0, down=false, out=false, slips=0, idle=0, over=false;
-  const end=r=>{if(over)return; over=true; clearTimeout(idle); S.onpointerdown=S.onpointermove=S.onpointerup=S.onpointercancel=null; done(r);};
-  const tick=()=>{clearTimeout(idle); idle=setTimeout(()=>end({slips,part:si/D.length}),30000);};
+  // おてほん (2026-12-27): a line draws itself stroke by stroke, in order. Watching a moving model and then copying it helped 5-6 year olds
+  // write letters (Vinter & Chartrel 2010). It plays by itself the first 3 times a letter is met, once a stroke after a slip or after 6 seconds
+  // with no start, and whenever the button is pressed. Touches are ignored while it plays.
+  const wx=S.querySelector("#wx"), wbtn=A.querySelector("#wdemo"); let busy=false, nudge=0, helped={}, slipAt=-1, anim=null;
+  const playDemo=async(from,to)=>{if(busy||over)return; busy=true; clearTimeout(nudge); down=false; const was=msg.textContent; msg.textContent="みててね";
+    for(let i=from;i<to&&!over;i++){wx.setAttribute("d",D[i]); const L=wx.getTotalLength(); wx.style.strokeDasharray=`${L} ${L+20}`; if(anim)anim.cancel(); anim=null;
+      if(drQuiet()||!wx.animate){wx.style.strokeDashoffset="0"; await wait(800);}
+      else{const ms=clamp(Math.round(L*9),500,1300); wx.style.strokeDashoffset="0"; anim=wx.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:ms,easing:"ease-in-out"}); await wait(ms+250);}}
+    if(anim)anim.cancel(); anim=null; wx.setAttribute("d",""); if(!over){msg.textContent=was==="みててね"?"あかい まるから はじめるよ":was; busy=false; tick();}};
+  const help=()=>{if(helped[si]||busy||over)return; helped[si]=1; if(mem)S.classList.remove("mem"); playDemo(si,si+1);};
+  const end=r=>{if(over)return; over=true; clearTimeout(idle); clearTimeout(nudge); if(anim)anim.cancel(); S.onpointerdown=S.onpointermove=S.onpointerup=S.onpointercancel=null; if(wbtn)wbtn.onclick=null; done(r);};
+  const tick=()=>{clearTimeout(idle); idle=setTimeout(()=>end({slips,part:si/D.length}),30000); clearTimeout(nudge); nudge=setTimeout(()=>{if(!down&&k===0)help();},6000);};
   const at=e=>{const r=S.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*109,(e.clientY-r.top)/r.height*109];};
   const far=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
   const show=()=>{const p=pts[k]; dot.setAttribute("cx",p[0]); dot.setAttribute("cy",p[1]); num.setAttribute("x",p[0]); num.setAttribute("y",p[1]+3.2); num.textContent=k?"":si+1; cur.style.strokeDasharray=`${len*k/(pts.length-1)} ${len+20}`;};
@@ -1948,11 +1967,13 @@ function writeLetter(A,c,mem,head){return new Promise(done=>{
   const move=e=>{const p=at(e); let adv=false; while(k<pts.length-1&&far(p,pts[k+1])<15){k++; adv=true;}
     if(adv)show();
     if(k>=pts.length-1){down=false; S.querySelector("#wd"+si).style.display=""; cur.setAttribute("d",""); si++; sfx("go"); if(si>=D.length){dot.style.display="none"; num.textContent=""; return end({slips,part:1});} return start();}
-    const d=Math.min(far(p,pts[k]),far(p,pts[k+1])); if(d>26&&!out){out=true; slips++; msg.textContent="せんの うえを ゆっくり なぞろう"; if(mem&&slips>=2)S.classList.remove("mem");} else if(d<15)out=false;};
-  S.onpointerdown=e=>{e.preventDefault(); tick(); if(far(at(e),pts[k])>18){S.classList.remove("off"); void S.getBoundingClientRect(); S.classList.add("off"); msg.textContent="あかい まるから はじめるよ"; return;} down=true; out=false; try{S.setPointerCapture(e.pointerId);}catch(x){} };
-  S.onpointermove=e=>{if(!down)return; e.preventDefault(); tick(); move(e);};
-  S.onpointerup=S.onpointercancel=()=>{down=false;};
-  start(); tick();});}
+    const d=Math.min(far(p,pts[k]),far(p,pts[k+1])); if(d>26&&!out){out=true; slips++; slipAt=si; msg.textContent="せんの うえを ゆっくり なぞろう"; if(mem&&slips>=2)S.classList.remove("mem");} else if(d<15)out=false;};
+  S.onpointerdown=e=>{e.preventDefault(); if(busy)return; tick(); if(far(at(e),pts[k])>18){S.classList.remove("off"); void S.getBoundingClientRect(); S.classList.add("off"); msg.textContent="あかい まるから はじめるよ"; return;} down=true; out=false; try{S.setPointerCapture(e.pointerId);}catch(x){} };
+  S.onpointermove=e=>{if(!down||busy)return; e.preventDefault(); tick(); move(e);};
+  S.onpointerup=S.onpointercancel=()=>{down=false; if(slipAt===si&&!over){slipAt=-1; help();}};
+  if(wbtn)wbtn.onclick=()=>{if(mem)S.classList.remove("mem"); playDemo(si,D.length);};
+  start(); tick();
+  const seen=st.wrote&&Number.isInteger(st.wrote[c])?st.wrote[c]:0; if(!mem&&seen<3)playDemo(0,D.length);});}
 async function gameWrite(A,lv){
   const L=writePick(2), sk=skillOf("write"); let sum=0; if(!st.wrote||typeof st.wrote!=="object"||Array.isArray(st.wrote))st.wrote={};
   for(let i=0;i<L.length;i++){const c=L[i], r=await writeLetter(A,c,i===1&&sk>=5,`じを かく ${i+1} / ${L.length}`);
