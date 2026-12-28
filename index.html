@@ -575,12 +575,13 @@ const NEW_RULES="2026-11-24", COIN_FADE_AT=500, GIFT_P=.35, WEEK_DAYS=3;
 // A "1 coin after 40 days" step was added on 2026-12-05 and taken out the same day, before it ever applied: COIN_FADE_AT already thins the coins out,
 // and a step the app takes by itself went against "a grown-up decides, never the app".
 const GS_P=.35;
-// よるは バトルを おやすみ (2026-12-19; from 21 instead of 20 since 2026-12-23): from NIGHT_FROM (a grown-up can pick 19-21 or turn it off: st.night, 0 = off) until 6 in the morning the app
+// よるは バトルを おやすみ (2026-12-19; from 21 instead of 20 since 2026-12-23, from 21:30 since 2026-12-28): from NIGHT_FROM (hours, 21.5 = 21:30; a grown-up can pick 19-21:30 or turn it off: st.night, 0 = off) until 6 in the morning the app
 // offers no battle, so the night records end the day instead of starting a game. Screens close to bedtime delay children's sleep (Hale & Guan 2015).
 // Tickets wait for the morning; nothing is lost.
-const NIGHT_FROM=21, NIGHT_TO=6, NIGHT_OPTS=[19,20,21,0];
-const nightFrom=()=>st.night===0?null:Number.isInteger(st.night)&&st.night>=17&&st.night<=23?st.night:NIGHT_FROM;
-const nightNow=()=>{const f=nightFrom(); if(f===null)return false; const h=new Date().getHours(); return h>=f||h<NIGHT_TO;};
+const NIGHT_FROM=21.5, NIGHT_TO=6, NIGHT_OPTS=[19,20,21,21.5,0];
+const nightFrom=()=>st.night===0?null:Number.isInteger(st.night*2)&&st.night>=17&&st.night<=23.5?st.night:NIGHT_FROM;
+const nightNow=()=>{const f=nightFrom(); if(f===null)return false; const d=new Date(), h=d.getHours()+d.getMinutes()/60; return h>=f||h<NIGHT_TO;};
+const hourTxt=f=>Number.isInteger(f)?`${f}じ`:`${Math.floor(f)}じはん`;
 // A question for the grown-up to ask at bedtime (talk together; no coins).
 // [question, what the grown-up can ask next]: open questions about what happened and how it felt (Van Bergen et al. 2009).
 const TALKS=[["きょう いちばん たのしかった ことは なに?","どうして たのしかったの?"],["きょう むずかしかった ことは あった?","その とき どう したの?"],["きょう だれに やさしく できた?","あいては どんな かお してた?"],["あした やって みたい ことは なに?","どう やったら できそう?"],["きょう がんばった ことは なに?","どんな ふうに がんばったの?"],["きょう わらった ことは なに?","だれと いっしょ だった?"],["「ありがとう」って おもった ことは?","その とき どんな きもち だった?"],["きょう はじめて した ことは ある?","やって みて どう だった?"],["いま いちばん すきな ものは なに?","どんな ところが すき?"],["きょう くやしかった ことは あった?","そうか、くやしかったね。つぎは どう したい?"]];
@@ -1001,7 +1002,9 @@ let loadRaw=lsGet(LS), loadNote=null;
   if(d){st=Object.assign(st,d);if(!st.days||typeof st.days!=="object")st.days={};if(!st.equip||typeof st.equip!=="object")st.equip={};if(!st.stamps||typeof st.stamps!=="object")st.stamps={};if(!st.moods||typeof st.moods!=="object")st.moods={};if(!st.miss||typeof st.miss!=="object")st.miss={};if(!Array.isArray(st.badges))st.badges=[];}}
 ["calm","peace","talk","skill","kw","cprac"].forEach(k=>{if(!st[k]||typeof st[k]!=="object")st[k]={};});
 // The night start moved from 20 to 21 on 2026-12-23: an earlier choice of 19 or 20 moves to 21 once (night21), later choices stay as picked.
+// It moved again to 21:30 on 2026-12-28: an earlier 19, 20 or 21 moves to 21:30 once (night215), later choices stay as picked.
 if(!st.night21){if(st.night===19||st.night===20)st.night=21; st.night21=1;}
+if(!st.night215){if(st.night===19||st.night===20||st.night===21)st.night=21.5; st.night215=1;}
 // Saved data of the wrong shape (a future bug, or a file from another app) used to blank the screen (2026-12-19): a day keeps only a list of record names,
 // counters become whole numbers in a sane range, a stamp is one of the three stamps, and a feeling is a word.
 {const okK=k=>/^\d{4}-\d\d-\d\d$/.test(k), D=st.days; st.days={};
@@ -1633,7 +1636,7 @@ const adult=()=>Date.now()<adultUntil;
 const mdhm=ms=>{const d=new Date(+ms); return isNaN(d)?"":`${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;};
 const dataInfo=d=>{const days=d&&d.days&&typeof d.days==="object"?d.days:{}, ks=Object.keys(days).filter(k=>(days[k]||[]).length).sort(); return {n:ks.length,last:ks[ks.length-1]||"-",stage:+(d&&d.stage)||0};};
 const SNAPS=[[LS_UNDO,s=>(s.why==="reset"?"ぜんぶ消す":s.why==="today"?"きょうの記録を消す":s.why==="soccer"?"サッカーの きろくを けす":"データを戻す")+"直前のデータ"],[LS_BAK,()=>"その日に最初に開いたときのデータ"],[LS_BAK2,()=>"その前に開いた日の、最初のデータ"],[LS_WK1,()=>"1週間ごとの控え (新しいほう)"],[LS_WK2,()=>"1週間ごとの控え (古いほう)"]];
-const nightTxt=()=>{const f=nightFrom(); return f===null?"よるの バトル おやすみ: オフ":`よるの バトル おやすみ: ${f}じ から あさ ${NIGHT_TO}じ まで`;};
+const nightTxt=()=>{const f=nightFrom(); return f===null?"よるの バトル おやすみ: オフ":`よるの バトル おやすみ: ${hourTxt(f)} から あさ ${NIGHT_TO}じ まで`;};
 // サッカーの きろくを 1つずつ けす (a typo such as 100 could only be taken back while it was the last one)
 function soccerAdult(){const rows=DRILLS.map(d=>{const L=dlog(d.id); if(!L.length)return ""; const from=Math.max(0,L.length-10);
     return `<p style="margin:.5em 0 .2em">${d.e} ${d.n}</p><ul class="snaps">${L.slice(from).map((x,j)=>`<li><span>${esc(x[0]).replace(/-/g,"/")} ・ ${+x[1]||0}${d.u}</span><button class="ghost" type="button" data-sdel="${d.id}:${from+j}">けす</button></li>`).reverse().join("")}</ul>`;}).join("");
