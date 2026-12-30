@@ -845,12 +845,15 @@ function drPicArt(n,crack){if(!n)return drArt(0,crack); const A=DR_ANI[n], f=drC
 // A film that is redrawn needs a new MOV_BOX name here and in sw.js, or phones keep the old one.
 const MOV_BOX="power-note-movie-v1", MOV_AT=[0,3200,1600,1400,1400], MOV_NM=["","うまれた とき","こどもに なった とき","おとなに なった とき","でんせつに なった とき"]; // MOV_AT: ms until the new shape appears
 const movURL=[], movTry=[];
+// Films made with HyperFrames (2026-12-30, tools/hf_patch.py): boss<n> = the weekend boss comes down as a shadow and the light shows who it is (about 3 s),
+// grad = the book's badge lands and petals fall (about 4.5 s). MOV_X: ms until the moment the sound goes with (the landing).
+const MOV_X={boss:1000,grad:1250};
 function movLoad(n){return movTry[n]||(movTry[n]=(async()=>{const u=`movie/${n}.mp4`; let box=null, r=null;
   try{box=await caches.open(MOV_BOX); r=await box.match(u);}catch(e){}
   if(!r){r=await fetch(u); if(r.status!==200)throw new Error("movie"); if(box)try{await box.put(u,r.clone());}catch(e){}}
   return movURL[n]=URL.createObjectURL(new Blob([await r.blob()],{type:"video/mp4"}));})().catch(()=>{movTry[n]=null; return "";}));}
 // the films already earned, and the next one, one after another; then the ball drills'
-async function movAhead(){if(st.dragon)for(let n=1;n<=Math.min(4,drStage()+1);n++)if(!movURL[n])await movLoad(n); for(const id in DEMO)if(!movURL[id])await movLoad(id);}
+async function movAhead(){if(st.dragon)for(let n=1;n<=Math.min(4,drStage()+1);n++)if(!movURL[n])await movLoad(n); for(const id in DEMO)if(!movURL[id])await movLoad(id); for(const k of ["boss"+bossIdx(),"grad"])if(!movURL[k])await movLoad(k);}
 // おてほん: movie/<drill id>.mp4 shows a ball drill, over and over without sound, only when asked for. It opens inside the drill's sheet,
 // so a number already typed and the running clock stay, and the child can move along with it.
 const DEMO={touch:"ボールの うえを、あしの うらの まえの ほうで みぎ ひだり こうごに タッチする どうが",
@@ -864,10 +867,10 @@ function demoTap(t){const id=t.dataset.demo, box=$("#demoBox"); if(!box||!DEMO[i
   if(movURL[id])play(movURL[id]); else movLoad(id).then(play);}
 const movCard=n=>movURL[n]&&!drQuiet()?`<div class="drmov" id="drMov" aria-hidden="true">${drArt(n)}</div>`:`<div class="drpic" style="margin:10px auto" aria-hidden="true">${drArt(n)}</div>`;
 // Call right after sheet(), inside the tap. The fanfare waits for the new shape; without a film it plays at once.
-function movPlay(n){const el=$("#drMov"); if(!el||!movURL[n])return sfx("win");
-  const v=document.createElement("video"); let done=false; const fail=()=>{if(done)return; done=true; v.remove(); if(el.isConnected)sfx("win");};
+function movPlay(n,snd){snd=snd||"win"; const at=typeof n==="number"?MOV_AT[n]:(MOV_X[String(n).replace(/\d+$/,"")]||0);const el=$("#drMov"); if(!el||!movURL[n])return sfx(snd);
+  const v=document.createElement("video"); let done=false; const fail=()=>{if(done)return; done=true; v.remove(); if(el.isConnected)sfx(snd);};
   v.muted=true; v.playsInline=true; v.setAttribute("muted",""); v.setAttribute("playsinline",""); v.src=movURL[n];
-  v.addEventListener("playing",()=>{if(done)return; done=true; el.classList.add("on"); setTimeout(()=>{if(el.isConnected)sfx("win");},MOV_AT[n]);});
+  v.addEventListener("playing",()=>{if(done)return; done=true; el.classList.add("on"); setTimeout(()=>{if(el.isConnected)sfx(snd);},at);});
   v.addEventListener("error",fail); setTimeout(fail,2500); el.appendChild(v); const q=v.play(); if(q)q.catch(fail);}
 // そだちかた: a picture of a shape the dragon already had shows its film again
 function movShow(n){if(!(n>=1&&n<=drStage()))return;
@@ -988,7 +991,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-28 08:35";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-30 12:04";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -1249,11 +1252,11 @@ function gradPanel(){const all=gradAll(), got=all.filter(id=>gradOn(id)).sort((a
     ${rest.length?`<h3 style="margin:.8em 0 .2em">${cpIm("bud",28)} もうすぐ そつぎょう</h3><ul class="unl">${rest.slice(0,3).map(row).join("")}</ul>
       ${rest.length>3?`<details><summary class="muted">ほかも みる (${rest.length-3}こ)</summary><ul class="unl">${rest.slice(3).map(row).join("")}</ul></details>`:""}`:""}
     <p class="muted" style="margin:.6em 0 0">そつぎょう したら コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ⭐ や カレンダーにも のこるよ。</p></section>`;}
-function gradSheet(ids){ids=ids.filter(id=>gradOn(id)); if(!ids.length)return; sfx("win");
-  sheet(`${shead("そつぎょう おめでとう!",`そつぎょう おめでとう! ${ids.map(id=>`${gradNm(id)}を ${gradInfo(id).total}にち つづけたね。もう からだが おぼえて いるよ。`).join(" ")} ひとりで できる ほんに のったよ。これからは コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ほしや カレンダーにも のこるよ。`)}<div class="glyph">${ids.map(id=>ACT[id].e).join(" ")}</div>
+function gradSheet(ids){ids=ids.filter(id=>gradOn(id)); if(!ids.length)return; const fv=!!movURL.grad&&!drQuiet(); if(!fv)sfx("win");
+  sheet(`${shead("そつぎょう おめでとう!",`そつぎょう おめでとう! ${ids.map(id=>`${gradNm(id)}を ${gradInfo(id).total}にち つづけたね。もう からだが おぼえて いるよ。`).join(" ")} ひとりで できる ほんに のったよ。これからは コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ほしや カレンダーにも のこるよ。`)}${fv?`<div class="drmov" id="drMov" aria-hidden="true"><div class="glyph">${kim("ehon")}</div></div>`:""}<div class="glyph">${ids.map(id=>ACT[id].e).join(" ")}</div>
     ${ids.map(id=>`<p><b>${gradNm(id)}を ${gradInfo(id).total}にち つづけたね。もう からだが おぼえて いるよ。</b></p>`).join("")}
     <p>「ひとりで できる ほん」に のったよ。これからは コインは でないけど、きろくは これまでどおり できるよ。ドラゴンの ⭐ や カレンダーにも のこるよ。</p>
-    <button class="primary" type="button" data-close="">やったー!</button>`);}
+    <button class="primary" type="button" data-close="">やったー!</button>`); if(fv)movPlay("grad");}
 function realNow(){const q=st.real.q, own=st.real.custom||[], pool=REAL.concat(own); if(q.length)return q[0]; return pool[(Math.floor(new Date(today()+"T12:00:00").getTime()/864e5)+(+st.real.done[today()]||0))%pool.length];}
 function realPanel(){const n=+st.real.done[today()]||0;
   return `<section class="panel real"><div class="row2"><h2>おうちで やってみよう</h2><span class="muted">あたま +2</span></div>
@@ -1368,7 +1371,7 @@ function bossPanel(g,b){
   const pw=`<p class="weak">こんしゅうの きろく <b>${n}こ</b> → ボスへの こうげき <b>${mul.toFixed(1)}ばい</b></p>`;
   if(won)return `<section class="panel boss"><div class="row2"><h2>しゅうまつボス</h2><span class="muted">こんしゅう</span></div><div class="foe"><div class="em" aria-hidden="true">🏆</div><div><div class="big">${f.n}を たおした!</div><div class="muted">モンスターずかんに のこったよ! らいしゅうの どようびに あたらしい ボスが くるよ。</div></div></div></section>`;
   if(!isWeekend())return `<section class="panel boss"><div class="row2"><h2>しゅうまつボス</h2><span class="muted">ど・にち に くる</span></div><div class="foe"><div class="em shade" aria-hidden="true">${f.e}</div><div><div class="big">??? が ちかづいている…</div><div class="muted">たいりょく ${f.hp}</div></div></div>${pw}<p class="muted" style="margin:0">${need?"どようびに あえるよ。たのしみに まとう!":"この ちょうしなら かてそう! どようびを まとう"}</p></section>`;
-  return `<section class="panel boss"><div class="row2"><h2>しゅうまつボス</h2><span class="muted">きょう あらわれた!</span></div><div class="foe"><div class="em" aria-hidden="true">${f.e}</div><div><div class="big">${f.n}</div><div class="muted">たいりょく ${f.hp}</div></div></div>
+  return `<section class="panel boss"><div class="row2"><h2>しゅうまつボス</h2><span class="muted">きょう あらわれた!</span></div><div class="foe"><div class="em" id="bossNow" aria-hidden="true">${f.e}</div><div><div class="big">${f.n}</div><div class="muted">たいりょく ${f.hp}</div></div></div>
     <p class="weak">よわい ところ: <b>${WK[f.w][0]} ${WK[f.w][1]}</b></p>${pw}
     <p class="muted">${need?"つよい ボス! ミニゲームを がんばろう":"いまの ちからなら かてそう!"}</p>
     <p><b>かつと ${coinSVG} ${coinWin(st.stage)*3}コイン と ${TICKET} チケット ${BOSS_TIX}まい!</b></p>
@@ -1376,6 +1379,12 @@ function bossPanel(g,b){
     <p class="muted" style="margin:.6em 0 0">1にち 1かいは チケットなしで たたかえるよ。</p></section>`;
 }
 const cap=()=>BOSS_CAP-weekCount();
+// しゅうまつボスの とうじょう: once a week, when the battle tab first shows the boss that came today. Only with the film already kept and motion allowed;
+// otherwise the panel alone, as before. Never inside a battle, never at night (the panel is not there then).
+function bossIntro(){const k="boss"+bossIdx(); if(tab!=="battle"||!$("#bossNow")||st.bossSeen===weekKey()||!movURL[k]||drQuiet()||$("#ov").innerHTML)return;
+  const f=bossOf(); st.bossSeen=weekKey(); save();
+  sheet(`${shead(`${f.n}が あらわれた!`,`${f.n}が あらわれた! よわい ところは ${WK[f.w][1]}だよ。`)}<div class="drmov" id="drMov" aria-hidden="true">${f.e}</div><p class="weak">よわい ところ: <b>${WK[f.w][0]} ${WK[f.w][1]}</b></p><button class="primary" type="button" data-close="">よし、がんばるぞ!</button>`);
+  movPlay(k,"big");}
 function viewBattle(g){
   if(nightNow()){const say=`バトルは おやすみ。よるは モンスターも ねむって いるよ。チケットは なくならないから、あしたの あさ ${NIGHT_TO}じから また たたかえるよ。`;
     return `<section class="panel" style="text-align:center"><div class="row2"><h2>🌙 バトルは おやすみ</h2>${spk(say)}</div><p>よるは モンスターも ねむって いるよ。<br>チケットは なくならないから、あしたの あさ ${NIGHT_TO}じから また たたかえるよ。</p>${st.dragon&&st.dragon.hatched?`<p><b>${drNm()}「おやすみ、また あした!」</b></p>`:""}${ticketBox(g,"")}<button class="primary" type="button" data-go="home">きょうは おしまい</button></section>`;}
@@ -1562,7 +1571,7 @@ function render(){
 }
 function go(t){ttsStop(); if(t==="rec"&&tab!=="rec"){recSlot=null;recMore=false;} if(t==="cal"&&tab!=="cal")calOff=0; const toDr=t==="dragon"&&tab!=="dragon";
   if(t==="dragon"&&tab!=="dragon"){drSay=""; drTap=0; drGreet=false; const D=st.dragon; if(D){const y=new Date(); y.setDate(y.getDate()-1); drGreet=!!(D.seen&&D.seen<dkey(y)); if(D.seen!==today()){D.seen=today(); save();}}}
-  drawn(); tab=t;render();window.scrollTo(0,0); if(toDr)drLearnShow();}
+  drawn(); tab=t;render();window.scrollTo(0,0); if(toDr)drLearnShow(); if(t==="battle")bossIntro();}
 
 /* ---------- overlays ---------- */
 const ov=$("#ov");
@@ -2414,7 +2423,7 @@ dailyCopy(asState(loadRaw));
 {const t=today(), ks=Object.keys(st.days).filter(k=>k<t&&(st.days[k]||[]).some(id=>ACT[id])).sort(), last=ks[ks.length-1];
   if(last&&!(st.days[t]||[]).length&&st.hello!==t&&(new Date(t+"T12:00:00")-new Date(last+"T12:00:00"))/864e5>=3){st.hello=t; save();
     sheet(`<div style="max-width:150px;margin:0 auto;width:100%">${heroSVG(calc().lv)}</div><div class="big">おかえり! まってたよ</div><p>また いっしょに がんばろう!</p><button class="primary" type="button" data-close="">ただいま!</button>`);}}
-if(st.gradNew.length&&!$("#ov").innerHTML){const ids=st.gradNew; st.gradNew=[]; save(); gradSheet(ids);}
+if(st.gradNew.length&&!$("#ov").innerHTML){const ids=st.gradNew, show=()=>{if($("#ov").innerHTML)return; st.gradNew=[]; save(); gradSheet(ids);}; if(drQuiet())show(); else Promise.race([movLoad("grad"),new Promise(r=>setTimeout(r,1500))]).then(show);}
 
 // The app can stay open in the background overnight: when it comes back on a new day, take the daily copy and draw the new day.
 let shownDay=today();
