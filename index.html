@@ -172,7 +172,11 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 .drstar{white-space:nowrap;line-height:1;flex:none}.drstar .ej{width:14px;height:14px;vertical-align:0}.drstar .off{opacity:.25;filter:grayscale(1)}
 .drh{margin:.3em 0 0;font-size:1rem}.drnew{text-align:left;align-items:center}
 .drsay,.drglad,.drnew>span:first-child,.drh+.unl li>span:first-child{word-break:keep-all;overflow-wrap:anywhere}
-.drbr{margin-top:8px}.drbr.on{border-color:var(--good);color:var(--good)}
+.drbr{margin-top:8px}
+.drfq{margin:.2em 0 .4em}.drfoods{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.drfood{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;padding:6px 2px;border:2px solid var(--rule);border-radius:14px;background:var(--chip);color:inherit;font:inherit;font-size:.78rem;line-height:1.2}
+.drfood.fav{border-color:var(--heart)}.drfood i{position:absolute;top:2px;right:5px;font-style:normal;color:var(--heart)}
+.drfood.off{opacity:.55;border-style:dashed}.drfood.off b{font-size:1.5rem;line-height:30px}.foodim{image-rendering:pixelated;height:auto;max-width:100%}.drbr.on{border-color:var(--good);color:var(--good)}
 /* breathing with the dragon: in for 3 s, out for 4 s (BR_IN, BR_OUT) */
 .brbox{position:relative;width:200px;height:200px;margin:0 auto;display:flex;align-items:center;justify-content:center}
 .brc{position:absolute;inset:22px;border-radius:50%;background:var(--soft);border:3px solid var(--good);transform:scale(.8);transition:transform 1s ease-in-out}
@@ -901,10 +905,27 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!drT&&$("
 // flies in one after another; the treat is a cake that comes down from above. A scene is about 2 to 3 seconds and never blocks a button: the next tap starts the next one.
 // EAT[stage] = [jump frame, its mouth x,y, smile frame, its mouth x,y, hand x,y], in dots from the top left of the picture. All but the baby hold food on the left.
 const EAT=[null,[7,16,14,8,16,18,24,24],[9,10,14,7,10,19,8,23],[7,20,16,8,20,24,18,32],[9,18,18,7,18,23,16,34]];
-const EAT_CO={k:"#04044a",b:"#7a4a22",g:"#4caf50",R:"#ee2f45",r:"#b81f3a",W:"#ffffff",c:"#fff3d0",O:"#c9752f",o:"#96501f",Y:"#ffd34f",H:"#ff5d8f",S:"#c4cbd8"};
+const EAT_CO={k:"#04044a",b:"#7a4a22",g:"#4caf50",R:"#ee2f45",r:"#b81f3a",W:"#ffffff",c:"#fff3d0",O:"#c9752f",o:"#96501f",Y:"#ffd34f",H:"#ff5d8f",S:"#c4cbd8",y:"#e0a21c",B:"#5aa9e6",n:"#2f6fb0",P:"#9b59c9",p:"#6c2f8a",G:"#2e7d32",Q:"#ff9a3c"};
 const EAT_AP=["....b.gg.","....bggg.",".kkkbkkk.","kRRRbRRRk","kRWRRRRRk","kRWRRRRrk","kRRRRRRrk","kRRRRRrrk",".kRRRrrk.","..kkkkk.."], EAT_HT=[".H.H.","HHHHH",".HHH.","..H.."], EAT_ST=["..Y..","..W..","YWWWY","..W..","..Y.."];
+// Kinds of food (2026-12-31 take さん「餌の種類を増やして」): the child picks what to give. All of them count as one piece of food (same growth, same power);
+// a bigger dragon can eat more kinds, and each day one of them is its favourite (only more hearts and other words). Hand-placed dots like the apple.
+// bake = the colours it turns when the dragon cooks it with its fire (the third piece of every three); a food without one is caught in the air instead.
+const FOODS=[{id:"apple",nm:"りんご",at:1,S:EAT_AP,bake:{R:"O",r:"o",W:"Y",g:"b"},cr:["R","c","R"]},
+  {id:"banana",nm:"バナナ",at:1,S:["........kb", ".......kYk", "......kYYk", "......kYyk", ".....kYYyk", "...kkYYyyk", "kkkYYYYyk.", "kYYYYYyyk.", ".kyyyyyk..", "..kkkkk..."],bake:0,cr:["Y","c","y"]},
+  {id:"berry",nm:"いちご",at:1,S:["..g.g.g..", ".GgggggG.", ".kkgGgkk.", "kRRRgRRRk", "kRYRRRYRk", "kRWRYRRrk", ".kRRRRYk.", ".kRYRRrk.", "..kRrrk..", "...kkk..."],bake:0,cr:["R","Y","R"]},
+  {id:"fish",nm:"さかな",at:2,S:["...kkkk......", "..kBBBBk..kk.", ".kBWkBBBk.kBk", "kBBkkBBBBkBBk", "kBBBBBBBBBnBk", ".knnBBBBnk.kk", "..kknnnnk....", "....kkkk....."],bake:{B:"O",n:"o",W:"Y"},cr:["B","W","n"]},
+  {id:"grape",nm:"ぶどう",at:2,S:["....bgg..", "...kbk...", ".kkPkPkk.", "kPWPkPWPk", "kPPpkPPpk", ".kkPkPkk.", ".kPWPkPpk", ".kPPpkppk", "..kkPkk..", "...kpk...", "....k...."],bake:0,cr:["P","p","P"]},
+  {id:"meat",nm:"おにく",at:3,S:["..kkkkk...", ".kOOOOOk..", "kOOcOOOOk.", "kOcOOOOOk.", "kOOOOOOok.", "kOOOOOook.", ".kOOOooWW.", "..kkkkWkWW", "......kWWk", ".......kk."],bake:{O:"o",c:"O"},cr:["O","c","o"]},
+  {id:"corn",nm:"とうもろこし",at:3,S:["..kkk...", ".kYyYk..", ".kyYyk..", ".kYyYk..", "GkyYykG.", "GkYyYkG.", "gGkyYkGg", "gGkYkGg.", "..gGkGg.", "...gGg.."],bake:{Y:"O",y:"o"},cr:["Y","y","c"]},
+  {id:"rainbow",nm:"にじいろ フルーツ",at:4,S:["....b.g..", "....bgg..", "..kkbkk..", ".kRRRRRk.", "kQWQQQQQk", "kYWYYYYYk", "kgggggggk", "kBBBBBBnk", ".kPPPPpk.", "..kkkkk.."],bake:0,cr:["R","Y","B"]}];
+const foodOf=id=>FOODS.find(f=>f.id===id)||FOODS[0], drFoods=()=>FOODS.filter(f=>f.at<=Math.max(1,drStage()));
+function drFav(){const L=drFoods(); let h=0; for(const c of today())h=(h*31+c.charCodeAt(0))%9973; return L[h%L.length].id;}
+const foodURLs={};
+function foodURL(id){if(foodURLs[id])return foodURLs[id]; const S=foodOf(id).S, c=document.createElement("canvas"); c.width=S[0].length; c.height=S.length; const g=c.getContext("2d"); if(!g)return "";
+  S.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=="."){g.fillStyle=EAT_CO[r[i]]; g.fillRect(i,j,1,1);}}); return foodURLs[id]=c.toDataURL();}
+const foodIm=(id,z=3)=>{const S=foodOf(id).S; return `<img class="foodim" alt="" src="${foodURL(id)}" width="${S[0].length*z}" height="${S.length*z}">`;};
 const eatIm=u=>{const im=new Image(); im.src=u; return im;}, eatPic={};
-function eatScene(kind,k){const n=drStage(), A=DR_ANI[n], box=$("#drPic"), img=$("#drPic .drimg"), E=EAT[n]; if(!A||!box||!img||!E)return;
+function eatScene(kind,k,fid){const FD=foodOf(fid), FL=drFoods(), n=drStage(), A=DR_ANI[n], box=$("#drPic"), img=$("#drPic .drimg"), E=EAT[n]; if(!A||!box||!img||!E)return;
   if(drQuiet())return drPlay("eat");
   const M=Math.floor((84-A.w)/2), W=A.w+2*M, H=66, top=H-A.h, cv=document.createElement("canvas"), g=cv.getContext("2d"); if(!g)return drPlay("eat");
   cv.width=W; cv.height=H; cv.className="eatcv"; cv.setAttribute("aria-hidden","true"); cv.style.width=W*DR_DOT+"px"; box.appendChild(cv);
@@ -913,16 +934,17 @@ function eatScene(kind,k){const n=drStage(), A=DR_ANI[n], box=$("#drPic"), img=$
   // --- drawing
   const R=Math.round, dot=(x,y,c,w=1,h=1)=>{g.fillStyle=EAT_CO[c]; g.fillRect(R(x),R(y),w,h);};
   const spr=(S,x,y,map,skip)=>{const w=S[0].length, h=S.length, X=R(x-w/2), Y=R(y-h/2); S.forEach((r,j)=>{for(let i=0;i<w;i++){let c=r[i]; if(c==="."||(skip&&skip(i,j)))continue; dot(X+i,Y+j,(map&&map[c])||c);}});};
-  const BAKED={R:"O",r:"o",W:"Y",g:"b"};
-  const apple=(x,y,o={})=>{let S=EAT_AP; for(let q=((o.turn||0)%4+4)%4;q>0;q--)S=[...S[0]].map((_,i)=>S.map(r=>r[i]).reverse().join("")); // quarter turns
-    const bx=n===1?0:8, d=(i,j)=>Math.hypot(i-bx,j-2); spr(o.bite?S.map((r,j)=>[...r].map((c,i)=>c!=="."&&d(i,j)>=4&&d(i,j)<5?"c":c).join("")):S,x,y,o.baked?BAKED:null,o.bite?(i,j)=>d(i,j)<4:null);};
+  let BAKED=FD.bake||{}, FS=FD.S, CR=FD.cr;
+  const apple=(x,y,o={})=>{let S=FS; for(let q=((o.turn||0)%4+4)%4;q>0;q--)S=[...S[0]].map((_,i)=>S.map(r=>r[i]).reverse().join("")); // quarter turns
+    const bx=n===1?0:S[0].length-1, d=(i,j)=>Math.hypot(i-bx,j-2); spr(o.bite?S.map((r,j)=>[...r].map((c,i)=>c!=="."&&d(i,j)>=4&&d(i,j)<5?"c":c).join("")):S,x,y,o.baked?BAKED:null,o.bite?(i,j)=>d(i,j)<4:null);};
   const star=(x,y,q)=>{if(q<0||q>=1)return; const r=3+q*7; for(let i=0;i<8;i++){const a=i*Math.PI/4+.3; dot(x+Math.cos(a)*r,y+Math.sin(a)*r,i%2?"Y":"W",q<.5?2:1,q<.5?2:1);}};
   const crumbs=(x,y,t,cs)=>{if(t<0||t>520)return; const q=t/1000; for(let i=0;i<6;i++){const vx=(i-2.5)*9+(i%2?4:-4), vy=-26-(i*7)%16; dot(x+vx*q,y+vy*q+190*q*q,cs[i%cs.length]);}};
   const hearts=(t,m=3)=>{for(let i=0;i<m;i++){const q=(t-i*130)/900; if(q<0||q>=1)continue; if(q>.8&&R(t/50)%2)continue; spr(EAT_HT,LM[0]+[-13,15,-2,-19,21][i]+Math.sin(q*6+i)*1.6,LM[1]-4-[2,0,14,-6,8][i]*.6-q*15);}};
   const steam=(x,y,t)=>{if(t<0)return; for(let i=0;i<3;i++){const q=((t/700+i/3)%1); dot(x-3+i*3+Math.sin(q*6+i)*1.2,y-6-q*9,"S",1,q<.6?2:1);}};
   const arc=(a,b,q,h)=>[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q-h*4*q*(1-q)];
   // --- the scenes: seq = the dragon's frames, draw(t) = the rest, hop = [from,to] in the air, bites = when it chews, end = when it has swallowed
-  let seq, draw, hop=null, bites=[], end, ev=[], full=0;
+  let seq, draw, hop=null, bites=[], end, ev=[], full=0; const fav=kind!=="all"&&kind!=="cake"&&FD.id===drFav();
+  if(kind===2&&!FD.bake)kind=0; // only some foods can be cooked
   const chew=(T,m)=>{const q=[]; for(let i=0;i<m;i++){bites.push(T+i*230); q.push([5,150],[4,80]);} return q;};
   if(kind==="cake"){const at=[HD[0]-(n===1?0:1),HD[1]+1], T=700, st=[T+330,T+790,T+1250]; bites=st; end=T+1650; full=1;
     seq=[[6,300],[J,210],[6,120],[L,400],[5,230],[L,230],[5,230],[L,230],[5,630],[L,900]];
@@ -933,15 +955,15 @@ function eatScene(kind,k){const n=drStage(), A=DR_ANI[n], box=$("#drPic"), img=$
     ev=[...st.map(x=>[x,"bite"]),[end,"gulp"]];}
   else if(kind==="all"){const m=Math.max(2,Math.min(6,k)), T=i=>420+i*240, last=T(m-1); end=last+700; full=1; bites=[]; seq=[[6,200],[L,220]];
     for(let i=0;i<m;i++){bites.push(T(i)); seq.push([5,110],[i<m-1?L:5,130]);} seq.push(...chew(last+240,2)); seq.push([L,1000]);
-    draw=t=>{for(let i=0;i<m;i++){const q=(t-T(i)+420)/420; if(q>0&&q<1){const [x,y]=arc([i%2?W+4:-5,H-14],LM,q,18+i%3*4); apple(x,y,{turn:Math.floor(q*6)});} star(LM[0],LM[1],(t-T(i))/200); crumbs(LM[0],LM[1]+2,t-T(i),["R","c","R"]);}
+    draw=t=>{for(let i=0;i<m;i++){const q=(t-T(i)+420)/420; if(q>0&&q<1){const [x,y]=arc([i%2?W+4:-5,H-14],LM,q,18+i%3*4); FS=FL[i%FL.length].S; apple(x,y,{turn:Math.floor(q*6)});} star(LM[0],LM[1],(t-T(i))/200); crumbs(LM[0],LM[1]+2,t-T(i),FL[i%FL.length].cr);}
       const b=t-end-160; if(b>0&&b<420&&fire.complete){const z=b/420; g.save(); g.translate(R(LM[0]-3-z*13),R(LM[1]-z*5)); g.scale(-1,1); const w=R(5+z*6); g.globalAlpha=z>.75?.5:1; g.drawImage(fire,-w/2,-w/3,w,R(w*.7)); g.restore();} hearts(t-end-250,5);};
     ev=[...Array(m).keys()].map(i=>[T(i),"bite"]); ev.push([end+140,"gulp"]);}
   else if(kind===0){const T=560; hop=[T-190,T+190]; end=T+920; seq=[[0,110],[6,T-300],[J,380],[6,90],...chew(T+290,3),[L,900]];
-    draw=t=>{if(t<T){const q=t/T, [x,y]=arc([-5,H-12],[JM[0],JM[1]-4],q,16); apple(x,y,{turn:Math.floor(q*7)});} star(JM[0],JM[1]-4,(t-T)/260); bites.forEach(x=>crumbs(LM[0],LM[1]+2,t-x,["R","c","R"])); hearts(t-end);};
+    draw=t=>{if(t<T){const q=t/T, [x,y]=arc([-5,H-12],[JM[0],JM[1]-4],q,16); apple(x,y,{turn:Math.floor(q*7)});} star(JM[0],JM[1]-4,(t-T)/260); bites.forEach(x=>crumbs(LM[0],LM[1]+2,t-x,CR)); hearts(t-end,fav?5:3);};
     ev=[[T,"bite"],[T+520,"bite"],[end,"gulp"]];}
   else{const bake=kind===2, sd=n===1&&!bake?1:-1, T=bake?1330:830, gx=bake?LM[0]-21:HD[0]+sd*13, gy=H-5, up=T-230; end=T+1100; bites=[T+230,T+620];
     // (the last bit of the red apple is part of the dragon's own pictures, so the baked one is finished with an empty hand)
-    const F=A.eat.map(x=>x[0]), hold=(n<4?[[F[0],230],[F[1],190],[F[2],200],bake?[5,480]:[F[3],480]]:bake?[[F[0],230],[F[2],190],[F[0],200],[5,480]]:[[F[0],230],[F[1],190],[F[0],200],[F[1],190],[F[2],290]]).concat([[L,900]]);
+    const F=A.eat.map(x=>x[0]), own=bake||FD.id!=="apple", hold=(n<4?[[F[0],230],[F[1],190],[F[2],200],own?[5,480]:[F[3],480]]:own?[[F[0],230],[F[2],190],[F[0],200],[5,480]]:[[F[0],230],[F[1],190],[F[0],200],[F[1],190],[F[2],290]]).concat([[L,900]]);
     seq=bake?[[0,260],[6,230],[L,560],[6,T-1050],...hold]:[[0,300],[6,T-300],...hold];
     draw=t=>{const rl=bake?260:600;
       if(t<rl){const q=t/rl, s0=sd<0?-6:W+6, e=1-(1-q)*(1-q); if(bake){const [x,y]=arc([-6,H-24],[gx,gy],q,8); apple(x,y,{turn:Math.floor(q*4)});} else apple(s0+(gx-s0)*e,gy,{turn:sd<0?Math.floor(e*8):-Math.floor(e*8)});}
@@ -950,7 +972,7 @@ function eatScene(kind,k){const n=drStage(), A=DR_ANI[n], box=$("#drPic"), img=$
       else if(t<T+230)apple(HD[0],HD[1],{baked:bake}); else if(t<T+620)apple(HD[0],HD[1],{baked:bake,bite:1});
       if(bake){if(t>490&&t<1050&&fire.complete)for(let i=0;i<4;i++){const q=(t-490-i*110)/230; if(q<=0||q>=1)continue; const w=R(8+q*10), x=LM[0]-3+(gx+3-LM[0])*q, y=LM[1]+(gy-1-LM[1])*q; g.save(); g.translate(R(x),R(y)); g.rotate(-Math.atan2(gy-LM[1],LM[0]-gx)); g.scale(-1,1); g.drawImage(fire,-w/2,-w*.35,w,w*.7); g.restore();}
         if(t>820&&t<up)steam(gx,gy,t); else if(t>=T&&t<T+620)steam(HD[0],HD[1],t);}
-      bites.forEach(x=>crumbs(HD[0],HD[1]-6,t-x,bake?["O","c","Y"]:["R","c","R"])); hearts(t-end);};
+      bites.forEach(x=>crumbs(HD[0],HD[1]-6,t-x,bake?["O","c","Y"]:CR)); hearts(t-end,fav?5:3);};
     ev=[...(bake?[[490,"fire"]]:[]),...bites.map(x=>[x,"bite"]),[end,"gulp"]];}
   // --- run it. The frames and the canvas start together; a scene whose picture was drawn anew (another tap, another tab) stops by itself.
   drSeq=seq; drI=0; drKick(); const t0=Date.now(), stop=end+1250; let ei=0;
@@ -991,7 +1013,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-30 12:04";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2026-12-31 15:46";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
@@ -1436,6 +1458,10 @@ function bossZukan(){const L=bossLog(), n=bossWins(), kinds=new Set(L.map(x=>x[1
       return w.length?`<div class="got" role="img" aria-label="ボス ${B[1]}、${d?mdOf(d)+"に ":""}たおした">${PX(B[0])}<small>${d?mdOf(d):"たおした"}${w.length>1?" ×"+w.length:""}</small></div>`:`<div title="?">?</div>`;}).join("")}</div>
     <p class="muted" style="margin:.8em 0 0">${n?`しゅうまつボスに ${n}かい かったよ! たおした ボスは ここに のこるよ。`:"しゅうまつボスを たおすと ここに のこるよ。"}</p>`;}
 let drTap=0, drSay="", drGreet=false;
+function drFoodPick(){const n=drStage(), fav=drFav(), nx=FOODS.filter(f=>f.at===n+1);
+  return `<p class="drfq"><b>どれを あげる?</b></p><div class="drfoods">${FOODS.map(f=>f.at<=n?`<button type="button" class="drfood${f.id===fav?" fav":""}" data-food="${f.id}" aria-label="${f.nm}を あげる${f.id===fav?"(きょうの だいすき)":""}">${foodIm(f.id)}<span>${f.nm}</span>${f.id===fav?`<i aria-hidden="true">♥</i>`:""}</button>`
+    :`<div class="drfood off" title="?"><b aria-hidden="true">?</b><span>${DR_SHORT[f.at]}で</span></div>`).join("")}</div>
+    <p class="muted kp" style="margin:.3em 0 0">♥ は きょうの だいすき。${nx.length?`${DR_SHORT[n+1]}に なると ${nx.map(f=>f.nm).join("・")}も たべられるよ。`:""}</p>`;}
 function viewDragon(g){
   const D=st.dragon;
   if(!D)return `<section class="panel" style="text-align:center"><div class="drstage"><div class="drpic" aria-hidden="true">${drArt(0)}</div><div class="big">ドラゴンの たまごを<br>みつけた!</div>
@@ -1448,7 +1474,7 @@ function viewDragon(g){
     ${n?`<div class="row2"><span>エサ</span><b class="total">${food}<small style="font-size:.9rem"> こ</small></b></div>
       ${nx?`<div class="hp" style="margin:.4em 0"><i style="width:${Math.round((drGrow()-DR_AT[n])/(nx-DR_AT[n])*100)}%;background:var(--good)"></i></div><p class="muted" style="margin:0 0 .8em">つぎの すがた (${DR_SHORT[n+1]}) まで エサ あと ${nx-drGrow()}こ</p>`:`<p style="margin:.4em 0 .8em"><b>でんせつの ドラゴンに なった! ずっと つづけて きたね!</b></p>`}
       ${snkLeft()?`<button class="primary snkbtn" type="button" id="snkGive" style="margin-bottom:8px">${snkIm(26)} ${SNACK_NM}を あげる (${snkLeft()}こ)</button>`:""}
-      ${food?`<button class="primary" type="button" id="drFeed">エサを あげる</button>`:`<button class="primary" type="button" data-go="rec">きろくして エサを もらう</button>`}
+      ${food?drFoodPick():`<button class="primary" type="button" data-go="rec">きろくして エサを もらう</button>`}
       ${food>=5?`<button class="ghost" type="button" id="drFeedAll" style="margin-top:8px">ぜんぶ あげる (${food}こ)</button>`:""}`
     :`<p class="muted" style="margin:0">${earned?`たまごを ${DR_TAPS}かい おすと うまれるよ!`:"なにか 1つ きろく すると、たまごが うごきだすよ。"}</p>`}
     ${glad?`<p class="drglad">♥ ${glad}</p>`:""}${n?`<button class="ghost drbr${hard?" on":""}" type="button" id="brOpen">ドラゴンと いっしょに しんこきゅう</button>`:""}</section>
@@ -1457,7 +1483,7 @@ function viewDragon(g){
   <section class="panel"><h2>そだちかた</h2><div class="drpath">${DR_SHORT.map((x,i)=>i&&i<=n?`<button type="button" data-mov="${i}"${i===n?` class="now"`:""} aria-label="${MOV_NM[i]}の どうがを みる">${drArt(i,0,"path")}<span>${x}</span></button>`:`<div class="${i===n?"now":i===n+1?"shade":""}">${i>n+1?"<b>?</b>":drArt(i,0,"path")}<span>${x}</span></div>`).join("")}</div>${n?`
     <p style="margin:.7em 0 0"><b class="kp">えを おすと、そだった ときの どうがが みられるよ。</b></p>`:""}
     <p class="muted" style="margin:.8em 0 0">エサを ${DR_AT[2]}こ たべると こども、${DR_AT[3]}こで おとな、${DR_AT[4]}こで でんせつの ドラゴンに なるよ。</p></section>
-  <section class="panel"><h2>ドラゴンの そだてかた</h2><ul class="unl"><li><span>きろく 1こで エサ 1こ</span></li><li><span>やさしい ことと すきな ことは エサは ないけど、ドラゴンが よろこぶよ</span></li><li><span>ミッションを クリアすると ${SNACK_NM}が もらえるよ。エサ ${SNACK_GROW}こ ぶん そだつよ</span></li><li><span>エサを あげない ひが あっても、ドラゴンは げんきで まってるよ</span></li>
+  <section class="panel"><h2>ドラゴンの そだてかた</h2><ul class="unl"><li><span>きろく 1こで エサ 1こ</span></li><li><span>エサは 8しゅるい。そだつと たべられる エサが ふえるよ</span></li><li><span>やさしい ことと すきな ことは エサは ないけど、ドラゴンが よろこぶよ</span></li><li><span>ミッションを クリアすると ${SNACK_NM}が もらえるよ。エサ ${SNACK_GROW}こ ぶん そだつよ</span></li><li><span>エサを あげない ひが あっても、ドラゴンは げんきで まってるよ</span></li>
     <li><span>おなじ ことを ${DR_LV.join("・")}かい やって みせると、ドラゴンが おぼえて ⭐が ふえるよ</span></li><li><span>きもちが ざわざわ したら、ドラゴンと いっしょに しんこきゅう しよう</span></li><li><span class="kp">ドラゴンが うまれると、バトルで いっしょに たたかうよ。そだつほど ほのおが つよく なるよ</span></li><li><span class="kp">ドラゴンだけで モンスターと たたかう ことも できるよ。エサを たべるほど つよく なるよ</span></li></ul>
     <p class="muted kp" style="margin:0">おうちの ひとへ: 「ドラゴンに みせて あげよう」と さそって、できたら 「〇〇 したね」と やった ことを そのまま ことばに して あげてください。</p></section>`;
 }
@@ -1518,9 +1544,10 @@ function drPoke(){const D=st.dragon; if(!D)return; const y=window.scrollY;
     drTap=0; D.hatched=today(); save(); drSay="はじめまして!"; render(); window.scrollTo(0,y);
     sheet(`<div class="big">うまれた!</div>${movCard(1)}<p>あかちゃん ドラゴンが うまれたよ! なまえを つけて あげてね。</p><button class="primary" type="button" data-close="">やったー!</button>`); movPlay(1); movAhead(); return;}
   const L=drLearned(); drSay=L.length&&Math.random()<.4?`${drDo(pick(L).id)} こと、おしえて くれて ありがとう!`:pick(["くすぐったい!","えへへ","だいすき!","あそぼう!"]); render(); window.scrollTo(0,y); drPlay("joy");}
-function drFeed(k){const D=st.dragon; if(!D||!D.hatched)return; k=Math.min(k,drFood()); if(k<1)return; const y=window.scrollY, before=drStage();
-  D.fed+=k; save(); const after=drStage(); drSay=k>1?"おなか いっぱい! ありがとう!":pick(["おいしい!","もぐもぐ","パクッ!","ありがとう!"]);
-  render(); window.scrollTo(0,y); const el=$("#drPic"); eatScene(k>1?"all":(D.fed-1)%3,k); if(el)el.insertAdjacentHTML("beforeend",`<span class="pop">+${k}</span>`); sfx("go");
+function drFeed(k,fid){const D=st.dragon; if(!D||!D.hatched)return; k=Math.min(k,drFood()); if(k<1)return; const y=window.scrollY, before=drStage(), f=foodOf(fid);
+  if(k===1&&!drFoods().includes(f))return; const fav=k===1&&f.id===drFav();
+  D.fed+=k; save(); const after=drStage(); drSay=k>1?"おなか いっぱい! ありがとう!":fav?`わーい! だいすきな ${f.nm}だ!`:pick(["おいしい!","もぐもぐ","パクッ!","ありがとう!",`${f.nm}、おいしい!`]);
+  render(); window.scrollTo(0,y); const el=$("#drPic"); eatScene(k>1?"all":(D.fed-1)%3,k,f.id); if(el)el.insertAdjacentHTML("beforeend",`<span class="pop">+${k}</span>`); sfx("go");
   if(after>before){sheet(`<div class="big">ドラゴンが そだった!</div>${movCard(after)}<p><b>${DR_NAME[after]}</b>に なったよ!<br>${after===4?"ずっと つづけて きた から だね!":"きみが いろんな ことを やって みせて くれた から だよ。"}</p><button class="primary" type="button" data-close="">やったー!</button>`); movPlay(after); movAhead();}}
 // Breathing with the dragon (2026-11-30): a slow pace to follow, in through the nose while counting 3, out "like a dragon" while counting 4, three times (about 20 seconds).
 // Slow breathing helped children relax most at the moments they felt most worried (a micro-randomized trial with 171 children aged 9-13, PubMed 35704507), and the Kindness Curriculum,
@@ -2270,7 +2297,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.mov)return movShow(+t.dataset.mov);
   if(t.id==="drPic")return drPoke();
   if(t.id==="snkGive")return snkGive();
-  if(t.id==="drFeed")return drFeed(1);
+  if(t.dataset.food)return drFeed(1,t.dataset.food);
   if(t.id==="drFeedAll")return drFeed(drFood());
   if(t.id==="drLearnOk"){closeOv(); drSay="みて みて! おぼえたよ!"; const y=window.scrollY; render(); window.scrollTo(0,y); drPlay("joy"); return;}
   if(t.id==="brOpen"||t.id==="brCalm")cpFlow="";
