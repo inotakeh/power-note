@@ -473,7 +473,7 @@ h2{font-size:1.2rem} h3{font-size:1rem} p{margin:0}
 /* ---------- the forms of the hero: the chosen one big on top (it stays while the tiles scroll), small pictures on the dark ground of the hero card ---------- */
 .fig{display:block;width:100%;border:0;background:none;padding:0}
 .sheet:has(>.fbar){padding-top:0}.sheet:has(>.fbar)>:first-child{margin-top:18px} /* browsers count the padding of a scrolling box differently for sticky things: here there is none */
-.fbar{position:sticky;top:0;z-index:2;margin:-8px -18px;padding:8px 18px;background:var(--paper)}.fbig{width:min(132px,18vh);margin:0 auto;background:#12302a;border-radius:16px;padding:6px}.fbig svg{display:block;width:100%;height:auto}
+.fbar{position:sticky;top:0;z-index:2;margin:-5px -18px -8px;padding:5px 18px 8px;background:var(--paper)}.fbig{width:min(132px,18vh);margin:0 auto;background:#12302a;border-radius:16px;padding:6px}.fbig svg{display:block;width:100%;height:auto}
 .forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .form{position:relative;border:2px solid var(--rule);background:var(--chip);border-radius:14px;padding:4px 4px 7px;font-weight:800;font-size:.84rem;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:5px}
 .fpic{display:flex;justify-content:center;width:100%;background:#12302a;border-radius:9px;padding:5px 0;position:relative;overflow:hidden}.fpic img{width:72px;height:96px;image-rendering:pixelated;position:relative}
@@ -1162,7 +1162,7 @@ const BSTATS=[["atk","こうげきりょく","⚔️","arm","うで"],["def","�
 const dmgOf=(stat,score)=>Math.max(1,Math.round((8+stat*.6)*(.4+.6*score)));
 
 /* ---------- state (kept in this browser) ---------- */
-const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2027-01-02 00:16";
+const LS="power-note-v1", LS_BAK=LS+".bak", LS_BAK2=LS+".bak2", LS_UNDO=LS+".undo", LS_BROKEN=LS+".broken", LS_WK1=LS+".wk1", LS_WK2=LS+".wk2", BUILD="2027-01-02 00:19";
 let st={name:"",days:{},used:0,stage:0,bonus:0,equip:{},won:0,bought:null,stamps:{},mission:null,moods:{},badges:[],miss:{},mcount:0,calm:{},peace:{},talk:{},coop:null,coopN:0,real:{q:[],done:{},custom:[]},skill:{},gifts:0,soccer:{},nii:{},grad:{},gradWait:{},gradNew:[]};
 // Safety net for the saved data. Copies kept in this browser: the data as it was when the app was first opened on each of the last two days it was used (.bak, .bak2),
 // the data from just before the last reset, restore or "redo today" (.undo), and saved text that could not be read (.broken).
